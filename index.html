@@ -23,7 +23,7 @@
       --border-subtle: #e5e0d5;
       --shadow: 0 4px 14px rgba(197, 155, 39, 0.12);
 
-      /* 定着度 5段階カラー（未学習・要復習赤・黄・黄緑・緑） */
+      /* 定着度 5段階カラー（未回答・要復習・定着中・ほぼ定着・定着完了） */
       --lv0-bg: #f3f4f6;
       --lv0-fg: #6b7280;
       --lv0-bd: #d1d5db;
@@ -168,16 +168,23 @@
       gap: 6px;
     }
 
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
     .toggle-btn {
-      padding: 10px 6px;
+      padding: 10px 4px;
       border-radius: 10px;
       border: 1.5px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-sub);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       text-align: center;
+      line-height: 1.25;
     }
 
     .toggle-btn.active {
@@ -227,14 +234,14 @@
       cursor: pointer;
     }
 
-    /* Level Badges (積み上げ5段階) */
+    /* Level Badges (日本語ステータス5段階) */
     .lv-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       border: 1px solid transparent;
       white-space: nowrap;
@@ -262,11 +269,44 @@
     .lv-4 { background: var(--lv4-bg); color: var(--lv4-fg); border-color: var(--lv4-bd); }
     .lv-4 .lv-dot { background: #10b981; }
 
+    .mode-mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .deck-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
     /* Home Mastery Summary Bar */
     .mastery-summary {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 14px;
       justify-content: flex-end;
     }
@@ -277,7 +317,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-size: 0.84rem;
       font-weight: 700;
       color: var(--text-sub);
@@ -287,6 +327,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .elapsed-badge {
@@ -315,7 +356,7 @@
       background: var(--border-subtle);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .progress-fill {
@@ -323,6 +364,45 @@
       background: var(--gold-primary);
       width: 0%;
       transition: width 0.25s ease;
+    }
+
+    /* Countdown Timer Bar */
+    .countdown-wrap {
+      margin-bottom: 12px;
+    }
+
+    .countdown-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-header.urgent {
+      color: var(--danger);
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      background: var(--gold-primary);
+      width: 100%;
+      transition: width 0.1s linear, background-color 0.2s;
+    }
+
+    .countdown-fill.urgent {
+      background: var(--danger);
     }
 
     .card-toolbar {
@@ -467,7 +547,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
 
@@ -478,6 +558,14 @@
 
     .feedback-status.ok { color: var(--success); }
     .feedback-status.ng { color: var(--danger); }
+
+    .feedback-word-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
 
     /* Tabs */
     .dev-tabs {
@@ -516,7 +604,7 @@
     .study-list-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
     }
 
@@ -529,6 +617,13 @@
       font-size: 0.88rem;
       color: var(--text-main);
       margin-top: 4px;
+    }
+
+    .study-list-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
     }
 
     .study-list-ex {
@@ -551,13 +646,6 @@
     .word-item:last-child { border-bottom: none; }
 
     .hidden { display: none !important; }
-
-    .stat-pill {
-      display: inline-block;
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      margin-top: 4px;
-    }
 
     .preview-box {
       background: var(--bg-color);
@@ -586,16 +674,26 @@
     <main id="view-home">
       <div class="gold-card">
         <div class="form-group">
-          <label class="section-label">デッキ（科目）</label>
+          <label class="section-label">デッキ（パート・難易度）</label>
           <select id="home-deck"></select>
         </div>
 
         <div class="form-group">
-          <label class="section-label">解答形式</label>
+          <label class="section-label">解答形式（形式ごとに到達度を記録）</label>
           <div class="mode-grid">
             <button type="button" class="toggle-btn active" id="mode-choice-en-ja" onclick="setMode('choice-en-ja')">4択（英→日）</button>
             <button type="button" class="toggle-btn" id="mode-choice-ja-en" onclick="setMode('choice-ja-en')">4択（日→英）</button>
-            <button type="button" class="toggle-btn" id="mode-spell" onclick="setMode('spell')">スペル入力</button>
+            <button type="button" class="toggle-btn" id="mode-spell" onclick="setMode('spell')">Writing</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="section-label">制限時間モード（1問あたり）</label>
+          <div class="timer-grid">
+            <button type="button" class="toggle-btn active" id="tl-0" onclick="setTimeLimit(0)">なし<br/><span style="font-size:0.68rem;font-weight:600;">じっくり</span></button>
+            <button type="button" class="toggle-btn" id="tl-60" onclick="setTimeLimit(60)">ゆっくり<br/><span style="font-size:0.68rem;font-weight:600;">60秒</span></button>
+            <button type="button" class="toggle-btn" id="tl-30" onclick="setTimeLimit(30)">普通<br/><span style="font-size:0.68rem;font-weight:600;">30秒</span></button>
+            <button type="button" class="toggle-btn" id="tl-15" onclick="setTimeLimit(15)">はやめ<br/><span style="font-size:0.68rem;font-weight:600;">15秒</span></button>
           </div>
         </div>
 
@@ -609,12 +707,13 @@
 
         <div class="row-2 form-group">
           <div>
-            <label class="section-label">出題対象</label>
+            <label class="section-label">出題対象（選択中モード基準）</label>
             <select id="filter-target">
               <option value="all">すべて</option>
+              <option value="unanswered">未回答のみ</option>
+              <option value="wrong">要復習（不正解）のみ</option>
+              <option value="unmastered">未完了（定着完了以外）</option>
               <option value="flagged">要チェック（曖昧）のみ</option>
-              <option value="wrong">不正解（赤）のみ</option>
-              <option value="unmastered">未完了（緑以外）のみ</option>
             </select>
           </div>
           <div>
@@ -635,11 +734,11 @@
 
       <div class="row-2">
         <button class="btn-secondary" onclick="openStudyList('flagged')">☑️ 要チェック一覧</button>
-        <button class="btn-secondary" onclick="openStudyList('wrong')">📕 不正解一覧</button>
+        <button class="btn-secondary" onclick="openStudyList('wrong')">📕 要復習一覧</button>
       </div>
     </main>
 
-    <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 不正解) -->
+    <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 要復習) -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -650,23 +749,23 @@
         <div class="dev-tabs">
           <button class="dev-tab active" id="list-tab-all" onclick="switchListTab('all')">全単語一覧</button>
           <button class="dev-tab" id="list-tab-flagged" onclick="switchListTab('flagged')">要チェック</button>
-          <button class="dev-tab" id="list-tab-wrong" onclick="switchListTab('wrong')">不正解</button>
+          <button class="dev-tab" id="list-tab-wrong" onclick="switchListTab('wrong')">要復習</button>
         </div>
 
         <div class="row-2 form-group">
-          <input type="text" id="list-search" placeholder="検索（番号・単語・意味）..." oninput="renderStudyList()" />
+          <input type="text" id="list-search" placeholder="検索（番号・単語・品詞・意味）..." oninput="renderStudyList()" />
           <select id="list-level-filter" onchange="renderStudyList()">
-            <option value="all">すべての色</option>
-            <option value="0">灰：未学習</option>
-            <option value="1">赤：要復習</option>
-            <option value="2">黄：1回正解</option>
-            <option value="3">黄緑：2回正解</option>
-            <option value="4">緑：定着OK</option>
+            <option value="all">すべての状態（選択モード）</option>
+            <option value="0">未回答</option>
+            <option value="1">要復習（1回でもミス）</option>
+            <option value="2">定着中（1回正解）</option>
+            <option value="3">ほぼ定着（2回正解）</option>
+            <option value="4">定着完了（3回正解）</option>
           </select>
         </div>
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 0.8rem; color: var(--text-sub); font-weight: 700;" id="list-count-label">0件</span>
+          <span style="font-size: 0.78rem; color: var(--text-sub); font-weight: 700;" id="list-count-label">0件</span>
           <button class="icon-btn" style="font-size: 0.78rem; padding: 4px 10px;" id="list-quiz-btn" onclick="startQuizFromList()">
             ▶ このリストで出題
           </button>
@@ -681,6 +780,7 @@
       <div class="quiz-meta">
         <div class="quiz-meta-left">
           <span class="no-badge" id="quiz-no">No.001</span>
+          <span class="deck-tag" id="quiz-deck-tag">600点レベル</span>
           <span id="quiz-lv-badge"></span>
         </div>
         <div class="quiz-meta-right">
@@ -694,6 +794,17 @@
       </div>
 
       <div class="gold-card">
+        <!-- Countdown Bar (shown only when timeLimit > 0) -->
+        <div class="countdown-wrap hidden" id="countdown-wrap">
+          <div class="countdown-header" id="countdown-header">
+            <span id="countdown-mode-label">⏱ 普通（30秒）</span>
+            <span id="countdown-sec-label">残り 30.0 秒</span>
+          </div>
+          <div class="countdown-track">
+            <div class="countdown-fill" id="countdown-fill"></div>
+          </div>
+        </div>
+
         <div class="card-toolbar">
           <button type="button" class="flag-btn" id="quiz-flag-btn" onclick="toggleCurrentFlag()">
             ☑️ 要チェック
@@ -733,7 +844,11 @@
               ☑️ 要チェック
             </button>
           </div>
-          <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 6px;" id="feedback-answer"></div>
+          <div class="feedback-word-row">
+            <span style="font-weight: 800; font-size: 1.08rem;" id="feedback-word"></span>
+            <span class="pos-tag hidden" id="feedback-pos"></span>
+          </div>
+          <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 6px;" id="feedback-meaning"></div>
           <div style="font-size: 0.92rem; margin-bottom: 4px;" id="feedback-en"></div>
           <div style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;" id="feedback-ja"></div>
           <button class="btn-primary" onclick="nextQuestion()">次の問題へ</button>
@@ -774,21 +889,27 @@
           <input type="hidden" id="edit-id" />
           <div class="row-2 form-group">
             <div>
-              <label class="section-label">デッキ名</label>
-              <input type="text" id="in-deck" value="TOEIC" placeholder="例: TOEIC / 専門科目" />
+              <label class="section-label">デッキ名（パート）</label>
+              <input type="text" id="in-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
             </div>
             <div>
               <label class="section-label">番号 (No.)</label>
               <input type="number" id="in-number" placeholder="例: 1" min="1" />
             </div>
           </div>
-          <div class="form-group">
-            <label class="section-label">英単語（見出し語そのまま）</label>
-            <input type="text" id="in-word" placeholder="例: reimburse" />
+          <div class="row-2 form-group">
+            <div>
+              <label class="section-label">英単語</label>
+              <input type="text" id="in-word" placeholder="例: reimburse" />
+            </div>
+            <div>
+              <label class="section-label">品詞</label>
+              <input type="text" id="in-pos" placeholder="例: 動詞 / 名詞" />
+            </div>
           </div>
           <div class="form-group">
             <label class="section-label">意味</label>
-            <input type="text" id="in-meaning" placeholder="例: （費用を）払い戻す" />
+            <input type="text" id="in-meaning" placeholder="例: 動：（費用を）払い戻す" />
           </div>
           <div class="form-group">
             <label class="section-label">例文（ヒント・解説用）</label>
@@ -805,7 +926,7 @@
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0;" />
           <div class="form-group">
-            <input type="text" id="dev-search" placeholder="登録済み単語を検索（番号・単語・意味）..." oninput="renderWordList()" />
+            <input type="text" id="dev-search" placeholder="登録済み単語を検索（デッキ・番号・単語・品詞・意味）..." oninput="renderWordList()" />
           </div>
           <div id="dev-word-list" style="max-height: 360px; overflow-y: auto;"></div>
         </div>
@@ -813,8 +934,8 @@
         <!-- TAB 2: BULK IMPORT -->
         <div id="dev-panel-bulk" class="hidden">
           <div class="form-group">
-            <label class="section-label">登録先デッキ名</label>
-            <input type="text" id="bulk-deck" value="TOEIC" />
+            <label class="section-label">既定デッキ名（CSVにデッキ列がある場合はCSV側を使用）</label>
+            <input type="text" id="bulk-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
           </div>
 
           <div class="form-group">
@@ -832,14 +953,16 @@
             <div>
               <label class="section-label">重複時の扱い</label>
               <select id="bulk-dup-mode">
+                <option value="overwrite">同じ単語を上書き</option>
                 <option value="add">そのまま追加</option>
                 <option value="skip">同じ単語はスキップ</option>
-                <option value="overwrite">同じ単語を上書き</option>
               </select>
             </div>
             <div>
               <label class="section-label">列の並び順</label>
               <select id="bulk-col-order" onchange="updateBulkPreview()">
+                <option value="deck-num-word-pos-mean">デッキ,番号,単語,品詞,意味,例文,訳</option>
+                <option value="deck-num-word-mean">デッキ,番号,単語,意味,例文,訳</option>
                 <option value="num-word-mean">番号,単語,意味,例文,訳</option>
                 <option value="word-mean">単語,意味（番号自動/例文なし）</option>
               </select>
@@ -850,7 +973,7 @@
             またはテキスト直接貼り付け（1行1件・カンマまたはタブ区切り）:
           </p>
           <div class="form-group">
-            <textarea id="bulk-textarea" rows="6" oninput="updateBulkPreview()" placeholder="1,resume,再開する,The conference will resume at two o'clock.,会議は2時に再開します。&#10;2,reimburse,&quot;（費用を）払い戻す,弁償する&quot;,The company will reimburse your travel expenses.,会社はあなたの旅費を払い戻します。"></textarea>
+            <textarea id="bulk-textarea" rows="6" oninput="updateBulkPreview()" placeholder="600点レベル,1,anyway,副詞,副：とにかく,Let's try anyway.,とにかくやってみよう。"></textarea>
           </div>
 
           <div class="preview-box" id="bulk-preview">
@@ -879,78 +1002,96 @@
 
   <script>
     const STORAGE_KEY = "kin_vocab_words_v1";
+    const ALL_DECK_VALUE = "__ALL_DECKS__";
 
-    // 定着度レベル (level):
-    // 0: 灰（未学習）
-    // 1: 赤（間違えた・要復習）
-    // 2: 黄（1回正解）
-    // 3: 黄緑（2回正解）
-    // 4: 緑（3回正解・定着OK）
+    // 定着度レベル (0〜4) — 日本語ステータス統一
     const LEVEL_META = {
-      0: { label: "未学習", short: "灰", cls: "lv-0" },
-      1: { label: "要復習", short: "赤", cls: "lv-1" },
-      2: { label: "1回正解", short: "黄", cls: "lv-2" },
-      3: { label: "2回正解", short: "黄緑", cls: "lv-3" },
-      4: { label: "定着OK", short: "緑", cls: "lv-4" }
+      0: { label: "未回答", short: "未回答", cls: "lv-0" },
+      1: { label: "要復習", short: "要復習", cls: "lv-1" },
+      2: { label: "定着中", short: "定着中", cls: "lv-2" },
+      3: { label: "ほぼ定着", short: "ほぼ定着", cls: "lv-3" },
+      4: { label: "定着完了", short: "定着完了", cls: "lv-4" }
     };
+
+    const MODE_META = {
+      "choice-en-ja": { key: "enJa", label: "英→日", short: "英日" },
+      "choice-ja-en": { key: "jaEn", label: "日→英", short: "日英" },
+      "spell": { key: "writing", label: "Writing", short: "書取" }
+    };
+
+    const TIME_LIMIT_LABELS = {
+      0: "なし",
+      60: "ゆっくり（60秒）",
+      30: "普通（30秒）",
+      15: "はやめ（15秒）"
+    };
+
+    const POS_MAP = {
+      "名": "名詞",
+      "動": "動詞",
+      "形": "形容詞",
+      "副": "副詞",
+      "前": "前置詞",
+      "接": "接続詞",
+      "代": "代名詞",
+      "助": "助動詞",
+      "冠": "冠詞",
+      "間": "間投詞"
+    };
+
+    function extractPosFromMeaning(meaning) {
+      if (!meaning) return "";
+      const matches = String(meaning).match(/(?:^|[\s　])([名動形副前接代助冠間])：/g);
+      if (!matches) return "";
+      const result = [];
+      matches.forEach(m => {
+        const ch = m.trim().charAt(0);
+        const full = POS_MAP[ch] || ch;
+        if (!result.includes(full)) result.push(full);
+      });
+      return result.join(" / ");
+    }
 
     const SAMPLE_DATA = [
       {
         id: "sample-1",
-        deck: "TOEIC",
+        deck: "600点レベル",
         number: 1,
-        word: "resume",
-        meaning: "再開する",
-        exampleEn: "The conference will resume at two o'clock.",
-        exampleJa: "会議は2時に再開します。",
-        correct: 0,
-        wrong: 0,
-        level: 0,
+        word: "anyway",
+        pos: "副詞",
+        meaning: "副：とにかく",
+        exampleEn: "Let's try anyway.",
+        exampleJa: "とにかくやってみよう。",
+        levels: { enJa: 0, jaEn: 0, writing: 0 },
+        stats: {
+          enJa: { correct: 0, wrong: 0 },
+          jaEn: { correct: 0, wrong: 0 },
+          writing: { correct: 0, wrong: 0 }
+        },
         flagged: false
       },
       {
         id: "sample-2",
-        deck: "TOEIC",
+        deck: "600点レベル",
         number: 2,
-        word: "reimburse",
-        meaning: "（費用を）払い戻す",
-        exampleEn: "The company will reimburse your travel expenses.",
-        exampleJa: "会社はあなたの旅費を払い戻します。",
-        correct: 0,
-        wrong: 0,
-        level: 0,
-        flagged: false
-      },
-      {
-        id: "sample-3",
-        deck: "TOEIC",
-        number: 3,
-        word: "revised",
-        meaning: "改訂された、修正された",
-        exampleEn: "Please review the revised schedule attached to this email.",
-        exampleJa: "このメールに添付された改訂版スケジュールをご確認ください。",
-        correct: 0,
-        wrong: 0,
-        level: 0,
-        flagged: false
-      },
-      {
-        id: "sample-4",
-        deck: "TOEIC",
-        number: 4,
-        word: "mandatory",
-        meaning: "義務的な、必須の",
-        exampleEn: "Attendance at the safety training is mandatory for all staff.",
-        exampleJa: "安全研修への参加は全スタッフに義務付けられています。",
-        correct: 0,
-        wrong: 0,
-        level: 0,
+        word: "following",
+        pos: "前置詞 / 形容詞",
+        meaning: "前：～に続いて　形：次の、以下の",
+        exampleEn: "Following the speech, we had dinner.",
+        exampleJa: "スピーチに続いて、夕食をとった。",
+        levels: { enJa: 0, jaEn: 0, writing: 0 },
+        stats: {
+          enJa: { correct: 0, wrong: 0 },
+          jaEn: { correct: 0, wrong: 0 },
+          writing: { correct: 0, wrong: 0 }
+        },
         flagged: false
       }
     ];
 
     let words = [];
     let currentMode = "choice-en-ja";
+    let currentTimeLimit = 0; // 0 = なし, 60 = ゆっくり, 30 = 普通, 15 = はやめ
     let currentListTab = "all";
     let sessionQuestions = [];
     let currentIndex = 0;
@@ -963,7 +1104,10 @@
     let timerInterval = null;
     let elapsedSeconds = 0;
 
-    function inferInitialLevel(w) {
+    let countdownInterval = null;
+    let countdownDeadline = 0;
+
+    function inferLegacySingleLevel(w) {
       if (typeof w.level === "number" && w.level >= 0 && w.level <= 4) return w.level;
       const c = w.correct || 0;
       const ng = w.wrong || 0;
@@ -974,20 +1118,47 @@
       return 2;
     }
 
+    function normalizeWordRecord(w) {
+      const legacyLv = inferLegacySingleLevel(w);
+      const levels = {
+        enJa: w.levels && typeof w.levels.enJa === "number" ? w.levels.enJa : legacyLv,
+        jaEn: w.levels && typeof w.levels.jaEn === "number" ? w.levels.jaEn : 0,
+        writing: w.levels && typeof w.levels.writing === "number" ? w.levels.writing : 0
+      };
+      const stats = {
+        enJa: (w.stats && w.stats.enJa) || { correct: w.correct || 0, wrong: w.wrong || 0 },
+        jaEn: (w.stats && w.stats.jaEn) || { correct: 0, wrong: 0 },
+        writing: (w.stats && w.stats.writing) || { correct: 0, wrong: 0 }
+      };
+      const pos = w.pos != null && String(w.pos).trim() !== ""
+        ? String(w.pos).trim()
+        : extractPosFromMeaning(w.meaning);
+
+      return {
+        flagged: false,
+        ...w,
+        pos,
+        levels,
+        stats
+      };
+    }
+
+    function getWordLevelForMode(w, mode = currentMode) {
+      const key = MODE_META[mode].key;
+      const normalized = normalizeWordRecord(w);
+      return normalized.levels[key] || 0;
+    }
+
     function init() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          words = JSON.parse(saved).map(w => ({
-            flagged: false,
-            ...w,
-            level: inferInitialLevel(w)
-          }));
+          words = JSON.parse(saved).map(normalizeWordRecord);
         } catch (e) {
-          words = [...SAMPLE_DATA];
+          words = SAMPLE_DATA.map(normalizeWordRecord);
         }
       } else {
-        words = [...SAMPLE_DATA];
+        words = SAMPLE_DATA.map(normalizeWordRecord);
         saveWords();
       }
 
@@ -1007,6 +1178,16 @@
       return `<span class="lv-badge ${meta.cls}"><span class="lv-dot"></span>${meta.label}</span>`;
     }
 
+    function renderThreeModeMiniBadges(w) {
+      const norm = normalizeWordRecord(w);
+      return ["choice-en-ja", "choice-ja-en", "spell"].map(m => {
+        const meta = MODE_META[m];
+        const lv = norm.levels[meta.key] || 0;
+        const lvMeta = LEVEL_META[lv];
+        return `<span class="mode-mini-pill ${lvMeta.cls}"><span class="lv-dot"></span>${meta.short}:${lvMeta.short}</span>`;
+      }).join("");
+    }
+
     function showView(viewName) {
       ["home", "list", "quiz", "result", "developer"].forEach(v => {
         document.getElementById("view-" + v).classList.add("hidden");
@@ -1015,6 +1196,7 @@
 
       if (viewName !== "quiz") {
         stopTimer();
+        stopQuestionCountdown();
       }
       if (viewName === "home") updateHomeStats();
       if (viewName === "list") renderStudyList();
@@ -1047,26 +1229,118 @@
       }
     }
 
+    // 1問ごとのカウントダウン制御
+    function startQuestionCountdown() {
+      stopQuestionCountdown();
+      const wrap = document.getElementById("countdown-wrap");
+      if (!currentTimeLimit || currentTimeLimit <= 0) {
+        wrap.classList.add("hidden");
+        return;
+      }
+
+      wrap.classList.remove("hidden");
+      const header = document.getElementById("countdown-header");
+      const modeLabel = document.getElementById("countdown-mode-label");
+      const secLabel = document.getElementById("countdown-sec-label");
+      const fill = document.getElementById("countdown-fill");
+
+      header.classList.remove("urgent");
+      fill.classList.remove("urgent");
+      fill.style.width = "100%";
+      modeLabel.textContent = `⏱ ${TIME_LIMIT_LABELS[currentTimeLimit] || currentTimeLimit + "秒"}`;
+      secLabel.textContent = `残り ${currentTimeLimit.toFixed(1)} 秒`;
+
+      const totalMs = currentTimeLimit * 1000;
+      countdownDeadline = Date.now() + totalMs;
+
+      countdownInterval = setInterval(() => {
+        if (isAnswered) {
+          stopQuestionCountdown();
+          return;
+        }
+        const remainingMs = Math.max(0, countdownDeadline - Date.now());
+        const remainingSec = remainingMs / 1000;
+        const pct = (remainingMs / totalMs) * 100;
+
+        secLabel.textContent = `残り ${remainingSec.toFixed(1)} 秒`;
+        fill.style.width = `${pct}%`;
+
+        if (remainingSec <= Math.min(5, currentTimeLimit * 0.25)) {
+          header.classList.add("urgent");
+          fill.classList.add("urgent");
+        }
+
+        if (remainingMs <= 0) {
+          stopQuestionCountdown();
+          handleTimeUp();
+        }
+      }, 100);
+    }
+
+    function stopQuestionCountdown() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function handleTimeUp() {
+      if (isAnswered) return;
+      isAnswered = true;
+      const q = sessionQuestions[currentIndex];
+
+      if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en") {
+        const correctAnswer = currentMode === "choice-en-ja" ? q.meaning : q.word;
+        const buttons = document.querySelectorAll(".choice-btn");
+        buttons.forEach(b => {
+          if (b.textContent.trim() === correctAnswer) b.classList.add("correct");
+        });
+      } else {
+        const input = document.getElementById("spell-input");
+        input.disabled = true;
+        document.getElementById("spell-submit-btn").classList.add("hidden");
+      }
+
+      recordResult(q, false, true);
+    }
+
     function quitQuiz() {
       stopTimer();
+      stopQuestionCountdown();
       showView("home");
+    }
+
+    function getDeckWords(selectedDeck) {
+      if (selectedDeck === ALL_DECK_VALUE) {
+        return [...words];
+      }
+      return words.filter(w => (w.deck || "600点レベル") === selectedDeck);
     }
 
     function updateHomeStats() {
       const deckSelect = document.getElementById("home-deck");
       const currentVal = deckSelect.value;
-      const decks = [...new Set(words.map(w => w.deck || "TOEIC"))];
-      if (decks.length === 0) decks.push("TOEIC");
+      const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      if (individualDecks.length === 0) individualDecks.push("600点レベル");
 
-      deckSelect.innerHTML = decks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-      if (decks.includes(currentVal)) deckSelect.value = currentVal;
+      const optionsHtml = [
+        `<option value="${ALL_DECK_VALUE}">🔀 すべて（ごちゃ混ぜ）</option>`,
+        ...individualDecks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
+      ].join("");
+
+      deckSelect.innerHTML = optionsHtml;
+      if (currentVal === ALL_DECK_VALUE || individualDecks.includes(currentVal)) {
+        deckSelect.value = currentVal;
+      } else {
+        deckSelect.value = individualDecks[0];
+      }
 
       const selectedDeck = deckSelect.value;
-      const deckWords = words.filter(w => (w.deck || "TOEIC") === selectedDeck);
+      const deckWords = getDeckWords(selectedDeck);
 
       const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
       deckWords.forEach(w => {
-        const lv = inferInitialLevel(w);
+        const lv = getWordLevelForMode(w, currentMode);
         counts[lv] = (counts[lv] || 0) + 1;
       });
 
@@ -1084,6 +1358,14 @@
       document.getElementById("mode-choice-en-ja").classList.toggle("active", mode === "choice-en-ja");
       document.getElementById("mode-choice-ja-en").classList.toggle("active", mode === "choice-ja-en");
       document.getElementById("mode-spell").classList.toggle("active", mode === "spell");
+      updateHomeStats();
+    }
+
+    function setTimeLimit(sec) {
+      currentTimeLimit = sec;
+      [0, 60, 30, 15].forEach(val => {
+        document.getElementById("tl-" + val).classList.toggle("active", val === sec);
+      });
     }
 
     // STUDY LIST VIEW
@@ -1104,29 +1386,29 @@
     }
 
     function getFilteredStudyList() {
-      const selectedDeck = document.getElementById("home-deck").value || "TOEIC";
+      const selectedDeck = document.getElementById("home-deck").value || ALL_DECK_VALUE;
       const query = document.getElementById("list-search").value.trim().toLowerCase();
       const lvFilter = document.getElementById("list-level-filter").value;
 
-      let list = words
-        .filter(w => (w.deck || "TOEIC") === selectedDeck)
-        .sort((a, b) => (a.number || 0) - (b.number || 0));
+      let list = getDeckWords(selectedDeck).sort((a, b) => (a.number || 0) - (b.number || 0));
 
       if (currentListTab === "flagged") {
         list = list.filter(w => Boolean(w.flagged));
       } else if (currentListTab === "wrong") {
-        list = list.filter(w => inferInitialLevel(w) === 1);
+        list = list.filter(w => getWordLevelForMode(w, currentMode) === 1);
       }
 
       if (lvFilter !== "all") {
         const targetLv = parseInt(lvFilter, 10);
-        list = list.filter(w => inferInitialLevel(w) === targetLv);
+        list = list.filter(w => getWordLevelForMode(w, currentMode) === targetLv);
       }
 
       if (query) {
         list = list.filter(w =>
+          (w.deck || "").toLowerCase().includes(query) ||
           String(w.number).includes(query) ||
           w.word.toLowerCase().includes(query) ||
+          (w.pos || "").toLowerCase().includes(query) ||
           w.meaning.toLowerCase().includes(query)
         );
       }
@@ -1135,8 +1417,10 @@
     }
 
     function renderStudyList() {
-      const selectedDeck = document.getElementById("home-deck").value || "TOEIC";
-      document.getElementById("list-deck-title").textContent = `📚 ${selectedDeck} 単語リスト`;
+      const selectedDeck = document.getElementById("home-deck").value || ALL_DECK_VALUE;
+      const deckLabel = selectedDeck === ALL_DECK_VALUE ? "全デッキ（ごちゃ混ぜ）" : selectedDeck;
+      const modeLabel = MODE_META[currentMode].label;
+      document.getElementById("list-deck-title").textContent = `📚 ${deckLabel}（${modeLabel}）`;
 
       const list = getFilteredStudyList();
       document.getElementById("list-count-label").textContent = `表示件数: ${list.length}語`;
@@ -1149,7 +1433,8 @@
       }
 
       container.innerHTML = list.map(w => {
-        const lv = inferInitialLevel(w);
+        const lv = getWordLevelForMode(w, currentMode);
+        const posBadge = w.pos ? `<span class="pos-tag">${escapeHtml(w.pos)}</span>` : "";
         const exHtml = (w.exampleEn || w.exampleJa)
           ? `<div class="study-list-ex">
                ${w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : ""}
@@ -1161,8 +1446,10 @@
           <div class="study-list-item">
             <div class="study-list-header">
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="deck-tag">${escapeHtml(w.deck || "600点レベル")}</span>
                 <span style="font-size: 0.78rem; font-weight: 800; color: var(--gold-dark);">#${w.number || "-"}</span>
                 <span class="study-list-word">${escapeHtml(w.word)}</span>
+                ${posBadge}
                 ${renderLevelBadge(lv)}
               </div>
               <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.76rem;" onclick="toggleStudyListFlag('${w.id}')">
@@ -1170,6 +1457,7 @@
               </button>
             </div>
             <div class="study-list-meaning">${escapeHtml(w.meaning)}</div>
+            <div class="study-list-modes">${renderThreeModeMiniBadges(w)}</div>
             ${exHtml}
           </div>
         `;
@@ -1193,7 +1481,7 @@
     // QUIZ LOGIC
     function startQuiz(customList = null) {
       const selectedDeck = document.getElementById("home-deck").value;
-      let pool = customList ? [...customList] : words.filter(w => (w.deck || "TOEIC") === selectedDeck);
+      let pool = customList ? [...customList] : getDeckWords(selectedDeck);
 
       if (!customList) {
         const startNo = parseInt(document.getElementById("range-start").value, 10);
@@ -1204,16 +1492,18 @@
         if (!isNaN(startNo)) pool = pool.filter(w => Number(w.number) >= startNo);
         if (!isNaN(endNo)) pool = pool.filter(w => Number(w.number) <= endNo);
 
-        if (target === "flagged") {
-          pool = pool.filter(w => Boolean(w.flagged));
+        if (target === "unanswered") {
+          pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 0);
         } else if (target === "wrong") {
-          pool = pool.filter(w => inferInitialLevel(w) === 1);
+          pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 1);
         } else if (target === "unmastered") {
-          pool = pool.filter(w => inferInitialLevel(w) < 4);
+          pool = pool.filter(w => getWordLevelForMode(w, currentMode) < 4);
+        } else if (target === "flagged") {
+          pool = pool.filter(w => Boolean(w.flagged));
         }
 
         if (pool.length === 0) {
-          alert("条件に一致する単語がありません。範囲やチェック状態を確認してください。");
+          alert("条件に一致する単語がありません。デッキ・範囲・出題対象を確認してください。");
           return;
         }
 
@@ -1319,7 +1609,6 @@
           hintBtn.textContent = `💡 ヒント (${spellHintCount}/${totalChars}文字)`;
         }
       } else if (currentMode === "choice-en-ja") {
-        // 4択（英→日）ではフル英文（対象単語ハイライト）を表示
         if (choiceHintShown) return;
         choiceHintShown = true;
         const sentenceEl = document.getElementById("quiz-sentence");
@@ -1333,7 +1622,6 @@
         hintBtn.disabled = true;
         hintBtn.textContent = "💡 表示中";
       } else {
-        // 4択（日→英）では穴埋め英文を表示
         if (choiceHintShown) return;
         choiceHintShown = true;
         const sentenceEl = document.getElementById("quiz-sentence");
@@ -1357,9 +1645,10 @@
 
       const q = sessionQuestions[currentIndex];
       const liveItem = words.find(w => w.id === q.id) || q;
-      const lv = inferInitialLevel(liveItem);
+      const lv = getWordLevelForMode(liveItem, currentMode);
 
       document.getElementById("quiz-no").textContent = `No.${q.number || "-"}`;
+      document.getElementById("quiz-deck-tag").textContent = q.deck || "600点レベル";
       document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(lv);
       document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
       document.getElementById("quiz-progress-fill").style.width = `${(currentIndex / sessionQuestions.length) * 100}%`;
@@ -1414,13 +1703,15 @@
         document.getElementById("spell-submit-btn").classList.remove("hidden");
         setTimeout(() => input.focus(), 50);
       }
+
+      startQuestionCountdown();
     }
 
     function renderChoiceOptions(targetWordObj, direction) {
       const container = document.getElementById("area-choice");
-      const selectedDeck = targetWordObj.deck || "TOEIC";
+      const selectedDeck = targetWordObj.deck || "600点レベル";
       const sameDeckCandidates = words.filter(
-        w => w.id !== targetWordObj.id && (w.deck || "TOEIC") === selectedDeck
+        w => w.id !== targetWordObj.id && (w.deck || "600点レベル") === selectedDeck
       );
       const fallbackCandidates = words.filter(w => w.id !== targetWordObj.id);
       const pool = sameDeckCandidates.length >= 3 ? sameDeckCandidates : fallbackCandidates;
@@ -1445,6 +1736,8 @@
     function selectChoice(btnEl, selectedAnswer, correctAnswer) {
       if (isAnswered) return;
       isAnswered = true;
+      stopQuestionCountdown();
+
       const q = sessionQuestions[currentIndex];
       const isCorrect = selectedAnswer === correctAnswer;
 
@@ -1454,7 +1747,7 @@
       });
       if (!isCorrect) btnEl.classList.add("wrong");
 
-      recordResult(q, isCorrect);
+      recordResult(q, isCorrect, false);
     }
 
     function submitSpell() {
@@ -1464,31 +1757,20 @@
       if (!userVal) return;
 
       isAnswered = true;
+      stopQuestionCountdown();
       input.disabled = true;
       document.getElementById("spell-submit-btn").classList.add("hidden");
 
       const q = sessionQuestions[currentIndex];
       const isCorrect = userVal === q.word.trim().toLowerCase();
-      recordResult(q, isCorrect);
+      recordResult(q, isCorrect, false);
     }
 
     document.getElementById("spell-input").addEventListener("keydown", e => {
       if (e.key === "Enter") submitSpell();
     });
 
-    // 減算型積み上げロジック:
-    // 正解時:
-    //   0(灰) -> 2(黄)
-    //   1(赤) -> 2(黄)
-    //   2(黄) -> 3(黄緑)
-    //   3(黄緑) -> 4(緑)
-    //   4(緑) -> 4(緑)
-    // 不正解時（減算型）:
-    //   0(灰) -> 1(赤)
-    //   1(赤) -> 1(赤)
-    //   2(黄) -> 1(赤)
-    //   3(黄緑) -> 2(黄)
-    //   4(緑) -> 3(黄緑)
+    // 減算型積み上げロジック
     function computeNextLevel(currentLv, isCorrect) {
       if (isCorrect) {
         if (currentLv <= 1) return 2;
@@ -1499,16 +1781,23 @@
       }
     }
 
-    function recordResult(q, isCorrect) {
+    function recordResult(q, isCorrect, isTimeUp = false) {
       let updatedLevel = 0;
+      const modeKey = MODE_META[currentMode].key;
       const target = words.find(w => w.id === q.id);
+
       if (target) {
-        const prevLv = inferInitialLevel(target);
+        const norm = normalizeWordRecord(target);
+        const prevLv = norm.levels[modeKey] || 0;
         updatedLevel = computeNextLevel(prevLv, isCorrect);
-        target.level = updatedLevel;
-        if (isCorrect) target.correct = (target.correct || 0) + 1;
-        else target.wrong = (target.wrong || 0) + 1;
-        q.level = updatedLevel;
+        norm.levels[modeKey] = updatedLevel;
+
+        if (!norm.stats[modeKey]) norm.stats[modeKey] = { correct: 0, wrong: 0 };
+        if (isCorrect) norm.stats[modeKey].correct += 1;
+        else norm.stats[modeKey].wrong += 1;
+
+        Object.assign(target, norm);
+        q.levels = { ...norm.levels };
         saveWords();
       }
 
@@ -1523,10 +1812,24 @@
       document.getElementById("feedback-lv-badge").innerHTML = renderLevelBadge(updatedLevel);
 
       const statusEl = document.getElementById("feedback-status");
-      statusEl.textContent = isCorrect ? "⭕ 正解！" : "❌ 不正解";
+      if (isTimeUp) {
+        statusEl.textContent = "⏰ 時間切れ（要復習）";
+      } else {
+        statusEl.textContent = isCorrect ? "⭕ 正解！" : "❌ 不正解";
+      }
       statusEl.className = "feedback-status " + (isCorrect ? "ok" : "ng");
 
-      document.getElementById("feedback-answer").textContent = `${q.word} ： ${q.meaning}`;
+      document.getElementById("feedback-word").textContent = q.word;
+      const posEl = document.getElementById("feedback-pos");
+      const resolvedPos = q.pos || extractPosFromMeaning(q.meaning);
+      if (resolvedPos) {
+        posEl.textContent = resolvedPos;
+        posEl.classList.remove("hidden");
+      } else {
+        posEl.classList.add("hidden");
+      }
+
+      document.getElementById("feedback-meaning").textContent = q.meaning;
       document.getElementById("feedback-en").innerHTML = q.exampleEn ? highlightTargetWord(q.exampleEn, q.word) : "";
       document.getElementById("feedback-ja").textContent = q.exampleJa || "";
       document.getElementById("quiz-feedback").classList.remove("hidden");
@@ -1539,6 +1842,7 @@
       } else {
         document.getElementById("quiz-progress-fill").style.width = "100%";
         stopTimer();
+        stopQuestionCountdown();
         showResult();
       }
     }
@@ -1546,7 +1850,8 @@
     function showResult() {
       showView("result");
       document.getElementById("result-score").textContent = `${sessionScore} / ${sessionQuestions.length} 正解`;
-      document.getElementById("result-elapsed").textContent = `経過時間: ${formatElapsed(elapsedSeconds)}`;
+      const tlText = currentTimeLimit > 0 ? `（制限時間: ${TIME_LIMIT_LABELS[currentTimeLimit]}）` : "";
+      document.getElementById("result-elapsed").textContent = `経過時間: ${formatElapsed(elapsedSeconds)} ${tlText}`;
       const retryBtn = document.getElementById("retry-weak-btn");
       if (sessionWrongWords.length > 0) {
         retryBtn.classList.remove("hidden");
@@ -1573,10 +1878,12 @@
 
     function saveSingleWord() {
       const editId = document.getElementById("edit-id").value;
-      const deck = document.getElementById("in-deck").value.trim() || "TOEIC";
+      const deck = document.getElementById("in-deck").value.trim() || "600点レベル";
       const number = parseInt(document.getElementById("in-number").value, 10) || 0;
       const word = document.getElementById("in-word").value.trim();
       const meaning = document.getElementById("in-meaning").value.trim();
+      const rawPos = document.getElementById("in-pos").value.trim();
+      const pos = rawPos || extractPosFromMeaning(meaning);
       const exampleEn = document.getElementById("in-ex-en").value.trim();
       const exampleJa = document.getElementById("in-ex-ja").value.trim();
 
@@ -1588,7 +1895,7 @@
       if (editId) {
         const idx = words.findIndex(w => w.id === editId);
         if (idx !== -1) {
-          words[idx] = { ...words[idx], deck, number, word, meaning, exampleEn, exampleJa };
+          words[idx] = { ...words[idx], deck, number, word, pos, meaning, exampleEn, exampleJa };
         }
       } else {
         words.push({
@@ -1596,12 +1903,16 @@
           deck,
           number,
           word,
+          pos,
           meaning,
           exampleEn,
           exampleJa,
-          correct: 0,
-          wrong: 0,
-          level: 0,
+          levels: { enJa: 0, jaEn: 0, writing: 0 },
+          stats: {
+            enJa: { correct: 0, wrong: 0 },
+            jaEn: { correct: 0, wrong: 0 },
+            writing: { correct: 0, wrong: 0 }
+          },
           flagged: false
         });
       }
@@ -1615,9 +1926,10 @@
       const w = words.find(item => item.id === id);
       if (!w) return;
       document.getElementById("edit-id").value = w.id;
-      document.getElementById("in-deck").value = w.deck || "TOEIC";
+      document.getElementById("in-deck").value = w.deck || "600点レベル";
       document.getElementById("in-number").value = w.number || "";
       document.getElementById("in-word").value = w.word;
+      document.getElementById("in-pos").value = w.pos || extractPosFromMeaning(w.meaning);
       document.getElementById("in-meaning").value = w.meaning;
       document.getElementById("in-ex-en").value = w.exampleEn || "";
       document.getElementById("in-ex-ja").value = w.exampleJa || "";
@@ -1636,6 +1948,7 @@
       document.getElementById("edit-id").value = "";
       document.getElementById("in-number").value = "";
       document.getElementById("in-word").value = "";
+      document.getElementById("in-pos").value = "";
       document.getElementById("in-meaning").value = "";
       document.getElementById("in-ex-en").value = "";
       document.getElementById("in-ex-ja").value = "";
@@ -1647,8 +1960,10 @@
       const query = document.getElementById("dev-search").value.trim().toLowerCase();
       const sorted = [...words].sort((a, b) => (a.number || 0) - (b.number || 0));
       const filtered = sorted.filter(w =>
+        (w.deck || "").toLowerCase().includes(query) ||
         String(w.number).includes(query) ||
         w.word.toLowerCase().includes(query) ||
+        (w.pos || "").toLowerCase().includes(query) ||
         w.meaning.toLowerCase().includes(query)
       );
 
@@ -1658,23 +1973,25 @@
         return;
       }
 
-      container.innerHTML = filtered.map(w => `
+      container.innerHTML = filtered.slice(0, 150).map(w => `
         <div class="word-item">
           <div>
             <div style="font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span style="color: var(--gold-dark);">[${escapeHtml(w.deck || "TOEIC")} #${w.number || "-"}]</span>
+              <span style="color: var(--gold-dark);">[${escapeHtml(w.deck || "600点レベル")} #${w.number || "-"}]</span>
               <span>${escapeHtml(w.word)}</span>
-              ${renderLevelBadge(inferInitialLevel(w))}
+              ${w.pos ? `<span class="pos-tag">${escapeHtml(w.pos)}</span>` : ""}
             </div>
             <div style="font-size: 0.85rem;">${escapeHtml(w.meaning)}</div>
-            <div class="stat-pill">正解: ${w.correct || 0} / 不正解: ${w.wrong || 0}</div>
+            <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;">
+              ${renderThreeModeMiniBadges(w)}
+            </div>
           </div>
           <div style="display: flex; gap: 5px; flex-shrink: 0;">
             <button class="icon-btn" style="padding: 4px 8px; font-size: 0.76rem;" onclick="editWord('${w.id}')">編集</button>
             <button class="btn-danger" onclick="deleteWord('${w.id}')">削除</button>
           </div>
         </div>
-      `).join("");
+      `).join("") + (filtered.length > 150 ? `<p style="font-size:0.78rem;color:var(--text-sub);text-align:center;">※上位150件を表示中（全${filtered.length}件・検索で絞り込めます）</p>` : "");
     }
 
     function parseDelimitedLine(line, delimiter) {
@@ -1710,7 +2027,7 @@
       );
     }
 
-    function parseBulkText(rawText, deckName, colOrder) {
+    function parseBulkText(rawText, defaultDeckName, colOrder) {
       const cleaned = rawText.replace(/^\uFEFF/, "").trim();
       if (!cleaned) return [];
 
@@ -1724,8 +2041,10 @@
         const parts = parseDelimitedLine(line, delimiter);
         if (idx === 0 && isHeaderRow(parts)) return;
 
+        let deck = defaultDeckName;
         let number = 0;
         let word = "";
+        let pos = "";
         let meaning = "";
         let exampleEn = "";
         let exampleJa = "";
@@ -1734,6 +2053,21 @@
           word = parts[0] || "";
           meaning = parts[1] || "";
           number = autoNum++;
+        } else if (colOrder === "deck-num-word-pos-mean") {
+          deck = parts[0] || defaultDeckName;
+          number = parseInt(parts[1], 10) || autoNum++;
+          word = parts[2] || "";
+          pos = parts[3] || "";
+          meaning = parts[4] || "";
+          exampleEn = parts[5] || "";
+          exampleJa = parts[6] || "";
+        } else if (colOrder === "deck-num-word-mean") {
+          deck = parts[0] || defaultDeckName;
+          number = parseInt(parts[1], 10) || autoNum++;
+          word = parts[2] || "";
+          meaning = parts[3] || "";
+          exampleEn = parts[4] || "";
+          exampleJa = parts[5] || "";
         } else {
           const hasLeadingNum = /^\d+$/.test(parts[0] || "");
           if (hasLeadingNum) {
@@ -1751,18 +2085,24 @@
           }
         }
 
+        if (!pos) pos = extractPosFromMeaning(meaning);
+
         if (word && meaning) {
           parsed.push({
             id: "w-" + Date.now() + "-" + idx + "-" + Math.random().toString(36).slice(2, 6),
-            deck: deckName,
+            deck,
             number,
             word,
+            pos,
             meaning,
             exampleEn,
             exampleJa,
-            correct: 0,
-            wrong: 0,
-            level: 0,
+            levels: { enJa: 0, jaEn: 0, writing: 0 },
+            stats: {
+              enJa: { correct: 0, wrong: 0 },
+              jaEn: { correct: 0, wrong: 0 },
+              writing: { correct: 0, wrong: 0 }
+            },
             flagged: false
           });
         }
@@ -1772,7 +2112,7 @@
     }
 
     function updateBulkPreview() {
-      const deck = document.getElementById("bulk-deck").value.trim() || "TOEIC";
+      const deck = document.getElementById("bulk-deck").value.trim() || "600点レベル";
       const raw = document.getElementById("bulk-textarea").value;
       const colOrder = document.getElementById("bulk-col-order").value;
       const items = parseBulkText(raw, deck, colOrder);
@@ -1783,7 +2123,7 @@
         return;
       }
 
-      const sample = items.slice(0, 2).map(i => `#${i.number} ${i.word} → ${i.meaning}`).join(" / ");
+      const sample = items.slice(0, 2).map(i => `[${i.deck}] #${i.number} ${i.word} (${i.pos || "-"}) → ${i.meaning}`).join(" / ");
       previewEl.textContent = `読み込み対象: ${items.length}件（例: ${sample}）`;
     }
 
@@ -1814,12 +2154,12 @@
     }
 
     function importBulkWords() {
-      const deck = document.getElementById("bulk-deck").value.trim() || "TOEIC";
+      const defaultDeck = document.getElementById("bulk-deck").value.trim() || "600点レベル";
       const raw = document.getElementById("bulk-textarea").value;
       const colOrder = document.getElementById("bulk-col-order").value;
       const dupMode = document.getElementById("bulk-dup-mode").value;
 
-      const incoming = parseBulkText(raw, deck, colOrder);
+      const incoming = parseBulkText(raw, defaultDeck, colOrder);
       if (incoming.length === 0) {
         alert("登録できる単語データが見つかりません。形式を確認してください。");
         return;
@@ -1831,7 +2171,7 @@
 
       incoming.forEach(item => {
         const existingIdx = words.findIndex(
-          w => (w.deck || "TOEIC") === deck && w.word.trim().toLowerCase() === item.word.trim().toLowerCase()
+          w => (w.deck || "600点レベル") === item.deck && w.word.trim().toLowerCase() === item.word.trim().toLowerCase()
         );
 
         if (existingIdx !== -1) {
@@ -1841,7 +2181,9 @@
           } else if (dupMode === "overwrite") {
             words[existingIdx] = {
               ...words[existingIdx],
+              deck: item.deck,
               number: item.number,
+              pos: item.pos,
               meaning: item.meaning,
               exampleEn: item.exampleEn,
               exampleJa: item.exampleJa
@@ -1881,11 +2223,7 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (!Array.isArray(imported)) throw new Error("Invalid format");
-          const normalized = imported.map(w => ({
-            flagged: false,
-            ...w,
-            level: inferInitialLevel(w)
-          }));
+          const normalized = imported.map(normalizeWordRecord);
           if (confirm(`${normalized.length} 件のデータを読み込みます。現在のデータに上書きしますか？（キャンセルで追加結合）`)) {
             words = normalized;
           } else {
