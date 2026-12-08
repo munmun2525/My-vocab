@@ -256,6 +256,99 @@
       cursor: pointer;
     }
 
+    /* Resume Banner Card */
+    .resume-card {
+      background: var(--gold-light);
+      border: 2px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .resume-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .resume-meta {
+      font-size: 0.78rem;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .resume-actions {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-resume-go {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #d4af37, #b38b22);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-resume-discard {
+      padding: 10px 8px;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 10px;
+      background: var(--card-bg);
+      color: var(--gold-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Deck Progress Bar */
+    .deck-progress-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+
+    .deck-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-bottom: 5px;
+    }
+
+    .deck-progress-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .deck-progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .dp-seg-4 { background: #10b981; height: 100%; transition: width 0.25s; }
+    .dp-seg-3 { background: #84cc16; height: 100%; transition: width 0.25s; }
+    .dp-seg-2 { background: #eab308; height: 100%; transition: width 0.25s; }
+    .dp-seg-1 { background: #ef4444; height: 100%; transition: width 0.25s; }
+
     /* Level Badges (日本語ステータス5段階) */
     .lv-badge {
       display: inline-flex;
@@ -616,6 +709,14 @@
       margin-bottom: 4px;
     }
 
+    /* Result Wrong List */
+    .result-wrong-section {
+      margin-top: 18px;
+      text-align: left;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+    }
+
     /* Tabs */
     .dev-tabs {
       display: grid;
@@ -759,6 +860,16 @@
 
     <!-- HOME VIEW -->
     <main id="view-home">
+      <!-- Interrupted Session Resume Banner -->
+      <div class="resume-card hidden" id="resume-card">
+        <div class="resume-title">⏸ 中断したセッションがあります</div>
+        <div class="resume-meta" id="resume-meta-text"></div>
+        <div class="resume-actions">
+          <button type="button" class="btn-resume-go" onclick="resumeSavedSession()">続きから再開する</button>
+          <button type="button" class="btn-resume-discard" onclick="discardSavedSession()">破棄する</button>
+        </div>
+      </div>
+
       <div class="gold-card">
         <div class="form-group">
           <label class="section-label">デッキ（パート・難易度）</label>
@@ -791,7 +902,8 @@
           <div>
             <label class="section-label">出題対象</label>
             <select id="filter-target">
-              <option value="all">すべて</option>
+              <option value="all">すべて（ランダム）</option>
+              <option value="weak-priority">弱点優先（要復習・定着中優先）</option>
               <option value="unanswered">未回答のみ</option>
               <option value="wrong">要復習（不正解）のみ</option>
               <option value="unmastered">未完了（定着完了以外）</option>
@@ -809,6 +921,10 @@
           </div>
         </div>
 
+        <!-- Deck Progress Bar -->
+        <div class="deck-progress-box" id="home-deck-progress"></div>
+
+        <!-- 5-Stage Mastery Grid -->
         <div class="mastery-grid" id="home-mastery-summary"></div>
 
         <button class="btn-primary" onclick="startQuiz()">学習を開始する</button>
@@ -941,10 +1057,16 @@
         <span class="section-label">SESSION COMPLETE</span>
         <h2 style="margin: 8px 0; font-size: 1.6rem;" id="result-score">8 / 10 正解</h2>
         <div style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 6px;" id="result-elapsed">経過時間: 00:00</div>
-        <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 20px;" id="result-msg">お疲れさまでした！</p>
+        <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 18px;" id="result-msg">お疲れさまでした！</p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button class="btn-primary" id="retry-weak-btn" onclick="retryWrongOnly()">間違えた問題だけ復習する</button>
           <button class="btn-secondary" onclick="showView('home')">タイトルへ戻る</button>
+        </div>
+
+        <!--今回間違えた一覧 -->
+        <div class="result-wrong-section hidden" id="result-wrong-section">
+          <span class="section-label" style="margin-bottom: 8px;" id="result-wrong-title">📕 今回間違えた単語一覧</span>
+          <div id="result-wrong-list" style="max-height: 340px; overflow-y: auto;"></div>
         </div>
       </div>
     </main>
@@ -1099,6 +1221,7 @@
   <script>
     const STORAGE_KEY = "kin_vocab_words_v1";
     const TIMER_PREFS_KEY = "my_vocab_timer_prefs_v1";
+    const SAVED_SESSION_KEY = "my_vocab_saved_session_v1";
     const ALL_DECK_VALUE = "__ALL_DECKS__";
 
     // 定着度レベル (0〜4) — 日本語ステータス統一
@@ -1111,8 +1234,8 @@
     };
 
     const MODE_META = {
-      "choice-en-ja": { key: "enJa", label: "英→日", short: "英日", timerGroup: "choice" },
-      "choice-ja-en": { key: "jaEn", label: "日→英", short: "日英", timerGroup: "choice" },
+      "choice-en-ja": { key: "enJa", label: "4択（英→日）", short: "英日", timerGroup: "choice" },
+      "choice-ja-en": { key: "jaEn", label: "4択（日→英）", short: "日英", timerGroup: "choice" },
       "spell": { key: "writing", label: "Writing", short: "書取", timerGroup: "writing" }
     };
 
@@ -1250,6 +1373,97 @@
       localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify(timerPrefs));
     }
 
+    // 中断セッションの保存・読み込み・破棄
+    function saveCurrentSessionState() {
+      if (!sessionQuestions || sessionQuestions.length === 0) return;
+      const nextIdx = isAnswered ? currentIndex + 1 : currentIndex;
+      if (nextIdx >= sessionQuestions.length) {
+        clearSavedSession();
+        return;
+      }
+      const payload = {
+        mode: currentMode,
+        questionIds: sessionQuestions.map(q => q.id),
+        currentIndex: nextIdx,
+        sessionScore,
+        wrongIds: sessionWrongWords.map(w => w.id),
+        elapsedSeconds,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(SAVED_SESSION_KEY, JSON.stringify(payload));
+    }
+
+    function getSavedSession() {
+      try {
+        const raw = localStorage.getItem(SAVED_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.questionIds) || parsed.questionIds.length === 0) return null;
+        const validQuestions = parsed.questionIds
+          .map(id => words.find(w => w.id === id))
+          .filter(Boolean);
+        if (validQuestions.length === 0 || parsed.currentIndex >= validQuestions.length) {
+          clearSavedSession();
+          return null;
+        }
+        return {
+          ...parsed,
+          validQuestions
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearSavedSession() {
+      localStorage.removeItem(SAVED_SESSION_KEY);
+      renderResumeBanner();
+    }
+
+    function renderResumeBanner() {
+      const card = document.getElementById("resume-card");
+      const metaEl = document.getElementById("resume-meta-text");
+      if (!card || !metaEl) return;
+
+      const saved = getSavedSession();
+      if (!saved) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const modeLabel = (MODE_META[saved.mode] && MODE_META[saved.mode].label) || "4択（英→日）";
+      const total = saved.validQuestions.length;
+      const nextNum = saved.currentIndex + 1;
+      metaEl.textContent = `形式: ${modeLabel} ／ 進捗: ${nextNum} / ${total} 問目から（正解数: ${saved.sessionScore}問・経過: ${formatElapsed(saved.elapsedSeconds || 0)}）`;
+      card.classList.remove("hidden");
+    }
+
+    function resumeSavedSession() {
+      const saved = getSavedSession();
+      if (!saved) {
+        alert("再開できるセッションが見つかりませんでした。");
+        renderResumeBanner();
+        return;
+      }
+
+      setMode(saved.mode || "choice-en-ja");
+      sessionQuestions = saved.validQuestions;
+      currentIndex = saved.currentIndex;
+      sessionScore = saved.sessionScore || 0;
+      sessionWrongWords = (saved.wrongIds || [])
+        .map(id => words.find(w => w.id === id))
+        .filter(Boolean);
+      elapsedSeconds = saved.elapsedSeconds || 0;
+
+      showView("quiz");
+      startTimer(false);
+      renderQuestion();
+    }
+
+    function discardSavedSession() {
+      clearSavedSession();
+    }
+
     function inferLegacySingleLevel(w) {
       if (typeof w.level === "number" && w.level >= 0 && w.level <= 4) return w.level;
       const c = w.correct || 0;
@@ -1318,6 +1532,7 @@
 
       renderTimerControls();
       updateHomeStats();
+      renderResumeBanner();
       updateBulkPreview();
       updateSampleNotice();
       registerSW();
@@ -1383,6 +1598,7 @@
       if (viewName === "home") {
         renderTimerControls();
         updateHomeStats();
+        renderResumeBanner();
       }
       if (viewName === "list") renderStudyList();
       if (viewName === "settings") {
@@ -1412,7 +1628,7 @@
 
     // 初期化処理（確認ダイアログ）
     function resetStudyDataOnly() {
-      const ok = confirm("【警告】学習データ（到達度・正誤履歴・要チェック）をすべて未回答状態に初期化します。よろしいですか？");
+      const ok = confirm("【警告】学習データ（到達度・正誤履歴・要チェック・中断履歴）をすべて未回答状態に初期化します。よろしいですか？");
       if (!ok) return;
 
       words = words.map(w => ({
@@ -1428,6 +1644,7 @@
           writing: { correct: 0, wrong: 0 }
         }
       }));
+      clearSavedSession();
       saveWords();
       alert("学習データを初期化しました。");
     }
@@ -1438,9 +1655,11 @@
 
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TIMER_PREFS_KEY);
+      localStorage.removeItem(SAVED_SESSION_KEY);
       timerPrefs = { choice: 0, writing: 0 };
       words = SAMPLE_DATA.map(normalizeWordRecord);
       saveWords();
+      renderResumeBanner();
       renderTimerControls();
       updateBulkPreview();
       renderWordList();
@@ -1548,8 +1767,17 @@
     function quitQuiz() {
       stopTimer();
       stopQuestionCountdown();
+      saveCurrentSessionState();
       showView("home");
     }
+
+    // ブラウザ・タブを閉じる前にも途中状態を自動保存
+    window.addEventListener("beforeunload", () => {
+      const quizView = document.getElementById("view-quiz");
+      if (quizView && !quizView.classList.contains("hidden")) {
+        saveCurrentSessionState();
+      }
+    });
 
     function getDeckWords(selectedDeck) {
       if (selectedDeck === ALL_DECK_VALUE) {
@@ -1598,6 +1826,31 @@
         const lv = getWordLevelForMode(w, currentMode);
         counts[lv] = (counts[lv] || 0) + 1;
       });
+
+      // 達成率プログレスバーの描画
+      const total = deckWords.length;
+      const mastered = counts[4];
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const p4 = total > 0 ? (counts[4] / total) * 100 : 0;
+      const p3 = total > 0 ? (counts[3] / total) * 100 : 0;
+      const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
+      const p1 = total > 0 ? (counts[1] / total) * 100 : 0;
+
+      const progressEl = document.getElementById("home-deck-progress");
+      if (progressEl) {
+        progressEl.innerHTML = `
+          <div class="deck-progress-top">
+            <span>定着完了率: ${pct}%（${mastered} / ${total}語）</span>
+            <span class="deck-progress-sub">未回答 ${counts[0]}語</span>
+          </div>
+          <div class="deck-progress-track">
+            <div class="dp-seg-4" style="width: ${p4}%;"></div>
+            <div class="dp-seg-3" style="width: ${p3}%;"></div>
+            <div class="dp-seg-2" style="width: ${p2}%;"></div>
+            <div class="dp-seg-1" style="width: ${p1}%;"></div>
+          </div>
+        `;
+      }
 
       const summaryEl = document.getElementById("home-mastery-summary");
       summaryEl.innerHTML = [0, 1, 2, 3, 4].map(lv => {
@@ -1732,6 +1985,16 @@
       startQuiz(shuffle(list));
     }
 
+    // 弱点優先ソート（要復習(1) > 定着中(2) > ほぼ定着(3) > 未回答(0) > 定着完了(4)、同ランク内はランダム）
+    function sortWeakPriority(pool) {
+      const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
+      return shuffle(pool).sort((a, b) => {
+        const ra = priorityRank[getWordLevelForMode(a, currentMode)] ?? 3;
+        const rb = priorityRank[getWordLevelForMode(b, currentMode)] ?? 3;
+        return ra - rb;
+      });
+    }
+
     // QUIZ LOGIC
     function startQuiz(customList = null) {
       const selectedDeck = document.getElementById("home-deck").value;
@@ -1761,9 +2024,15 @@
           return;
         }
 
-        pool = shuffle(pool).slice(0, count);
+        if (target === "weak-priority") {
+          pool = sortWeakPriority(pool).slice(0, count);
+          pool = shuffle(pool);
+        } else {
+          pool = shuffle(pool).slice(0, count);
+        }
       }
 
+      clearSavedSession();
       sessionQuestions = pool;
       currentIndex = 0;
       sessionScore = 0;
@@ -1944,7 +2213,6 @@
           sentenceEl.classList.add("hidden");
         }
 
-        // 押す前は文字数を表示しない
         hintBtn.classList.remove("hidden");
         hintBtn.disabled = false;
         hintBtn.textContent = "💡 ヒント";
@@ -1958,6 +2226,7 @@
         setTimeout(() => input.focus(), 50);
       }
 
+      saveCurrentSessionState();
       startQuestionCountdown();
     }
 
@@ -2060,6 +2329,7 @@
         sessionWrongWords.push(q);
       }
 
+      saveCurrentSessionState();
       syncFlagButtons();
       document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(updatedLevel);
       document.getElementById("feedback-lv-badge").innerHTML = renderLevelBadge(updatedLevel);
@@ -2096,6 +2366,7 @@
         document.getElementById("quiz-progress-fill").style.width = "100%";
         stopTimer();
         stopQuestionCountdown();
+        clearSavedSession();
         showResult();
       }
     }
@@ -2107,6 +2378,7 @@
       const tlText = tlSec > 0 ? `（制限時間: ${getActiveTimeLimitLabel()}）` : "";
       document.getElementById("result-elapsed").textContent = `経過時間: ${formatElapsed(elapsedSeconds)} ${tlText}`;
       const retryBtn = document.getElementById("retry-weak-btn");
+
       if (sessionWrongWords.length > 0) {
         retryBtn.classList.remove("hidden");
         document.getElementById("result-msg").textContent = `間違えた ${sessionWrongWords.length} 語をそのまま復習できます。`;
@@ -2114,6 +2386,54 @@
         retryBtn.classList.add("hidden");
         document.getElementById("result-msg").textContent = "全問正解です！素晴らしい！";
       }
+
+      renderResultWrongList();
+    }
+
+    function renderResultWrongList() {
+      const section = document.getElementById("result-wrong-section");
+      const listEl = document.getElementById("result-wrong-list");
+      const titleEl = document.getElementById("result-wrong-title");
+
+      if (!sessionWrongWords || sessionWrongWords.length === 0) {
+        section.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      section.classList.remove("hidden");
+      titleEl.textContent = `📕 今回間違えた単語一覧（${sessionWrongWords.length}語）`;
+
+      listEl.innerHTML = sessionWrongWords.map(item => {
+        const live = words.find(w => w.id === item.id) || item;
+        const lv = getWordLevelForMode(live, currentMode);
+        const posBadge = live.pos ? `<span class="pos-tag">${escapeHtml(live.pos)}</span>` : "";
+        return `
+          <div class="study-list-item">
+            <div class="study-list-header">
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span class="deck-tag">${escapeHtml(live.deck || "600点レベル")}</span>
+                <span style="font-size: 0.78rem; font-weight: 800; color: var(--gold-dark);">#${live.number || "-"}</span>
+                <span class="study-list-word">${escapeHtml(live.word)}</span>
+                ${posBadge}
+                ${renderLevelBadge(lv)}
+              </div>
+              <button type="button" class="flag-btn ${live.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.75rem;" onclick="toggleResultWrongFlag('${live.id}')">
+                ${live.flagged ? "✅ チェック済" : "☑️ チェック"}
+              </button>
+            </div>
+            <div class="study-list-meaning">${escapeHtml(live.meaning)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleResultWrongFlag(id) {
+      const target = words.find(w => w.id === id);
+      if (!target) return;
+      target.flagged = !Boolean(target.flagged);
+      saveWords();
+      renderResultWrongList();
     }
 
     function retryWrongOnly() {
@@ -2451,6 +2771,7 @@
         added++;
       });
 
+      clearSavedSession();
       saveWords();
       document.getElementById("bulk-textarea").value = "";
       document.getElementById("csv-file-status").textContent = "UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・引用符内カンマ対応";
@@ -2482,6 +2803,7 @@
           } else {
             words = [...words, ...normalized];
           }
+          clearSavedSession();
           saveWords();
           alert("データの復元が完了しました。");
           renderWordList();
