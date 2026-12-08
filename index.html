@@ -765,11 +765,80 @@
       padding: 10px 12px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.22rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.08em;
       color: var(--gold-dark);
       margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spell-word-chunk {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .polysemy-group-box {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      border-top: 1px dashed var(--border-subtle);
+      padding-top: 10px;
+    }
+
+    .polysemy-group-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+    }
+
+    .polysemy-entry {
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .polysemy-entry.current {
+      border: 2px solid var(--gold-border);
+      background: var(--gold-light);
+    }
+
+    .polysemy-entry-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .polysemy-current-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--gold-primary);
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .polysemy-entry-ex {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 3px;
     }
 
     .blank-slot {
@@ -1170,7 +1239,7 @@
     <main id="view-list" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
-          <span class="section-label" style="margin: 0;" id="list-deck-title">📚 単語リスト</span>
+          <span class="section-label" style="margin: 0;" id="list-deck-title">📚 全単語一覧</span>
           <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
         </div>
 
@@ -1180,9 +1249,13 @@
           <button class="dev-tab" id="list-tab-wrong" onclick="switchListTab('wrong')">要復習</button>
         </div>
 
+        <div class="form-group" style="margin-bottom: 8px;">
+          <input type="text" id="list-search" placeholder="全単語から検索（番号・単語・品詞・意味）..." oninput="renderStudyList()" />
+        </div>
+
         <div class="row-2 form-group" style="margin-bottom: 8px;">
           <div>
-            <input type="text" id="list-search" placeholder="検索（番号・単語・品詞・意味）..." oninput="renderStudyList()" />
+            <select id="list-deck-filter" onchange="onListDeckFilterChange()"></select>
           </div>
           <div>
             <select id="list-level-filter" onchange="renderStudyList()">
@@ -1290,7 +1363,8 @@
           </div>
           <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 6px;" id="feedback-meaning"></div>
           <div style="font-size: 0.9rem; margin-bottom: 4px;" id="feedback-en"></div>
-          <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 12px;" id="feedback-ja"></div>
+          <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 10px;" id="feedback-ja"></div>
+          <div class="polysemy-group-box hidden" id="feedback-polysemy-box"></div>
           <button class="btn-primary" onclick="nextQuestion()">次の問題へ</button>
         </div>
       </div>
@@ -2259,11 +2333,36 @@
     }
 
     // STUDY LIST VIEW + 索引（インデックス）
+    function populateListDeckDropdown() {
+      const sel = document.getElementById("list-deck-filter");
+      if (!sel) return;
+      const prev = sel.value || ALL_DECK_VALUE;
+      const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+
+      sel.innerHTML = [
+        `<option value="${ALL_DECK_VALUE}">すべて（全${words.length}語）</option>`,
+        ...individualDecks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`)
+      ].join("");
+
+      if (prev === ALL_DECK_VALUE || individualDecks.includes(prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = ALL_DECK_VALUE;
+      }
+    }
+
+    function onListDeckFilterChange() {
+      listRangeFilter = "all";
+      renderStudyList();
+    }
+
     function openStudyList(tab = "all") {
       currentListTab = tab;
       listRangeFilter = "all";
       listAlphaFilter = "all";
       document.getElementById("list-search").value = "";
+      populateListDeckDropdown();
+      document.getElementById("list-deck-filter").value = ALL_DECK_VALUE;
       document.getElementById("list-level-filter").value = "all";
       document.getElementById("list-sort-order").value = "num";
       showView("list");
@@ -2331,12 +2430,15 @@
     }
 
     function getFilteredStudyList() {
-      const selectedDeck = document.getElementById("home-deck").value || ALL_DECK_VALUE;
+      const listDeckSel = document.getElementById("list-deck-filter");
+      const selectedDeck = (listDeckSel && listDeckSel.value) ? listDeckSel.value : ALL_DECK_VALUE;
       const query = document.getElementById("list-search").value.trim().toLowerCase();
       const lvFilter = document.getElementById("list-level-filter").value;
       const sortOrder = document.getElementById("list-sort-order").value;
 
-      let baseList = getDeckWords(selectedDeck);
+      let baseList = selectedDeck === ALL_DECK_VALUE
+        ? [...words]
+        : words.filter(w => (w.deck || "600点レベル") === selectedDeck);
 
       if (currentListTab === "flagged") {
         baseList = baseList.filter(w => Boolean(w.flagged));
@@ -2395,13 +2497,9 @@
     }
 
     function renderStudyList() {
-      const selectedDeck = document.getElementById("home-deck").value || ALL_DECK_VALUE;
-      let deckLabel = "全デッキ";
-      if (selectedDeck === MULTI_DECK_VALUE) {
-        deckLabel = `選択${selectedMultiDecks.size}デッキ`;
-      } else if (selectedDeck !== ALL_DECK_VALUE) {
-        deckLabel = selectedDeck;
-      }
+      populateListDeckDropdown();
+      const selectedDeck = document.getElementById("list-deck-filter").value || ALL_DECK_VALUE;
+      const deckLabel = selectedDeck === ALL_DECK_VALUE ? "全単語" : selectedDeck;
       const modeLabel = MODE_META[currentMode].short;
       document.getElementById("list-deck-title").textContent = `📚 ${deckLabel}（${modeLabel}）`;
 
@@ -2591,16 +2689,20 @@
       syncFlagButtons();
     }
 
-    function buildMaskedWord(targetWord, revealCount) {
+    function buildMaskedWordHtml(targetWord, revealCount) {
       let letterIdx = 0;
-      return targetWord.split("").map(ch => {
-        if (ch === " " || ch === "-" || ch === "'") {
-          return ch;
-        }
-        const out = letterIdx < revealCount ? ch : "_";
-        letterIdx++;
-        return out;
-      }).join(" ");
+      const wordChunks = targetWord.trim().split(/\s+/);
+      return wordChunks.map(chunk => {
+        const charsHtml = chunk.split("").map(ch => {
+          if (ch === "-" || ch === "'") {
+            return `<span>${escapeHtml(ch)}</span>`;
+          }
+          const out = letterIdx < revealCount ? escapeHtml(ch) : "_";
+          letterIdx++;
+          return `<span>${out}</span>`;
+        }).join("");
+        return `<span class="spell-word-chunk">${charsHtml}</span>`;
+      }).join("");
     }
 
     function countAlphaChars(targetWord) {
@@ -2617,7 +2719,7 @@
           spellHintCount++;
         }
         const spellHintBox = document.getElementById("spell-hint-box");
-        spellHintBox.textContent = buildMaskedWord(q.word, spellHintCount);
+        spellHintBox.innerHTML = buildMaskedWordHtml(q.word, spellHintCount);
         spellHintBox.classList.remove("hidden");
 
         if (spellHintCount >= totalChars) {
@@ -2665,7 +2767,9 @@
       const liveItem = words.find(w => w.id === q.id) || q;
       const lv = getWordLevelForMode(liveItem, currentMode);
 
-      document.getElementById("quiz-no").textContent = `No.${q.number || "-"}`;
+      const isPolysemyDeck = (q.deck || "").includes("多義語");
+      const parentNo = isPolysemyDeck && q.number ? String(q.number).split(".")[0] : (q.number || "-");
+      document.getElementById("quiz-no").textContent = isPolysemyDeck ? `多義語 #${parentNo}` : `No.${q.number || "-"}`;
       document.getElementById("quiz-deck-tag").textContent = q.deck || "600点レベル";
       document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(lv);
       document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
@@ -2678,9 +2782,7 @@
       const sentenceEl = document.getElementById("quiz-sentence");
       const spellHintBox = document.getElementById("spell-hint-box");
       spellHintBox.classList.add("hidden");
-      spellHintBox.textContent = "";
-
-      const isPolysemyDeck = (q.deck || "").includes("多義語");
+      spellHintBox.innerHTML = "";
 
       if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en") {
         document.getElementById("area-choice").classList.remove("hidden");
@@ -2920,6 +3022,49 @@
       document.getElementById("feedback-meaning").textContent = q.meaning;
       document.getElementById("feedback-en").innerHTML = q.exampleEn ? highlightTargetWord(q.exampleEn, q.word) : "";
       document.getElementById("feedback-ja").textContent = q.exampleJa || "";
+
+      const polyBox = document.getElementById("feedback-polysemy-box");
+      const isPolysemyDeck = (q.deck || "").includes("多義語");
+      if (isPolysemyDeck) {
+        const targetLower = (q.word || "").trim().toLowerCase();
+        const siblings = words
+          .filter(w => (w.deck || "").includes("多義語") && (w.word || "").trim().toLowerCase() === targetLower)
+          .sort(compareWordNumbers);
+
+        if (siblings.length > 1) {
+          const parentNo = String(q.number || "").split(".")[0] || "-";
+          polyBox.innerHTML = `
+            <div class="polysemy-group-title">📖 「${escapeHtml(q.word)}」の多義語一覧（#${escapeHtml(parentNo)}・全${siblings.length}義）</div>
+            ${siblings.map(item => {
+              const isCurrent = item.id === q.id;
+              const itemPos = item.pos ? `<span class="pos-tag">${escapeHtml(item.pos)}</span>` : "";
+              const currentTag = isCurrent ? `<span class="polysemy-current-tag">今回の出題</span>` : "";
+              const exLine = item.exampleEn
+                ? `<div class="polysemy-entry-ex">${highlightTargetWord(item.exampleEn, item.word)}</div>`
+                : "";
+              return `
+                <div class="polysemy-entry ${isCurrent ? "current" : ""}">
+                  <div class="polysemy-entry-head">
+                    <span style="color: var(--gold-dark);">#${escapeHtml(item.number || "-")}</span>
+                    <span>${escapeHtml(item.meaning)}</span>
+                    ${itemPos}
+                    ${currentTag}
+                  </div>
+                  ${exLine}
+                </div>
+              `;
+            }).join("")}
+          `;
+          polyBox.classList.remove("hidden");
+        } else {
+          polyBox.classList.add("hidden");
+          polyBox.innerHTML = "";
+        }
+      } else {
+        polyBox.classList.add("hidden");
+        polyBox.innerHTML = "";
+      }
+
       document.getElementById("quiz-feedback").classList.remove("hidden");
     }
 
