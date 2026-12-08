@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1b18" />
+  <title>My Vocab</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg-color: #faf9f6;
+      --card-bg: #ffffff;
+      --text-main: #1f2328;
+      --text-sub: #656d76;
+      --gold-primary: #c59b27;
+      --gold-light: #f3e5ab;
+      --gold-border: #d4af37;
+      --gold-dark: #8c6d1f;
+      --success: #1a7f37;
+      --success-bg: #dafbe1;
+      --danger: #cf222e;
+      --danger-bg: #ffebe9;
+      --border-subtle: #e5e0d5;
+      --shadow: 0 4px 14px rgba(197, 155, 39, 0.12);
+    }
+
+    body.dark {
+      --bg-color: #141311;
+      --card-bg: #1e1c19;
+      --text-main: #f0ece1;
+      --text-sub: #a39e93;
+      --gold-primary: #d4af37;
+      --gold-light: #332a14;
+      --gold-border: #b89225;
+      --gold-dark: #e6c65c;
+      --success: #3fb950;
+      --success-bg: #122b1a;
+      --danger: #f85149;
+      --danger-bg: #331416;
+      --border-subtle: #332f28;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--gold-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--gold-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gold-card {
+      background: var(--card-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold-primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .toggle-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-color);
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .toggle-btn.active {
+      border-color: var(--gold-border);
+      background: var(--gold-light);
+      color: var(--gold-dark);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d4af37, #b38b22);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(179, 139, 34, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 10px;
+      background: var(--card-bg);
+      color: var(--gold-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      padding: 6px 10px;
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .quiz-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .elapsed-badge {
+      font-variant-numeric: tabular-nums;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .no-badge {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gold-primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .card-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .flag-btn {
+      background: var(--bg-color);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .flag-btn.flagged {
+      border-color: var(--gold-border);
+      background: var(--gold-light);
+      color: var(--gold-dark);
+    }
+
+    .hint-btn {
+      background: var(--bg-color);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold-dark);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hint-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .prompt-word {
+      font-size: 1.65rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0 16px;
+      letter-spacing: 0.02em;
+      word-break: break-word;
+    }
+
+    .sentence-box {
+      background: var(--bg-color);
+      border-left: 3px solid var(--gold-border);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+
+    .spell-hint-box {
+      background: var(--bg-color);
+      border: 1.5px dashed var(--gold-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--gold-dark);
+      margin-bottom: 12px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px solid var(--gold-primary);
+      color: var(--gold-dark);
+      font-weight: 700;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold-border);
+      background: var(--bg-color);
+    }
+
+    .feedback-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .feedback-status {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .feedback-status.ok { color: var(--success); }
+    .feedback-status.ng { color: var(--danger); }
+
+    .dev-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .dev-tab {
+      padding: 8px 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-color);
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .dev-tab.active {
+      background: var(--gold-light);
+      border-color: var(--gold-border);
+      color: var(--gold-dark);
+    }
+
+    .word-item {
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .word-item:last-child { border-bottom: none; }
+
+    .hidden { display: none !important; }
+
+    .stat-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .preview-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand" onclick="showView('home')">
+        <span class="brand-title">My Vocab</span>
+        <span class="brand-sub">OFFLINE DECK</span>
+      </div>
+      <button class="icon-btn" onclick="showView('settings')">⚙️ 設定</button>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home">
+      <div class="gold-card">
+        <div class="form-group">
+          <label class="section-label">デッキ（科目）</label>
+          <select id="home-deck"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="section-label">解答形式</label>
+          <div class="mode-grid">
+            <button type="button" class="toggle-btn active" id="mode-choice-en-ja" onclick="setMode('choice-en-ja')">4択（英→日）</button>
+            <button type="button" class="toggle-btn" id="mode-choice-ja-en" onclick="setMode('choice-ja-en')">4択（日→英）</button>
+            <button type="button" class="toggle-btn" id="mode-spell" onclick="setMode('spell')">スペル入力</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="section-label">番号範囲（No.）</label>
+          <div class="row-2">
+            <input type="number" id="range-start" placeholder="開始 (例: 1)" min="1" />
+            <input type="number" id="range-end" placeholder="終了 (例: 100)" min="1" />
+          </div>
+        </div>
+
+        <div class="row-2 form-group">
+          <div>
+            <label class="section-label">出題対象</label>
+            <select id="filter-target">
+              <option value="all">すべて</option>
+              <option value="flagged">チェック済み（曖昧）のみ</option>
+              <option value="weak">苦手・未定着のみ</option>
+            </select>
+          </div>
+          <div>
+            <label class="section-label">出題数</label>
+            <select id="question-count">
+              <option value="10">10問</option>
+              <option value="20">20問</option>
+              <option value="50">50問</option>
+              <option value="9999">全問</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px; font-size: 0.82rem; color: var(--text-sub); text-align: right;" id="home-deck-stats">
+          登録単語数: 0語
+        </div>
+
+        <button class="btn-primary" onclick="startQuiz()">学習を開始する</button>
+      </div>
+    </main>
+
+    <!-- QUIZ VIEW -->
+    <main id="view-quiz" class="hidden">
+      <div class="quiz-meta">
+        <span class="no-badge" id="quiz-no">No.001</span>
+        <div class="quiz-meta-right">
+          <span class="elapsed-badge" id="quiz-elapsed">00:00</span>
+          <span id="quiz-progress-text">1 / 10</span>
+          <button class="icon-btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="quitQuiz()">中断</button>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="quiz-progress-fill"></div>
+      </div>
+
+      <div class="gold-card">
+        <div class="card-toolbar">
+          <button type="button" class="flag-btn" id="quiz-flag-btn" onclick="toggleCurrentFlag()">
+            ☑️ 要復習チェック
+          </button>
+          <button type="button" class="hint-btn" id="quiz-hint-btn" onclick="triggerHint()">
+            💡 ヒント
+          </button>
+        </div>
+
+        <div class="prompt-word" id="quiz-prompt">reimburse</div>
+
+        <!-- Optional Hint Sentence (shown only when 💡 is pressed in 4-choice, or by default in spell mode) -->
+        <div class="sentence-box hidden" id="quiz-sentence"></div>
+
+        <!-- Spell Letter-by-Letter Hint Box -->
+        <div class="spell-hint-box hidden" id="spell-hint-box"></div>
+
+        <!-- 4 Choices Area -->
+        <div id="area-choice" class="choices-list"></div>
+
+        <!-- Spell Input Area -->
+        <div id="area-spell" class="hidden">
+          <div class="form-group">
+            <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+          </div>
+          <button class="btn-primary" id="spell-submit-btn" onclick="submitSpell()">解答する</button>
+        </div>
+
+        <!-- Feedback & Explanation -->
+        <div id="quiz-feedback" class="feedback-box hidden">
+          <div class="feedback-top">
+            <div class="feedback-status" id="feedback-status">正解！</div>
+            <button type="button" class="flag-btn" id="feedback-flag-btn" onclick="toggleCurrentFlag()">
+              ☑️ 要復習チェック
+            </button>
+          </div>
+          <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 6px;" id="feedback-answer"></div>
+          <div style="font-size: 0.92rem; margin-bottom: 4px;" id="feedback-en"></div>
+          <div style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;" id="feedback-ja"></div>
+          <button class="btn-primary" onclick="nextQuestion()">次の問題へ</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RESULT VIEW -->
+    <main id="view-result" class="hidden">
+      <div class="gold-card" style="text-align: center;">
+        <span class="section-label">SESSION COMPLETE</span>
+        <h2 style="margin: 8px 0; font-size: 1.6rem;" id="result-score">8 / 10 正解</h2>
+        <div style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 6px;" id="result-elapsed">経過時間: 00:00</div>
+        <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 20px;" id="result-msg">お疲れさまでした！</p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn-primary" id="retry-weak-btn" onclick="retryWrongOnly()">間違えた問題だけ復習する</button>
+          <button class="btn-secondary" onclick="showView('home')">タイトルへ戻る</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SETTINGS VIEW -->
+    <main id="view-settings" class="hidden">
+      <div class="gold-card">
+        <span class="section-label">一般設定</span>
+        <div class="form-group" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <span style="font-weight: 700;">ダークモード</span>
+          <button class="icon-btn" onclick="toggleDarkMode()" id="dark-toggle-btn">OFF</button>
+        </div>
+      </div>
+
+      <div class="gold-card">
+        <span class="section-label">システム・データ管理</span>
+        <p style="font-size: 0.85rem; color: var(--text-sub); margin: 6px 0 14px;">
+          単語の個別登録・編集、CSV/テキスト一括インポート、バックアップ書き出しを行います。
+        </p>
+        <button class="btn-primary" onclick="showView('developer')">🛠 Developerモードを開く</button>
+      </div>
+
+      <button class="btn-secondary" onclick="showView('home')">タイトルへ戻る</button>
+    </main>
+
+    <!-- DEVELOPER VIEW -->
+    <main id="view-developer" class="hidden">
+      <div class="gold-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span class="section-label" style="margin: 0;">🛠 DEVELOPER MODE</span>
+          <button class="icon-btn" style="font-size: 0.78rem;" onclick="showView('settings')">設定へ戻る</button>
+        </div>
+
+        <div class="dev-tabs">
+          <button class="dev-tab active" id="tab-single" onclick="switchDevTab('single')">個別登録・一覧</button>
+          <button class="dev-tab" id="tab-bulk" onclick="switchDevTab('bulk')">一括インポート</button>
+          <button class="dev-tab" id="tab-backup" onclick="switchDevTab('backup')">バックアップ</button>
+        </div>
+
+        <!-- TAB 1: SINGLE ADD & LIST -->
+        <div id="dev-panel-single">
+          <input type="hidden" id="edit-id" />
+          <div class="row-2 form-group">
+            <div>
+              <label class="section-label">デッキ名</label>
+              <input type="text" id="in-deck" value="TOEIC" placeholder="例: TOEIC / 金フレ" />
+            </div>
+            <div>
+              <label class="section-label">番号 (No.)</label>
+              <input type="number" id="in-number" placeholder="例: 1" min="1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="section-label">英単語（見出し語そのまま）</label>
+            <input type="text" id="in-word" placeholder="例: reimburse" />
+          </div>
+          <div class="form-group">
+            <label class="section-label">意味</label>
+            <input type="text" id="in-meaning" placeholder="例: （費用を）払い戻す" />
+          </div>
+          <div class="form-group">
+            <label class="section-label">例文（ヒント・解説用）</label>
+            <input type="text" id="in-ex-en" placeholder="例: The company will reimburse your travel expenses." />
+          </div>
+          <div class="form-group">
+            <label class="section-label">例文の日本語訳</label>
+            <input type="text" id="in-ex-ja" placeholder="例: 会社はあなたの旅費を払い戻します。" />
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+            <button class="btn-primary" onclick="saveSingleWord()" id="save-word-btn">単語を登録する</button>
+            <button class="btn-secondary hidden" id="cancel-edit-btn" onclick="resetSingleForm()" style="width: 35%;">キャンセル</button>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0;" />
+          <div class="form-group">
+            <input type="text" id="dev-search" placeholder="登録済み単語を検索（番号・単語・意味）..." oninput="renderWordList()" />
+          </div>
+          <div id="dev-word-list" style="max-height: 360px; overflow-y: auto;"></div>
+        </div>
+
+        <!-- TAB 2: BULK IMPORT -->
+        <div id="dev-panel-bulk" class="hidden">
+          <div class="form-group">
+            <label class="section-label">登録先デッキ名</label>
+            <input type="text" id="bulk-deck" value="TOEIC" />
+          </div>
+
+          <div class="form-group">
+            <label class="section-label">CSVファイルから読み込む</label>
+            <label class="btn-secondary" style="text-align: center; display: block;">
+              📄 .csv ファイルを選択
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" onchange="handleCsvFileSelect(event)" style="display: none;" />
+            </label>
+            <div style="font-size: 0.76rem; color: var(--text-sub); margin-top: 4px;" id="csv-file-status">
+              UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・引用符内カンマ対応
+            </div>
+          </div>
+
+          <div class="row-2 form-group">
+            <div>
+              <label class="section-label">重複時の扱い</label>
+              <select id="bulk-dup-mode">
+                <option value="add">そのまま追加</option>
+                <option value="skip">同じ単語はスキップ</option>
+                <option value="overwrite">同じ単語を上書き</option>
+              </select>
+            </div>
+            <div>
+              <label class="section-label">列の並び順</label>
+              <select id="bulk-col-order" onchange="updateBulkPreview()">
+                <option value="num-word-mean">番号,単語,意味,例文,訳</option>
+                <option value="word-mean">単語,意味（番号自動/例文なし）</option>
+              </select>
+            </div>
+          </div>
+
+          <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 8px;">
+            またはテキスト直接貼り付け（1行1件・カンマまたはタブ区切り）:
+          </p>
+          <div class="form-group">
+            <textarea id="bulk-textarea" rows="6" oninput="updateBulkPreview()" placeholder="1,resume,再開する,The conference will resume at two o'clock.,会議は2時に再開します。&#10;2,reimburse,&quot;（費用を）払い戻す,弁償する&quot;,The company will reimburse your travel expenses.,会社はあなたの旅費を払い戻します。"></textarea>
+          </div>
+
+          <div class="preview-box" id="bulk-preview">
+            読み込み件数: 0件
+          </div>
+
+          <button class="btn-primary" onclick="importBulkWords()">一括登録を実行</button>
+        </div>
+
+        <!-- TAB 3: BACKUP -->
+        <div id="dev-panel-backup" class="hidden">
+          <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;">
+            端末のデータ消失に備え、JSONファイルとして書き出し（Googleドライブ等に保存）や復元ができます。
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn-primary" onclick="exportJSON()">📤 JSONバックアップを書き出す</button>
+            <label class="btn-secondary" style="text-align: center; display: block;">
+              📥 JSONファイルから復元する
+              <input type="file" accept=".json" onchange="importJSON(event)" style="display: none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kin_vocab_words_v1";
+    const THEME_KEY = "kin_vocab_theme_v1";
+
+    const SAMPLE_DATA = [
+      {
+        id: "sample-1",
+        deck: "TOEIC",
+        number: 1,
+        word: "resume",
+        meaning: "再開する",
+        exampleEn: "The conference will resume at two o'clock.",
+        exampleJa: "会議は2時に再開します。",
+        correct: 0,
+        wrong: 0,
+        flagged: false
+      },
+      {
+        id: "sample-2",
+        deck: "TOEIC",
+        number: 2,
+        word: "reimburse",
+        meaning: "（費用を）払い戻す",
+        exampleEn: "The company will reimburse your travel expenses.",
+        exampleJa: "会社はあなたの旅費を払い戻します。",
+        correct: 0,
+        wrong: 0,
+        flagged: false
+      },
+      {
+        id: "sample-3",
+        deck: "TOEIC",
+        number: 3,
+        word: "revised",
+        meaning: "改訂された、修正された",
+        exampleEn: "Please review the revised schedule attached to this email.",
+        exampleJa: "このメールに添付された改訂版スケジュールをご確認ください。",
+        correct: 0,
+        wrong: 0,
+        flagged: false
+      },
+      {
+        id: "sample-4",
+        deck: "TOEIC",
+        number: 4,
+        word: "mandatory",
+        meaning: "義務的な、必須の",
+        exampleEn: "Attendance at the safety training is mandatory for all staff.",
+        exampleJa: "安全研修への参加は全スタッフに義務付けられています。",
+        correct: 0,
+        wrong: 0,
+        flagged: false
+      }
+    ];
+
+    let words = [];
+    let currentMode = "choice-en-ja";
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let sessionScore = 0;
+    let sessionWrongWords = [];
+    let isAnswered = false;
+    let spellHintCount = 0;
+    let choiceHintShown = false;
+
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          words = JSON.parse(saved).map(w => ({
+            flagged: false,
+            ...w
+          }));
+        } catch (e) {
+          words = [...SAMPLE_DATA];
+        }
+      } else {
+        words = [...SAMPLE_DATA];
+        saveWords();
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        document.getElementById("dark-toggle-btn").textContent = "ON";
+      }
+
+      updateHomeStats();
+      updateBulkPreview();
+      registerSW();
+    }
+
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      updateHomeStats();
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      document.getElementById("dark-toggle-btn").textContent = isDark ? "ON" : "OFF";
+    }
+
+    function showView(viewName) {
+      ["home", "quiz", "result", "settings", "developer"].forEach(v => {
+        document.getElementById("view-" + v).classList.add("hidden");
+      });
+      document.getElementById("view-" + viewName).classList.remove("hidden");
+
+      if (viewName !== "quiz") {
+        stopTimer();
+      }
+      if (viewName === "home") updateHomeStats();
+      if (viewName === "developer") {
+        renderWordList();
+        updateBulkPreview();
+      }
+    }
+
+    function formatElapsed(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimer(reset = true) {
+      stopTimer();
+      if (reset) elapsedSeconds = 0;
+      document.getElementById("quiz-elapsed").textContent = formatElapsed(elapsedSeconds);
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        document.getElementById("quiz-elapsed").textContent = formatElapsed(elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function quitQuiz() {
+      stopTimer();
+      showView("home");
+    }
+
+    function updateHomeStats() {
+      const deckSelect = document.getElementById("home-deck");
+      const currentVal = deckSelect.value;
+      const decks = [...new Set(words.map(w => w.deck || "TOEIC"))];
+      if (decks.length === 0) decks.push("TOEIC");
+
+      deckSelect.innerHTML = decks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      if (decks.includes(currentVal)) deckSelect.value = currentVal;
+
+      const selectedDeck = deckSelect.value;
+      const deckWords = words.filter(w => (w.deck || "TOEIC") === selectedDeck);
+      const flaggedCount = deckWords.filter(w => Boolean(w.flagged)).length;
+      const weakCount = deckWords.filter(w => w.wrong > 0 && w.wrong >= w.correct).length;
+      document.getElementById("home-deck-stats").textContent =
+        `登録: ${deckWords.length}語（チェック済: ${flaggedCount}語 / 苦手: ${weakCount}語）`;
+    }
+
+    document.getElementById("home-deck").addEventListener("change", updateHomeStats);
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("mode-choice-en-ja").classList.toggle("active", mode === "choice-en-ja");
+      document.getElementById("mode-choice-ja-en").classList.toggle("active", mode === "choice-ja-en");
+      document.getElementById("mode-spell").classList.toggle("active", mode === "spell");
+    }
+
+    function startQuiz(customList = null) {
+      const selectedDeck = document.getElementById("home-deck").value;
+      let pool = customList ? [...customList] : words.filter(w => (w.deck || "TOEIC") === selectedDeck);
+
+      if (!customList) {
+        const startNo = parseInt(document.getElementById("range-start").value, 10);
+        const endNo = parseInt(document.getElementById("range-end").value, 10);
+        const target = document.getElementById("filter-target").value;
+        const count = parseInt(document.getElementById("question-count").value, 10);
+
+        if (!isNaN(startNo)) pool = pool.filter(w => Number(w.number) >= startNo);
+        if (!isNaN(endNo)) pool = pool.filter(w => Number(w.number) <= endNo);
+        if (target === "flagged") {
+          pool = pool.filter(w => Boolean(w.flagged));
+        } else if (target === "weak") {
+          pool = pool.filter(w => w.wrong > 0 && w.wrong >= w.correct);
+        }
+
+        if (pool.length === 0) {
+          alert("条件に一致する単語がありません。範囲やチェック状態を確認してください。");
+          return;
+        }
+
+        pool = shuffle(pool).slice(0, count);
+      }
+
+      sessionQuestions = pool;
+      currentIndex = 0;
+      sessionScore = 0;
+      sessionWrongWords = [];
+      showView("quiz");
+      startTimer(true);
+      renderQuestion();
+    }
+
+    function makeBlankSentence(sentence, targetWord) {
+      if (!sentence) return "";
+      const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const wordRegex = new RegExp(`\\b${escaped}\\b`, "gi");
+      if (wordRegex.test(sentence)) {
+        return escapeHtml(sentence).replace(
+          new RegExp(`\\b${escaped}\\b`, "gi"),
+          `<span class="blank-slot">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</span>`
+        );
+      }
+      const looseRegex = new RegExp(escaped, "gi");
+      return escapeHtml(sentence).replace(
+        looseRegex,
+        `<span class="blank-slot">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</span>`
+      );
+    }
+
+    function syncFlagButtons() {
+      const q = sessionQuestions[currentIndex];
+      const liveItem = words.find(w => w.id === q.id) || q;
+      const isFlagged = Boolean(liveItem.flagged);
+
+      ["quiz-flag-btn", "feedback-flag-btn"].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.classList.toggle("flagged", isFlagged);
+        btn.textContent = isFlagged ? "✅ 要復習チェック済" : "☑️ 要復習チェック";
+      });
+    }
+
+    function toggleCurrentFlag() {
+      const q = sessionQuestions[currentIndex];
+      const target = words.find(w => w.id === q.id);
+      if (target) {
+        target.flagged = !Boolean(target.flagged);
+        q.flagged = target.flagged;
+        saveWords();
+      } else {
+        q.flagged = !Boolean(q.flagged);
+      }
+      syncFlagButtons();
+    }
+
+    function buildMaskedWord(targetWord, revealCount) {
+      let letterIdx = 0;
+      return targetWord.split("").map(ch => {
+        if (ch === " " || ch === "-" || ch === "'") {
+          return ch;
+        }
+        const out = letterIdx < revealCount ? ch : "_";
+        letterIdx++;
+        return out;
+      }).join(" ");
+    }
+
+    function countAlphaChars(targetWord) {
+      return targetWord.split("").filter(ch => ch !== " " && ch !== "-" && ch !== "'").length;
+    }
+
+    function triggerHint() {
+      const q = sessionQuestions[currentIndex];
+      const hintBtn = document.getElementById("quiz-hint-btn");
+
+      if (currentMode === "spell") {
+        const totalChars = countAlphaChars(q.word);
+        if (spellHintCount < totalChars) {
+          spellHintCount++;
+        }
+        const spellHintBox = document.getElementById("spell-hint-box");
+        spellHintBox.textContent = buildMaskedWord(q.word, spellHintCount);
+        spellHintBox.classList.remove("hidden");
+
+        if (spellHintCount >= totalChars) {
+          hintBtn.disabled = true;
+          hintBtn.textContent = "💡 全文字表示済";
+        } else {
+          hintBtn.textContent = `💡 ヒント (${spellHintCount}/${totalChars}文字)`;
+        }
+      } else {
+        // 4択モードでは電球ボタンを押したときだけ例文ヒントを表示
+        if (choiceHintShown) return;
+        choiceHintShown = true;
+        const sentenceEl = document.getElementById("quiz-sentence");
+        const blankHtml = makeBlankSentence(q.exampleEn, q.word);
+        if (blankHtml) {
+          sentenceEl.innerHTML = blankHtml;
+          sentenceEl.classList.remove("hidden");
+        } else if (q.exampleJa) {
+          sentenceEl.textContent = `ヒント: ${q.exampleJa}`;
+          sentenceEl.classList.remove("hidden");
+        }
+        hintBtn.disabled = true;
+        hintBtn.textContent = "💡 表示中";
+      }
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      spellHintCount = 0;
+      choiceHintShown = false;
+
+      const q = sessionQuestions[currentIndex];
+      document.getElementById("quiz-no").textContent = `No.${q.number || "-"}`;
+      document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
+      document.getElementById("quiz-progress-fill").style.width = `${(currentIndex / sessionQuestions.length) * 100}%`;
+      document.getElementById("quiz-feedback").classList.add("hidden");
+
+      syncFlagButtons();
+
+      const hintBtn = document.getElementById("quiz-hint-btn");
+      const sentenceEl = document.getElementById("quiz-sentence");
+      const spellHintBox = document.getElementById("spell-hint-box");
+      spellHintBox.classList.add("hidden");
+      spellHintBox.textContent = "";
+
+      if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en") {
+        // 4択はデフォルトで例文なし。例文（または訳）がある場合のみ💡ボタンを有効化
+        sentenceEl.classList.add("hidden");
+        sentenceEl.innerHTML = "";
+        const hasHint = Boolean(q.exampleEn || q.exampleJa);
+        hintBtn.classList.toggle("hidden", !hasHint);
+        hintBtn.disabled = false;
+        hintBtn.textContent = "💡 ヒント";
+
+        document.getElementById("area-choice").classList.remove("hidden");
+        document.getElementById("area-spell").classList.add("hidden");
+
+        if (currentMode === "choice-en-ja") {
+          document.getElementById("quiz-prompt").textContent = q.word;
+          renderChoiceOptions(q, "en-ja");
+        } else {
+          document.getElementById("quiz-prompt").textContent = q.meaning;
+          renderChoiceOptions(q, "ja-en");
+        }
+      } else {
+        // スペル入力モード
+        document.getElementById("quiz-prompt").textContent = q.meaning;
+        const blankHtml = makeBlankSentence(q.exampleEn, q.word);
+        if (blankHtml) {
+          sentenceEl.innerHTML = blankHtml;
+          sentenceEl.classList.remove("hidden");
+        } else {
+          sentenceEl.classList.add("hidden");
+        }
+
+        const totalChars = countAlphaChars(q.word);
+        hintBtn.classList.remove("hidden");
+        hintBtn.disabled = false;
+        hintBtn.textContent = `💡 1文字ヒント (0/${totalChars})`;
+
+        document.getElementById("area-choice").classList.add("hidden");
+        document.getElementById("area-spell").classList.remove("hidden");
+        const input = document.getElementById("spell-input");
+        input.value = "";
+        input.disabled = false;
+        document.getElementById("spell-submit-btn").classList.remove("hidden");
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function renderChoiceOptions(targetWordObj, direction) {
+      const container = document.getElementById("area-choice");
+      const selectedDeck = targetWordObj.deck || "TOEIC";
+      const sameDeckCandidates = words.filter(
+        w => w.id !== targetWordObj.id && (w.deck || "TOEIC") === selectedDeck
+      );
+      const fallbackCandidates = words.filter(w => w.id !== targetWordObj.id);
+      const pool = sameDeckCandidates.length >= 3 ? sameDeckCandidates : fallbackCandidates;
+
+      const getLabel = item => (direction === "en-ja" ? item.meaning : item.word);
+      const correctAnswer = getLabel(targetWordObj);
+
+      const candidates = [...new Set(pool.map(getLabel).filter(val => val && val !== correctAnswer))];
+      const dummies = shuffle(candidates).slice(0, 3);
+      while (dummies.length < 3) {
+        dummies.push(`（選択肢不足 ${dummies.length + 1}）`);
+      }
+
+      const options = shuffle([correctAnswer, ...dummies]);
+      container.innerHTML = options.map(opt => `
+        <button class="choice-btn" onclick="selectChoice(this, ${JSON.stringify(opt).replace(/"/g, "&quot;")}, ${JSON.stringify(correctAnswer).replace(/"/g, "&quot;")})">
+          ${escapeHtml(opt)}
+        </button>
+      `).join("");
+    }
+
+    function selectChoice(btnEl, selectedAnswer, correctAnswer) {
+      if (isAnswered) return;
+      isAnswered = true;
+      const q = sessionQuestions[currentIndex];
+      const isCorrect = selectedAnswer === correctAnswer;
+
+      const buttons = document.querySelectorAll(".choice-btn");
+      buttons.forEach(b => {
+        if (b.textContent.trim() === correctAnswer) b.classList.add("correct");
+      });
+      if (!isCorrect) btnEl.classList.add("wrong");
+
+      recordResult(q, isCorrect);
+    }
+
+    function submitSpell() {
+      if (isAnswered) return;
+      const input = document.getElementById("spell-input");
+      const userVal = input.value.trim().toLowerCase();
+      if (!userVal) return;
+
+      isAnswered = true;
+      input.disabled = true;
+      document.getElementById("spell-submit-btn").classList.add("hidden");
+
+      const q = sessionQuestions[currentIndex];
+      const isCorrect = userVal === q.word.trim().toLowerCase();
+      recordResult(q, isCorrect);
+    }
+
+    document.getElementById("spell-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitSpell();
+    });
+
+    function recordResult(q, isCorrect) {
+      const target = words.find(w => w.id === q.id);
+      if (target) {
+        if (isCorrect) target.correct = (target.correct || 0) + 1;
+        else target.wrong = (target.wrong || 0) + 1;
+        saveWords();
+      }
+
+      if (isCorrect) {
+        sessionScore++;
+      } else {
+        sessionWrongWords.push(q);
+      }
+
+      syncFlagButtons();
+
+      const statusEl = document.getElementById("feedback-status");
+      statusEl.textContent = isCorrect ? "⭕ 正解！" : "❌ 不正解";
+      statusEl.className = "feedback-status " + (isCorrect ? "ok" : "ng");
+
+      document.getElementById("feedback-answer").textContent = `${q.word} ： ${q.meaning}`;
+      document.getElementById("feedback-en").textContent = q.exampleEn || "";
+      document.getElementById("feedback-ja").textContent = q.exampleJa || "";
+      document.getElementById("quiz-feedback").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < sessionQuestions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById("quiz-progress-fill").style.width = "100%";
+        stopTimer();
+        showResult();
+      }
+    }
+
+    function showResult() {
+      showView("result");
+      document.getElementById("result-score").textContent = `${sessionScore} / ${sessionQuestions.length} 正解`;
+      document.getElementById("result-elapsed").textContent = `経過時間: ${formatElapsed(elapsedSeconds)}`;
+      const retryBtn = document.getElementById("retry-weak-btn");
+      if (sessionWrongWords.length > 0) {
+        retryBtn.classList.remove("hidden");
+        document.getElementById("result-msg").textContent = `間違えた ${sessionWrongWords.length} 語をそのまま復習できます。`;
+      } else {
+        retryBtn.classList.add("hidden");
+        document.getElementById("result-msg").textContent = "全問正解です！素晴らしい！";
+      }
+    }
+
+    function retryWrongOnly() {
+      startQuiz(sessionWrongWords);
+    }
+
+    // DEVELOPER MODE
+    function switchDevTab(tab) {
+      ["single", "bulk", "backup"].forEach(t => {
+        document.getElementById("dev-panel-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "single") renderWordList();
+      if (tab === "bulk") updateBulkPreview();
+    }
+
+    function saveSingleWord() {
+      const editId = document.getElementById("edit-id").value;
+      const deck = document.getElementById("in-deck").value.trim() || "TOEIC";
+      const number = parseInt(document.getElementById("in-number").value, 10) || 0;
+      const word = document.getElementById("in-word").value.trim();
+      const meaning = document.getElementById("in-meaning").value.trim();
+      const exampleEn = document.getElementById("in-ex-en").value.trim();
+      const exampleJa = document.getElementById("in-ex-ja").value.trim();
+
+      if (!word || !meaning) {
+        alert("英単語と意味は必須です。");
+        return;
+      }
+
+      if (editId) {
+        const idx = words.findIndex(w => w.id === editId);
+        if (idx !== -1) {
+          words[idx] = { ...words[idx], deck, number, word, meaning, exampleEn, exampleJa };
+        }
+      } else {
+        words.push({
+          id: "w-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          deck,
+          number,
+          word,
+          meaning,
+          exampleEn,
+          exampleJa,
+          correct: 0,
+          wrong: 0,
+          flagged: false
+        });
+      }
+
+      saveWords();
+      resetSingleForm();
+      renderWordList();
+    }
+
+    function editWord(id) {
+      const w = words.find(item => item.id === id);
+      if (!w) return;
+      document.getElementById("edit-id").value = w.id;
+      document.getElementById("in-deck").value = w.deck || "TOEIC";
+      document.getElementById("in-number").value = w.number || "";
+      document.getElementById("in-word").value = w.word;
+      document.getElementById("in-meaning").value = w.meaning;
+      document.getElementById("in-ex-en").value = w.exampleEn || "";
+      document.getElementById("in-ex-ja").value = w.exampleJa || "";
+      document.getElementById("save-word-btn").textContent = "変更を保存";
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+    }
+
+    function deleteWord(id) {
+      if (!confirm("この単語を削除しますか？")) return;
+      words = words.filter(w => w.id !== id);
+      saveWords();
+      renderWordList();
+    }
+
+    function toggleListFlag(id) {
+      const w = words.find(item => item.id === id);
+      if (!w) return;
+      w.flagged = !Boolean(w.flagged);
+      saveWords();
+      renderWordList();
+    }
+
+    function resetSingleForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("in-number").value = "";
+      document.getElementById("in-word").value = "";
+      document.getElementById("in-meaning").value = "";
+      document.getElementById("in-ex-en").value = "";
+      document.getElementById("in-ex-ja").value = "";
+      document.getElementById("save-word-btn").textContent = "単語を登録する";
+      document.getElementById("cancel-edit-btn").classList.add("hidden");
+    }
+
+    function renderWordList() {
+      const query = document.getElementById("dev-search").value.trim().toLowerCase();
+      const sorted = [...words].sort((a, b) => (a.number || 0) - (b.number || 0));
+      const filtered = sorted.filter(w =>
+        String(w.number).includes(query) ||
+        w.word.toLowerCase().includes(query) ||
+        w.meaning.toLowerCase().includes(query)
+      );
+
+      const container = document.getElementById("dev-word-list");
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.85rem;">該当する単語がありません。</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(w => `
+        <div class="word-item">
+          <div>
+            <div style="font-weight: 800; font-size: 0.95rem;">
+              <span style="color: var(--gold-dark);">[${escapeHtml(w.deck || "TOEIC")} #${w.number || "-"}]</span>
+              ${w.flagged ? "✅ " : ""}${escapeHtml(w.word)}
+            </div>
+            <div style="font-size: 0.85rem;">${escapeHtml(w.meaning)}</div>
+            <div class="stat-pill">正解: ${w.correct || 0} / 不正解: ${w.wrong || 0}</div>
+          </div>
+          <div style="display: flex; gap: 5px; flex-shrink: 0;">
+            <button class="icon-btn" style="padding: 4px 7px; font-size: 0.76rem;" onclick="toggleListFlag('${w.id}')">${w.flagged ? "解除" : "☑"}</button>
+            <button class="icon-btn" style="padding: 4px 8px; font-size: 0.76rem;" onclick="editWord('${w.id}')">編集</button>
+            <button class="btn-danger" onclick="deleteWord('${w.id}')">削除</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function parseDelimitedLine(line, delimiter) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function isHeaderRow(parts) {
+      const joined = parts.join(",").toLowerCase();
+      return (
+        (joined.includes("word") || joined.includes("英単語") || joined.includes("単語")) &&
+        (joined.includes("meaning") || joined.includes("意味") || joined.includes("訳"))
+      );
+    }
+
+    function parseBulkText(rawText, deckName, colOrder) {
+      const cleaned = rawText.replace(/^\uFEFF/, "").trim();
+      if (!cleaned) return [];
+
+      const lines = cleaned.split(/\r?\n/);
+      const parsed = [];
+      let autoNum = 1;
+
+      lines.forEach((line, idx) => {
+        if (!line.trim()) return;
+        const delimiter = line.includes("\t") ? "\t" : ",";
+        const parts = parseDelimitedLine(line, delimiter);
+        if (idx === 0 && isHeaderRow(parts)) return;
+
+        let number = 0;
+        let word = "";
+        let meaning = "";
+        let exampleEn = "";
+        let exampleJa = "";
+
+        if (colOrder === "word-mean") {
+          word = parts[0] || "";
+          meaning = parts[1] || "";
+          number = autoNum++;
+        } else {
+          const hasLeadingNum = /^\d+$/.test(parts[0] || "");
+          if (hasLeadingNum) {
+            number = parseInt(parts[0], 10) || autoNum++;
+            word = parts[1] || "";
+            meaning = parts[2] || "";
+            exampleEn = parts[3] || "";
+            exampleJa = parts[4] || "";
+          } else {
+            number = autoNum++;
+            word = parts[0] || "";
+            meaning = parts[1] || "";
+            exampleEn = parts[2] || "";
+            exampleJa = parts[3] || "";
+          }
+        }
+
+        if (word && meaning) {
+          parsed.push({
+            id: "w-" + Date.now() + "-" + idx + "-" + Math.random().toString(36).slice(2, 6),
+            deck: deckName,
+            number,
+            word,
+            meaning,
+            exampleEn,
+            exampleJa,
+            correct: 0,
+            wrong: 0,
+            flagged: false
+          });
+        }
+      });
+
+      return parsed;
+    }
+
+    function updateBulkPreview() {
+      const deck = document.getElementById("bulk-deck").value.trim() || "TOEIC";
+      const raw = document.getElementById("bulk-textarea").value;
+      const colOrder = document.getElementById("bulk-col-order").value;
+      const items = parseBulkText(raw, deck, colOrder);
+      const previewEl = document.getElementById("bulk-preview");
+
+      if (items.length === 0) {
+        previewEl.textContent = "読み込み対象: 0件";
+        return;
+      }
+
+      const sample = items.slice(0, 2).map(i => `#${i.number} ${i.word} → ${i.meaning}`).join(" / ");
+      previewEl.textContent = `読み込み対象: ${items.length}件（例: ${sample}）`;
+    }
+
+    function handleCsvFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        let text = e.target.result || "";
+        if (text.includes("\uFFFD")) {
+          const sjisReader = new FileReader();
+          sjisReader.onload = ev => {
+            document.getElementById("bulk-textarea").value = ev.target.result || "";
+            document.getElementById("csv-file-status").textContent = `選択中: ${file.name}（Shift-JISとして読み込み）`;
+            updateBulkPreview();
+          };
+          sjisReader.readAsText(file, "Shift_JIS");
+          return;
+        }
+
+        document.getElementById("bulk-textarea").value = text;
+        document.getElementById("csv-file-status").textContent = `選択中: ${file.name}`;
+        updateBulkPreview();
+      };
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function importBulkWords() {
+      const deck = document.getElementById("bulk-deck").value.trim() || "TOEIC";
+      const raw = document.getElementById("bulk-textarea").value;
+      const colOrder = document.getElementById("bulk-col-order").value;
+      const dupMode = document.getElementById("bulk-dup-mode").value;
+
+      const incoming = parseBulkText(raw, deck, colOrder);
+      if (incoming.length === 0) {
+        alert("登録できる単語データが見つかりません。形式を確認してください。");
+        return;
+      }
+
+      let added = 0;
+      let overwritten = 0;
+      let skipped = 0;
+
+      incoming.forEach(item => {
+        const existingIdx = words.findIndex(
+          w => (w.deck || "TOEIC") === deck && w.word.trim().toLowerCase() === item.word.trim().toLowerCase()
+        );
+
+        if (existingIdx !== -1) {
+          if (dupMode === "skip") {
+            skipped++;
+            return;
+          } else if (dupMode === "overwrite") {
+            words[existingIdx] = {
+              ...words[existingIdx],
+              number: item.number,
+              meaning: item.meaning,
+              exampleEn: item.exampleEn,
+              exampleJa: item.exampleJa
+            };
+            overwritten++;
+            return;
+          }
+        }
+
+        words.push(item);
+        added++;
+      });
+
+      saveWords();
+      document.getElementById("bulk-textarea").value = "";
+      document.getElementById("csv-file-status").textContent = "UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・引用符内カンマ対応";
+      updateBulkPreview();
+      alert(`完了：新規 ${added} 語／上書き ${overwritten} 語／スキップ ${skipped} 語`);
+      switchDevTab("single");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `my-vocab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error("Invalid format");
+          if (confirm(`${imported.length} 件のデータを読み込みます。現在のデータに上書きしますか？（キャンセルで追加結合）`)) {
+            words = imported.map(w => ({ flagged: false, ...w }));
+          } else {
+            words = [...words, ...imported.map(w => ({ flagged: false, ...w }))];
+          }
+          saveWords();
+          alert("データの復元が完了しました。");
+          renderWordList();
+        } catch (err) {
+          alert("JSONファイルの読み込みに失敗しました。");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function registerSW() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
