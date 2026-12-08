@@ -233,6 +233,18 @@
       cursor: pointer;
     }
 
+    .btn-danger-outline {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--danger);
+      border-radius: 10px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .btn-danger {
       padding: 6px 10px;
       border: 1px solid var(--danger);
@@ -612,9 +624,16 @@
       margin-bottom: 14px;
     }
 
+    .settings-menu-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
     .dev-tab {
       padding: 9px 4px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
@@ -692,6 +711,37 @@
       margin-bottom: 14px;
       font-size: 0.82rem;
     }
+
+    .sample-delete-notice {
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-dark);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .init-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .init-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .init-desc {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -703,7 +753,7 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn" onclick="openStudyList('all')">📚 一覧</button>
-        <button class="icon-btn" onclick="showView('developer')">🛠 管理</button>
+        <button class="icon-btn" onclick="openSettings('import')">⚙️ 設定</button>
       </div>
     </header>
 
@@ -830,7 +880,6 @@
       </div>
 
       <div class="gold-card">
-        <!-- Countdown Bar (shown only when timeLimit > 0) -->
         <div class="countdown-wrap hidden" id="countdown-wrap">
           <div class="countdown-header" id="countdown-header">
             <span id="countdown-mode-label">⏱ 普通（10秒）</span>
@@ -852,16 +901,11 @@
 
         <div class="prompt-word" id="quiz-prompt">reimburse</div>
 
-        <!-- Hint / Sentence Box -->
         <div class="sentence-box hidden" id="quiz-sentence"></div>
-
-        <!-- Spell Letter-by-Letter Hint Box -->
         <div class="spell-hint-box hidden" id="spell-hint-box"></div>
 
-        <!-- 4 Choices Area -->
         <div id="area-choice" class="choices-list"></div>
 
-        <!-- Spell Input Area -->
         <div id="area-spell" class="hidden">
           <div class="form-group">
             <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocapitalize="none" spellcheck="false" />
@@ -869,7 +913,6 @@
           <button class="btn-primary" id="spell-submit-btn" onclick="submitSpell()">解答する</button>
         </div>
 
-        <!-- Feedback & Explanation -->
         <div id="quiz-feedback" class="feedback-box hidden">
           <div class="feedback-top">
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -906,69 +949,25 @@
       </div>
     </main>
 
-    <!-- DEVELOPER VIEW -->
-    <main id="view-developer" class="hidden">
+    <!-- SETTINGS VIEW (インポート / 初期化) -->
+    <main id="view-settings" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <span class="section-label" style="margin: 0;">🛠 DEVELOPER MODE</span>
+          <span class="section-label" style="margin: 0;">⚙️ 設定</span>
           <button class="icon-btn" style="font-size: 0.78rem;" onclick="showView('home')">タイトルへ戻る</button>
         </div>
 
-        <div class="dev-tabs">
-          <button class="dev-tab active" id="tab-single" onclick="switchDevTab('single')">個別登録・編集</button>
-          <button class="dev-tab" id="tab-bulk" onclick="switchDevTab('bulk')">CSV・一括登録</button>
-          <button class="dev-tab" id="tab-backup" onclick="switchDevTab('backup')">バックアップ</button>
+        <div class="settings-menu-tabs">
+          <button class="dev-tab active" id="settings-tab-import" onclick="switchSettingsSection('import')">📥 インポート</button>
+          <button class="dev-tab" id="settings-tab-init" onclick="switchSettingsSection('init')">🔄 初期化</button>
         </div>
 
-        <!-- TAB 1: SINGLE ADD & LIST -->
-        <div id="dev-panel-single">
-          <input type="hidden" id="edit-id" />
-          <div class="row-2 form-group">
-            <div>
-              <label class="section-label">デッキ名（パート）</label>
-              <input type="text" id="in-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
-            </div>
-            <div>
-              <label class="section-label">番号 (No.)</label>
-              <input type="number" id="in-number" placeholder="例: 1" min="1" />
-            </div>
-          </div>
-          <div class="row-2 form-group">
-            <div>
-              <label class="section-label">英単語</label>
-              <input type="text" id="in-word" placeholder="例: reimburse" />
-            </div>
-            <div>
-              <label class="section-label">品詞</label>
-              <input type="text" id="in-pos" placeholder="例: 動詞 / 名詞" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="section-label">意味</label>
-            <input type="text" id="in-meaning" placeholder="例: 動：（費用を）払い戻す" />
-          </div>
-          <div class="form-group">
-            <label class="section-label">例文（ヒント・解説用）</label>
-            <input type="text" id="in-ex-en" placeholder="例: The company will reimburse your travel expenses." />
-          </div>
-          <div class="form-group">
-            <label class="section-label">例文の日本語訳</label>
-            <input type="text" id="in-ex-ja" placeholder="例: 会社はあなたの旅費を払い戻します。" />
-          </div>
-          <div style="display: flex; gap: 8px; margin-bottom: 18px;">
-            <button class="btn-primary" onclick="saveSingleWord()" id="save-word-btn">単語を登録する</button>
-            <button class="btn-secondary hidden" id="cancel-edit-btn" onclick="resetSingleForm()" style="width: 35%;">キャンセル</button>
+        <!-- SECTION 1: インポート -->
+        <div id="settings-panel-import">
+          <div class="sample-delete-notice" id="sample-delete-notice">
+            ※ データ登録時、初期設定のサンプル単語は削除されます。
           </div>
 
-          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0;" />
-          <div class="form-group">
-            <input type="text" id="dev-search" placeholder="登録済み単語を検索（デッキ・番号・単語・品詞・意味）..." oninput="renderWordList()" />
-          </div>
-          <div id="dev-word-list" style="max-height: 360px; overflow-y: auto;"></div>
-        </div>
-
-        <!-- TAB 2: BULK IMPORT -->
-        <div id="dev-panel-bulk" class="hidden">
           <div class="form-group">
             <label class="section-label">既定デッキ名（CSVにデッキ列がある場合はCSV側を使用）</label>
             <input type="text" id="bulk-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
@@ -1009,27 +1008,88 @@
             またはテキスト直接貼り付け（1行1件・カンマまたはタブ区切り）:
           </p>
           <div class="form-group">
-            <textarea id="bulk-textarea" rows="6" oninput="updateBulkPreview()" placeholder="600点レベル,1,anyway,副詞,副：とにかく,Let's try anyway.,とにかくやってみよう。"></textarea>
+            <textarea id="bulk-textarea" rows="5" oninput="updateBulkPreview()" placeholder="600点レベル,1,anyway,副詞,副：とにかく,Let's try anyway.,とにかくやってみよう。"></textarea>
           </div>
 
           <div class="preview-box" id="bulk-preview">
             読み込み件数: 0件
           </div>
 
-          <button class="btn-primary" onclick="importBulkWords()">一括登録を実行</button>
-        </div>
+          <button class="btn-primary" onclick="importBulkWords()" style="margin-bottom: 18px;">一括登録を実行</button>
 
-        <!-- TAB 3: BACKUP -->
-        <div id="dev-panel-backup" class="hidden">
-          <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;">
-            端末のデータ消失に備え、JSONファイルとして書き出し（Googleドライブ等に保存）や復元ができます。
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <button class="btn-primary" onclick="exportJSON()">📤 JSONバックアップを書き出す</button>
+          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
+
+          <label class="section-label">バックアップ書き出し・復元（JSON）</label>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+            <button class="btn-secondary" onclick="exportJSON()">📤 JSONバックアップを書き出す</button>
             <label class="btn-secondary" style="text-align: center; display: block;">
               📥 JSONファイルから復元する
               <input type="file" accept=".json" onchange="importJSON(event)" style="display: none;" />
             </label>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
+
+          <label class="section-label">単語の個別追加・編集・削除</label>
+          <input type="hidden" id="edit-id" />
+          <div class="row-2 form-group">
+            <div>
+              <label class="section-label">デッキ名（パート）</label>
+              <input type="text" id="in-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
+            </div>
+            <div>
+              <label class="section-label">番号 (No.)</label>
+              <input type="number" id="in-number" placeholder="例: 1" min="1" />
+            </div>
+          </div>
+          <div class="row-2 form-group">
+            <div>
+              <label class="section-label">英単語</label>
+              <input type="text" id="in-word" placeholder="例: reimburse" />
+            </div>
+            <div>
+              <label class="section-label">品詞</label>
+              <input type="text" id="in-pos" placeholder="例: 動詞 / 名詞" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="section-label">意味</label>
+            <input type="text" id="in-meaning" placeholder="例: 動：（費用を）払い戻す" />
+          </div>
+          <div class="form-group">
+            <label class="section-label">例文（ヒント・解説用）</label>
+            <input type="text" id="in-ex-en" placeholder="例: The company will reimburse your travel expenses." />
+          </div>
+          <div class="form-group">
+            <label class="section-label">例文の日本語訳</label>
+            <input type="text" id="in-ex-ja" placeholder="例: 会社はあなたの旅費を払い戻します。" />
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+            <button class="btn-primary" onclick="saveSingleWord()" id="save-word-btn">単語を登録する</button>
+            <button class="btn-secondary hidden" id="cancel-edit-btn" onclick="resetSingleForm()" style="width: 35%;">キャンセル</button>
+          </div>
+          <div class="form-group">
+            <input type="text" id="dev-search" placeholder="登録済み単語を検索（デッキ・番号・単語・品詞・意味）..." oninput="renderWordList()" />
+          </div>
+          <div id="dev-word-list" style="max-height: 280px; overflow-y: auto;"></div>
+        </div>
+
+        <!-- SECTION 2: 初期化 -->
+        <div id="settings-panel-init" class="hidden">
+          <div class="init-box">
+            <div class="init-title">学習データだけ初期化</div>
+            <div class="init-desc">
+              登録済みの単語データやデッキ構成はそのまま残し、各モードの到達度・正誤記録・要チェックフラグだけを未回答状態にリセットします。
+            </div>
+            <button type="button" class="btn-secondary" onclick="resetStudyDataOnly()">学習データだけ初期化</button>
+          </div>
+
+          <div class="init-box" style="border-color: var(--danger);">
+            <div class="init-title" style="color: var(--danger);">全て初期化</div>
+            <div class="init-desc">
+              登録した単語データ・デッキ・学習履歴・制限時間設定をすべて削除し、初期状態に戻します。
+            </div>
+            <button type="button" class="btn-danger-outline" onclick="resetAllData()">全て初期化</button>
           </div>
         </div>
       </div>
@@ -1056,7 +1116,6 @@
       "spell": { key: "writing", label: "Writing", short: "書取", timerGroup: "writing" }
     };
 
-    // 4択用とWriting用で別々のプリセット秒数を用意
     const TIMER_PRESETS = {
       choice: [
         { sec: 0, title: "なし", sub: "じっくり" },
@@ -1235,6 +1294,14 @@
       return normalized.levels[key] || 0;
     }
 
+    function updateSampleNotice() {
+      const hasSample = words.some(w => Boolean(w.isSample) || String(w.id || "").startsWith("sample-"));
+      const noticeEl = document.getElementById("sample-delete-notice");
+      if (noticeEl) {
+        noticeEl.classList.toggle("hidden", !hasSample);
+      }
+    }
+
     function init() {
       loadTimerPrefs();
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -1252,12 +1319,14 @@
       renderTimerControls();
       updateHomeStats();
       updateBulkPreview();
+      updateSampleNotice();
       registerSW();
     }
 
     function saveWords() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
       updateHomeStats();
+      updateSampleNotice();
     }
 
     function renderTimerControls() {
@@ -1302,7 +1371,7 @@
     }
 
     function showView(viewName) {
-      ["home", "list", "quiz", "result", "developer"].forEach(v => {
+      ["home", "list", "quiz", "result", "settings"].forEach(v => {
         document.getElementById("view-" + v).classList.add("hidden");
       });
       document.getElementById("view-" + viewName).classList.remove("hidden");
@@ -1316,10 +1385,66 @@
         updateHomeStats();
       }
       if (viewName === "list") renderStudyList();
-      if (viewName === "developer") {
+      if (viewName === "settings") {
         renderWordList();
         updateBulkPreview();
+        updateSampleNotice();
       }
+    }
+
+    function openSettings(section = "import") {
+      showView("settings");
+      switchSettingsSection(section);
+    }
+
+    function switchSettingsSection(section) {
+      const isImport = section === "import";
+      document.getElementById("settings-panel-import").classList.toggle("hidden", !isImport);
+      document.getElementById("settings-panel-init").classList.toggle("hidden", isImport);
+      document.getElementById("settings-tab-import").classList.toggle("active", isImport);
+      document.getElementById("settings-tab-init").classList.toggle("active", !isImport);
+      if (isImport) {
+        renderWordList();
+        updateBulkPreview();
+        updateSampleNotice();
+      }
+    }
+
+    // 初期化処理（確認ダイアログ）
+    function resetStudyDataOnly() {
+      const ok = confirm("【警告】学習データ（到達度・正誤履歴・要チェック）をすべて未回答状態に初期化します。よろしいですか？");
+      if (!ok) return;
+
+      words = words.map(w => ({
+        ...w,
+        flagged: false,
+        correct: 0,
+        wrong: 0,
+        level: 0,
+        levels: { enJa: 0, jaEn: 0, writing: 0 },
+        stats: {
+          enJa: { correct: 0, wrong: 0 },
+          jaEn: { correct: 0, wrong: 0 },
+          writing: { correct: 0, wrong: 0 }
+        }
+      }));
+      saveWords();
+      alert("学習データを初期化しました。");
+    }
+
+    function resetAllData() {
+      const ok = confirm("【警告】登録した単語・デッキ・学習履歴・制限時間設定をすべて削除して初期状態に戻します。よろしいですか？");
+      if (!ok) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TIMER_PREFS_KEY);
+      timerPrefs = { choice: 0, writing: 0 };
+      words = SAMPLE_DATA.map(normalizeWordRecord);
+      saveWords();
+      renderTimerControls();
+      updateBulkPreview();
+      renderWordList();
+      alert("すべて初期化しました。");
     }
 
     function formatElapsed(sec) {
@@ -1345,7 +1470,6 @@
       }
     }
 
-    // 1問ごとのカウントダウン制御
     function startQuestionCountdown() {
       stopQuestionCountdown();
       const wrap = document.getElementById("countdown-wrap");
@@ -1736,7 +1860,7 @@
           hintBtn.disabled = true;
           hintBtn.textContent = "💡 全文字表示済";
         } else {
-          hintBtn.textContent = `💡 ヒント (${spellHintCount}/${totalChars}文字)`;
+          hintBtn.textContent = `💡 ヒント (${spellHintCount}/${totalChars})`;
         }
       } else if (currentMode === "choice-en-ja") {
         if (choiceHintShown) return;
@@ -1820,10 +1944,10 @@
           sentenceEl.classList.add("hidden");
         }
 
-        const totalChars = countAlphaChars(q.word);
+        // 押す前は文字数を表示しない
         hintBtn.classList.remove("hidden");
         hintBtn.disabled = false;
-        hintBtn.textContent = `💡 1文字ヒント (0/${totalChars})`;
+        hintBtn.textContent = "💡 ヒント";
 
         document.getElementById("area-choice").classList.add("hidden");
         document.getElementById("area-spell").classList.remove("hidden");
@@ -1900,7 +2024,6 @@
       if (e.key === "Enter") submitSpell();
     });
 
-    // 減算型積み上げロジック
     function computeNextLevel(currentLv, isCorrect) {
       if (isCorrect) {
         if (currentLv <= 1) return 2;
@@ -1995,16 +2118,6 @@
 
     function retryWrongOnly() {
       startQuiz(sessionWrongWords);
-    }
-
-    // DEVELOPER MODE
-    function switchDevTab(tab) {
-      ["single", "bulk", "backup"].forEach(t => {
-        document.getElementById("dev-panel-" + t).classList.toggle("hidden", t !== tab);
-        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-      });
-      if (tab === "single") renderWordList();
-      if (tab === "bulk") updateBulkPreview();
     }
 
     function saveSingleWord() {
@@ -2298,17 +2411,11 @@
         return;
       }
 
-      // 初期設定のサンプル単語が残っている場合は削除するか確認
-      const sampleCount = words.filter(w => Boolean(w.isSample) || String(w.id || "").startsWith("sample-")).length;
-      let removedSamples = 0;
-      if (sampleCount > 0) {
-        const shouldRemoveSamples = confirm(
-          `初期設定のサンプル単語（${sampleCount}語）が残っています。\n初期設定の単語を削除してからCSVを登録しますか？\n（「キャンセル」を押すと残したまま登録します）`
-        );
-        if (shouldRemoveSamples) {
-          words = words.filter(w => !Boolean(w.isSample) && !String(w.id || "").startsWith("sample-"));
-          removedSamples = sampleCount;
-        }
+      const hasSamples = words.some(w => Boolean(w.isSample) || String(w.id || "").startsWith("sample-"));
+      if (hasSamples) {
+        const ok = confirm("初期設定のサンプル単語は削除されます。登録を実行しますか？");
+        if (!ok) return;
+        words = words.filter(w => !Boolean(w.isSample) && !String(w.id || "").startsWith("sample-"));
       }
 
       let added = 0;
@@ -2348,10 +2455,7 @@
       document.getElementById("bulk-textarea").value = "";
       document.getElementById("csv-file-status").textContent = "UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・引用符内カンマ対応";
       updateBulkPreview();
-
-      const sampleNote = removedSamples > 0 ? `（初期サンプル ${removedSamples} 語を削除済）` : "";
-      alert(`完了：新規 ${added} 語／上書き ${overwritten} 語／スキップ ${skipped} 語${sampleNote}`);
-      switchDevTab("single");
+      alert(`完了：新規 ${added} 語／上書き ${overwritten} 語／スキップ ${skipped} 語`);
     }
 
     function exportJSON() {
