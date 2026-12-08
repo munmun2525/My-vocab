@@ -56,14 +56,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background-color: var(--bg-color);
       color: var(--text-main);
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .app-container {
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
     }
@@ -72,36 +72,40 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 4px 16px;
+      padding: 6px 2px 14px;
       border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
+      min-width: 0;
     }
 
     .brand-title {
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       color: var(--gold-primary);
+      white-space: nowrap;
     }
 
     .brand-sub {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--text-sub);
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -110,29 +114,32 @@
       color: var(--text-main);
       border-radius: 10px;
       padding: 6px 10px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
+      white-space: nowrap;
+      line-height: 1.2;
     }
 
     .gold-card {
       background: var(--card-bg);
       border: 2px solid var(--gold-border);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .section-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--gold-dark);
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+      margin-bottom: 5px;
       display: block;
       white-space: nowrap;
       overflow: hidden;
@@ -141,13 +148,13 @@
 
     select, input[type="text"], input[type="number"], textarea {
       width: 100%;
-      height: 42px;
-      padding: 8px 12px;
+      height: 40px;
+      padding: 7px 11px;
       border-radius: 10px;
       border: 1.5px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-main);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-family: inherit;
     }
 
@@ -164,12 +171,12 @@
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
       align-items: end;
     }
 
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .mode-grid {
@@ -185,16 +192,19 @@
     }
 
     .toggle-btn {
-      padding: 9px 4px;
+      padding: 8px 3px;
       border-radius: 10px;
       border: 1.5px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-sub);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       text-align: center;
       line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toggle-btn.active {
@@ -205,16 +215,17 @@
 
     .btn-primary {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #d4af37, #b38b22);
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       cursor: pointer;
       box-shadow: 0 3px 10px rgba(179, 139, 34, 0.3);
+      white-space: nowrap;
     }
 
     .btn-primary:active {
@@ -223,37 +234,138 @@
 
     .btn-secondary {
       width: 100%;
-      padding: 11px;
+      padding: 10px 8px;
       border: 1.5px solid var(--gold-border);
       border-radius: 10px;
       background: var(--card-bg);
       color: var(--gold-dark);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-danger-outline {
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       border: 1.5px solid var(--danger);
       border-radius: 10px;
       background: var(--danger-bg);
       color: var(--danger);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-danger {
-      padding: 6px 10px;
+      padding: 5px 9px;
       border: 1px solid var(--danger);
       border-radius: 8px;
       background: var(--danger-bg);
       color: var(--danger);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Daily Study Counter Bar */
+    .daily-bar {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .daily-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .daily-bar-val {
+      color: var(--gold-dark);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Multi-Deck Selector */
+    .multi-deck-panel {
+      background: var(--bg-color);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .multi-deck-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+    }
+
+    .mini-link-btn {
+      background: none;
+      border: none;
+      color: var(--gold-dark);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .multi-deck-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .deck-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--text-sub);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .deck-chip.checked {
+      border-color: var(--gold-border);
+      background: var(--gold-light);
+      color: var(--gold-dark);
+    }
+
+    .deck-chip-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Resume Banner Card */
@@ -261,25 +373,26 @@
       background: var(--gold-light);
       border: 2px solid var(--gold-border);
       border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
 
     .resume-title {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--gold-dark);
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      margin-bottom: 3px;
+      white-space: nowrap;
     }
 
     .resume-meta {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--text-main);
-      margin-bottom: 10px;
+      margin-bottom: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .resume-actions {
@@ -289,25 +402,27 @@
     }
 
     .btn-resume-go {
-      padding: 10px 8px;
+      padding: 9px 8px;
       border: none;
       border-radius: 10px;
       background: linear-gradient(135deg, #d4af37, #b38b22);
       color: #ffffff;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-resume-discard {
-      padding: 10px 8px;
+      padding: 9px 8px;
       border: 1.5px solid var(--gold-border);
       border-radius: 10px;
       background: var(--card-bg);
       color: var(--gold-dark);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* Deck Progress Bar */
@@ -315,29 +430,32 @@
       background: var(--bg-color);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
     }
 
     .deck-progress-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      font-size: 0.78rem;
+      align-items: center;
+      font-size: 0.75rem;
       font-weight: 800;
       color: var(--gold-dark);
       margin-bottom: 5px;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .deck-progress-sub {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       color: var(--text-sub);
+      white-space: nowrap;
     }
 
     .deck-progress-track {
       width: 100%;
-      height: 8px;
+      height: 7px;
       background: #e5e7eb;
       border-radius: 999px;
       overflow: hidden;
@@ -354,12 +472,13 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.71rem;
       font-weight: 800;
       border: 1px solid transparent;
       white-space: nowrap;
+      line-height: 1.25;
     }
 
     .lv-dot {
@@ -390,12 +509,12 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .mastery-cell {
       border-radius: 9px;
-      padding: 5px 2px;
+      padding: 5px 1px;
       text-align: center;
       border: 1px solid transparent;
       min-width: 0;
@@ -405,19 +524,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 0.65rem;
+      gap: 2px;
+      font-size: 0.62rem;
       font-weight: 800;
       white-space: nowrap;
       line-height: 1.2;
     }
 
     .mastery-cell-num {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       line-height: 1.25;
       margin-top: 1px;
+      white-space: nowrap;
     }
 
     .mode-mini-pill {
@@ -426,31 +546,37 @@
       gap: 3px;
       padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       border: 1px solid transparent;
+      white-space: nowrap;
     }
 
     .deck-tag {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--text-sub);
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
       padding: 1px 6px;
       border-radius: 6px;
+      white-space: nowrap;
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pos-tag {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       color: var(--gold-dark);
       background: var(--gold-light);
       border: 1px solid var(--gold-border);
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 6px;
+      white-space: nowrap;
     }
 
     /* Quiz View */
@@ -458,9 +584,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--text-sub);
     }
@@ -468,28 +594,34 @@
     .quiz-meta-left, .quiz-meta-right {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .quiz-meta-right {
+      flex-shrink: 0;
     }
 
     .elapsed-badge {
       font-variant-numeric: tabular-nums;
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--text-sub);
+      white-space: nowrap;
     }
 
     .no-badge {
       background: var(--gold-light);
       color: var(--gold-dark);
       border: 1px solid var(--gold-border);
-      padding: 2px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .progress-bar {
@@ -517,11 +649,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       color: var(--gold-dark);
       margin-bottom: 4px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .countdown-header.urgent {
@@ -551,7 +684,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
     }
 
@@ -560,13 +693,15 @@
       border: 1.5px solid var(--border-subtle);
       color: var(--text-sub);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.82rem;
+      padding: 5px 11px;
+      font-size: 0.79rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .flag-btn.flagged {
@@ -580,13 +715,15 @@
       border: 1.5px solid var(--gold-border);
       color: var(--gold-dark);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.82rem;
+      padding: 5px 11px;
+      font-size: 0.79rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .hint-btn:disabled {
@@ -595,7 +732,7 @@
     }
 
     .prompt-word {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
       font-weight: 800;
       text-align: center;
       margin: 12px 0 16px;
@@ -606,10 +743,10 @@
     .sentence-box {
       background: var(--bg-color);
       border-left: 3px solid var(--gold-border);
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 8px;
-      font-size: 0.95rem;
-      margin-bottom: 16px;
+      font-size: 0.93rem;
+      margin-bottom: 14px;
       color: var(--text-main);
     }
 
@@ -628,7 +765,7 @@
       padding: 10px 12px;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
       letter-spacing: 0.16em;
       color: var(--gold-dark);
@@ -648,18 +785,18 @@
     .choices-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .choice-btn {
       width: 100%;
       text-align: left;
-      padding: 13px 14px;
+      padding: 12px 14px;
       border-radius: 11px;
       border: 1.5px solid var(--border-subtle);
       background: var(--card-bg);
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -677,8 +814,8 @@
     }
 
     .feedback-box {
-      margin-top: 16px;
-      padding: 14px;
+      margin-top: 14px;
+      padding: 13px;
       border-radius: 12px;
       border: 1.5px solid var(--gold-border);
       background: var(--bg-color);
@@ -690,12 +827,12 @@
       align-items: center;
       gap: 6px;
       margin-bottom: 8px;
-      flex-wrap: wrap;
     }
 
     .feedback-status {
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.96rem;
+      white-space: nowrap;
     }
 
     .feedback-status.ok { color: var(--success); }
@@ -711,10 +848,10 @@
 
     /* Result Wrong List */
     .result-wrong-section {
-      margin-top: 18px;
+      margin-top: 16px;
       text-align: left;
       border-top: 1px solid var(--border-subtle);
-      padding-top: 14px;
+      padding-top: 12px;
     }
 
     /* Tabs */
@@ -722,25 +859,28 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .settings-menu-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .dev-tab {
-      padding: 9px 4px;
-      font-size: 0.82rem;
+      padding: 8px 4px;
+      font-size: 0.8rem;
       font-weight: 700;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-sub);
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .dev-tab.active {
@@ -749,11 +889,68 @@
       color: var(--gold-dark);
     }
 
+    /* Index (索引) Bar in Study List */
+    .index-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .index-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .index-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .index-strip {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .index-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .idx-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--text-sub);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .idx-pill.active {
+      border-color: var(--gold-border);
+      background: var(--gold-light);
+      color: var(--gold-dark);
+    }
+
+    .idx-letter {
+      min-width: 26px;
+      text-align: center;
+      padding: 3px 5px;
+    }
+
     /* Word List Cards */
     .study-list-item {
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      padding: 11px 12px;
+      padding: 10px 11px;
       margin-bottom: 8px;
       background: var(--bg-color);
     }
@@ -761,8 +958,23 @@
     .study-list-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .study-list-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 3px;
+      min-width: 0;
+    }
+
+    .study-list-word-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .study-list-word {
@@ -771,7 +983,7 @@
     }
 
     .study-list-meaning {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-main);
       margin-top: 4px;
     }
@@ -784,7 +996,7 @@
     }
 
     .study-list-ex {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-sub);
       margin-top: 6px;
       padding-top: 6px;
@@ -809,8 +1021,8 @@
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
     }
 
     .sample-delete-notice {
@@ -818,8 +1030,8 @@
       border: 1px solid var(--gold-border);
       color: var(--gold-dark);
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.8rem;
+      padding: 8px 11px;
+      font-size: 0.78rem;
       font-weight: 700;
       margin-bottom: 12px;
     }
@@ -829,19 +1041,19 @@
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .init-title {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       margin-bottom: 4px;
     }
 
     .init-desc {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-sub);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -860,6 +1072,12 @@
 
     <!-- HOME VIEW -->
     <main id="view-home">
+      <!-- Daily Study Counter Bar -->
+      <div class="daily-bar" id="daily-bar">
+        <div class="daily-bar-item">📅 今日の解答: <span class="daily-bar-val" id="daily-answered">0問</span></div>
+        <div class="daily-bar-item">✨ 新規定着完了: <span class="daily-bar-val" id="daily-mastered">+0語</span></div>
+      </div>
+
       <!-- Interrupted Session Resume Banner -->
       <div class="resume-card hidden" id="resume-card">
         <div class="resume-title">⏸ 中断したセッションがあります</div>
@@ -874,6 +1092,18 @@
         <div class="form-group">
           <label class="section-label">デッキ（パート・難易度）</label>
           <select id="home-deck"></select>
+
+          <!-- Multi-Deck Selection Panel (shown when __MULTI_DECKS__ is selected) -->
+          <div class="multi-deck-panel hidden" id="multi-deck-panel">
+            <div class="multi-deck-actions">
+              <span id="multi-deck-count-label">選択中: 0デッキ</span>
+              <div>
+                <button type="button" class="mini-link-btn" onclick="selectAllMultiDecks(true)">全選択</button>
+                <button type="button" class="mini-link-btn" onclick="selectAllMultiDecks(false)">解除</button>
+              </div>
+            </div>
+            <div class="multi-deck-chips" id="multi-deck-chips"></div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -893,8 +1123,8 @@
         <div class="form-group">
           <label class="section-label">番号範囲（No.）</label>
           <div class="row-2">
-            <input type="number" id="range-start" placeholder="開始 (例: 1)" min="1" />
-            <input type="number" id="range-end" placeholder="終了 (例: 100)" min="1" />
+            <input type="number" id="range-start" placeholder="開始 (例: 1)" min="1" step="any" />
+            <input type="number" id="range-end" placeholder="終了 (例: 100)" min="1" step="any" />
           </div>
         </div>
 
@@ -903,7 +1133,7 @@
             <label class="section-label">出題対象</label>
             <select id="filter-target">
               <option value="all">すべて（ランダム）</option>
-              <option value="weak-priority">弱点優先（要復習・定着中優先）</option>
+              <option value="weak-priority">弱点優先（要復習・定着中）</option>
               <option value="unanswered">未回答のみ</option>
               <option value="wrong">要復習（不正解）のみ</option>
               <option value="unmastered">未完了（定着完了以外）</option>
@@ -936,12 +1166,12 @@
       </div>
     </main>
 
-    <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 要復習) -->
+    <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 要復習 + 索引) -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
           <span class="section-label" style="margin: 0;" id="list-deck-title">📚 単語リスト</span>
-          <button class="icon-btn" style="font-size: 0.78rem;" onclick="showView('home')">戻る</button>
+          <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
         </div>
 
         <div class="dev-tabs">
@@ -950,7 +1180,7 @@
           <button class="dev-tab" id="list-tab-wrong" onclick="switchListTab('wrong')">要復習</button>
         </div>
 
-        <div class="row-2 form-group">
+        <div class="row-2 form-group" style="margin-bottom: 8px;">
           <div>
             <input type="text" id="list-search" placeholder="検索（番号・単語・品詞・意味）..." oninput="renderStudyList()" />
           </div>
@@ -966,14 +1196,29 @@
           </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <span style="font-size: 0.78rem; color: var(--text-sub); font-weight: 700;" id="list-count-label">0件</span>
+        <!-- 索引（インデックス）＆並び替え -->
+        <div class="index-box">
+          <div class="index-row">
+            <select id="list-sort-order" onchange="renderStudyList()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 46%; flex-shrink: 0;">
+              <option value="num">並び: 番号順</option>
+              <option value="alpha">並び: A→Z順</option>
+              <option value="weak">並び: 苦手順</option>
+            </select>
+            <div class="index-strip" id="list-range-index"></div>
+          </div>
+          <div class="index-row">
+            <div class="index-strip" id="list-alpha-index"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+          <span style="font-size: 0.78rem; color: var(--text-sub); font-weight: 700; white-space: nowrap;" id="list-count-label">0件</span>
           <button class="icon-btn" style="font-size: 0.78rem; padding: 4px 10px;" id="list-quiz-btn" onclick="startQuizFromList()">
             ▶ このリストで出題
           </button>
         </div>
 
-        <div id="study-list-container" style="max-height: 440px; overflow-y: auto;"></div>
+        <div id="study-list-container" style="max-height: 420px; overflow-y: auto;"></div>
       </div>
     </main>
 
@@ -987,8 +1232,8 @@
         </div>
         <div class="quiz-meta-right">
           <span class="elapsed-badge" id="quiz-elapsed">00:00</span>
-          <span id="quiz-progress-text">1 / 10</span>
-          <button class="icon-btn" style="padding: 3px 8px; font-size: 0.78rem;" onclick="quitQuiz()">中断</button>
+          <span id="quiz-progress-text" style="white-space: nowrap;">1 / 10</span>
+          <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
         </div>
       </div>
       <div class="progress-bar">
@@ -1031,7 +1276,7 @@
 
         <div id="quiz-feedback" class="feedback-box hidden">
           <div class="feedback-top">
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;">
               <span class="feedback-status" id="feedback-status">正解！</span>
               <span id="feedback-lv-badge"></span>
             </div>
@@ -1043,9 +1288,9 @@
             <span style="font-weight: 800; font-size: 1.08rem;" id="feedback-word"></span>
             <span class="pos-tag hidden" id="feedback-pos"></span>
           </div>
-          <div style="font-weight: 700; font-size: 0.96rem; margin-bottom: 6px;" id="feedback-meaning"></div>
-          <div style="font-size: 0.92rem; margin-bottom: 4px;" id="feedback-en"></div>
-          <div style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px;" id="feedback-ja"></div>
+          <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 6px;" id="feedback-meaning"></div>
+          <div style="font-size: 0.9rem; margin-bottom: 4px;" id="feedback-en"></div>
+          <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 12px;" id="feedback-ja"></div>
           <button class="btn-primary" onclick="nextQuestion()">次の問題へ</button>
         </div>
       </div>
@@ -1055,15 +1300,15 @@
     <main id="view-result" class="hidden">
       <div class="gold-card" style="text-align: center;">
         <span class="section-label">SESSION COMPLETE</span>
-        <h2 style="margin: 8px 0; font-size: 1.6rem;" id="result-score">8 / 10 正解</h2>
-        <div style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 6px;" id="result-elapsed">経過時間: 00:00</div>
-        <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 18px;" id="result-msg">お疲れさまでした！</p>
+        <h2 style="margin: 8px 0; font-size: 1.55rem;" id="result-score">8 / 10 正解</h2>
+        <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 6px;" id="result-elapsed">経過時間: 00:00</div>
+        <p style="color: var(--text-sub); font-size: 0.88rem; margin-bottom: 16px;" id="result-msg">お疲れさまでした！</p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button class="btn-primary" id="retry-weak-btn" onclick="retryWrongOnly()">間違えた問題だけ復習する</button>
           <button class="btn-secondary" onclick="showView('home')">タイトルへ戻る</button>
         </div>
 
-        <!--今回間違えた一覧 -->
+        <!-- 今回間違えた一覧 -->
         <div class="result-wrong-section hidden" id="result-wrong-section">
           <span class="section-label" style="margin-bottom: 8px;" id="result-wrong-title">📕 今回間違えた単語一覧</span>
           <div id="result-wrong-list" style="max-height: 340px; overflow-y: auto;"></div>
@@ -1092,7 +1337,7 @@
 
           <div class="form-group">
             <label class="section-label">既定デッキ名（CSVにデッキ列がある場合はCSV側を使用）</label>
-            <input type="text" id="bulk-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
+            <input type="text" id="bulk-deck" value="600点レベル" placeholder="例: 600点レベル / Supplement1" />
           </div>
 
           <div class="form-group">
@@ -1101,8 +1346,8 @@
               📄 .csv ファイルを選択
               <input type="file" id="csv-file-input" accept=".csv,text/csv" onchange="handleCsvFileSelect(event)" style="display: none;" />
             </label>
-            <div style="font-size: 0.76rem; color: var(--text-sub); margin-top: 4px;" id="csv-file-status">
-              UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・引用符内カンマ対応
+            <div style="font-size: 0.75rem; color: var(--text-sub); margin-top: 4px;" id="csv-file-status">
+              UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・枝番(1.1等)対応
             </div>
           </div>
 
@@ -1110,9 +1355,9 @@
             <div>
               <label class="section-label">重複時の扱い</label>
               <select id="bulk-dup-mode">
-                <option value="overwrite">同じ単語を上書き</option>
+                <option value="overwrite">同デッキ・同番号・同単語を上書き</option>
                 <option value="add">そのまま追加</option>
-                <option value="skip">同じ単語はスキップ</option>
+                <option value="skip">重複はスキップ</option>
               </select>
             </div>
             <div>
@@ -1126,7 +1371,7 @@
             </div>
           </div>
 
-          <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 8px;">
+          <p style="font-size: 0.78rem; color: var(--text-sub); margin-bottom: 8px;">
             またはテキスト直接貼り付け（1行1件・カンマまたはタブ区切り）:
           </p>
           <div class="form-group">
@@ -1157,11 +1402,11 @@
           <div class="row-2 form-group">
             <div>
               <label class="section-label">デッキ名（パート）</label>
-              <input type="text" id="in-deck" value="600点レベル" placeholder="例: 600点レベル / 補足" />
+              <input type="text" id="in-deck" value="600点レベル" placeholder="例: 600点レベル / 多義語" />
             </div>
             <div>
-              <label class="section-label">番号 (No.)</label>
-              <input type="number" id="in-number" placeholder="例: 1" min="1" />
+              <label class="section-label">番号 (No. / 枝番可)</label>
+              <input type="text" id="in-number" placeholder="例: 1 / 1.1" />
             </div>
           </div>
           <div class="row-2 form-group">
@@ -1201,7 +1446,7 @@
           <div class="init-box">
             <div class="init-title">学習データだけ初期化</div>
             <div class="init-desc">
-              登録済みの単語データやデッキ構成はそのまま残し、各モードの到達度・正誤記録・要チェックフラグだけを未回答状態にリセットします。
+              登録済みの単語データやデッキ構成はそのまま残し、各モードの到達度・正誤記録・要チェックフラグ・今日の記録だけを未回答状態にリセットします。
             </div>
             <button type="button" class="btn-secondary" onclick="resetStudyDataOnly()">学習データだけ初期化</button>
           </div>
@@ -1222,7 +1467,9 @@
     const STORAGE_KEY = "kin_vocab_words_v1";
     const TIMER_PREFS_KEY = "my_vocab_timer_prefs_v1";
     const SAVED_SESSION_KEY = "my_vocab_saved_session_v1";
+    const DAILY_STATS_KEY = "my_vocab_daily_stats_v1";
     const ALL_DECK_VALUE = "__ALL_DECKS__";
+    const MULTI_DECK_VALUE = "__MULTI_DECKS__";
 
     // 定着度レベル (0〜4) — 日本語ステータス統一
     const LEVEL_META = {
@@ -1280,12 +1527,36 @@
       return result.join(" / ");
     }
 
+    function normalizeNumberStr(raw) {
+      if (raw == null) return "";
+      const s = String(raw).trim();
+      if (!s) return "";
+      if (/^\d+(\.\d+)?$/.test(s)) {
+        const num = Number(s);
+        return Number.isInteger(num) ? String(num) : String(num);
+      }
+      return s;
+    }
+
+    function compareWordNumbers(a, b) {
+      const na = parseFloat(a.number);
+      const nb = parseFloat(b.number);
+      if (!isNaN(na) && !isNaN(nb)) {
+        if (na !== nb) return na - nb;
+      } else if (!isNaN(na)) {
+        return -1;
+      } else if (!isNaN(nb)) {
+        return 1;
+      }
+      return String(a.number || "").localeCompare(String(b.number || ""), "ja");
+    }
+
     const SAMPLE_DATA = [
       {
         id: "sample-1",
         isSample: true,
         deck: "600点レベル",
-        number: 1,
+        number: "1",
         word: "anyway",
         pos: "副詞",
         meaning: "副：とにかく",
@@ -1303,7 +1574,7 @@
         id: "sample-2",
         isSample: true,
         deck: "600点レベル",
-        number: 2,
+        number: "2",
         word: "following",
         pos: "前置詞 / 形容詞",
         meaning: "前：～に続いて　形：次の、以下の",
@@ -1322,7 +1593,11 @@
     let words = [];
     let currentMode = "choice-en-ja";
     let timerPrefs = { choice: 0, writing: 0 };
+    let selectedMultiDecks = new Set();
     let currentListTab = "all";
+    let listRangeFilter = "all";
+    let listAlphaFilter = "all";
+
     let sessionQuestions = [];
     let currentIndex = 0;
     let sessionScore = 0;
@@ -1336,6 +1611,50 @@
 
     let countdownInterval = null;
     let countdownDeadline = 0;
+
+    // 日々の学習カウンター
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadDailyStats() {
+      const today = getTodayKey();
+      try {
+        const raw = localStorage.getItem(DAILY_STATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.date === today) {
+            return {
+              date: today,
+              answered: Number(parsed.answered) || 0,
+              mastered: Number(parsed.mastered) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { date: today, answered: 0, mastered: 0 };
+    }
+
+    function saveDailyStats(stats) {
+      localStorage.setItem(DAILY_STATS_KEY, JSON.stringify(stats));
+      renderDailyBar();
+    }
+
+    function incrementDailyStats(newlyMastered) {
+      const stats = loadDailyStats();
+      stats.answered += 1;
+      if (newlyMastered) stats.mastered += 1;
+      saveDailyStats(stats);
+    }
+
+    function renderDailyBar() {
+      const stats = loadDailyStats();
+      const ansEl = document.getElementById("daily-answered");
+      const masEl = document.getElementById("daily-mastered");
+      if (ansEl) ansEl.textContent = `${stats.answered}問`;
+      if (masEl) masEl.textContent = `+${stats.mastered}語`;
+    }
 
     function getActiveTimerGroup() {
       return MODE_META[currentMode].timerGroup;
@@ -1434,7 +1753,7 @@
       const modeLabel = (MODE_META[saved.mode] && MODE_META[saved.mode].label) || "4択（英→日）";
       const total = saved.validQuestions.length;
       const nextNum = saved.currentIndex + 1;
-      metaEl.textContent = `形式: ${modeLabel} ／ 進捗: ${nextNum} / ${total} 問目から（正解数: ${saved.sessionScore}問・経過: ${formatElapsed(saved.elapsedSeconds || 0)}）`;
+      metaEl.textContent = `${modeLabel} ／ ${nextNum}/${total}問目から（正解:${saved.sessionScore}・${formatElapsed(saved.elapsedSeconds || 0)}）`;
       card.classList.remove("hidden");
     }
 
@@ -1491,10 +1810,12 @@
         ? String(w.pos).trim()
         : extractPosFromMeaning(w.meaning);
       const isSample = Boolean(w.isSample) || String(w.id || "").startsWith("sample-");
+      const number = normalizeNumberStr(w.number);
 
       return {
         flagged: false,
         ...w,
+        number,
         isSample,
         pos,
         levels,
@@ -1530,7 +1851,11 @@
         saveWords();
       }
 
+      const allDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      selectedMultiDecks = new Set(allDecks);
+
       renderTimerControls();
+      renderDailyBar();
       updateHomeStats();
       renderResumeBanner();
       updateBulkPreview();
@@ -1597,6 +1922,7 @@
       }
       if (viewName === "home") {
         renderTimerControls();
+        renderDailyBar();
         updateHomeStats();
         renderResumeBanner();
       }
@@ -1626,9 +1952,9 @@
       }
     }
 
-    // 初期化処理（確認ダイアログ）
+    // 初期化処理
     function resetStudyDataOnly() {
-      const ok = confirm("【警告】学習データ（到達度・正誤履歴・要チェック・中断履歴）をすべて未回答状態に初期化します。よろしいですか？");
+      const ok = confirm("【警告】学習データ（到達度・正誤履歴・要チェック・中断履歴・今日の記録）をすべて未回答状態に初期化します。よろしいですか？");
       if (!ok) return;
 
       words = words.map(w => ({
@@ -1644,6 +1970,8 @@
           writing: { correct: 0, wrong: 0 }
         }
       }));
+      localStorage.removeItem(DAILY_STATS_KEY);
+      renderDailyBar();
       clearSavedSession();
       saveWords();
       alert("学習データを初期化しました。");
@@ -1656,9 +1984,12 @@
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TIMER_PREFS_KEY);
       localStorage.removeItem(SAVED_SESSION_KEY);
+      localStorage.removeItem(DAILY_STATS_KEY);
       timerPrefs = { choice: 0, writing: 0 };
       words = SAMPLE_DATA.map(normalizeWordRecord);
+      selectedMultiDecks = new Set(words.map(w => w.deck));
       saveWords();
+      renderDailyBar();
       renderResumeBanner();
       renderTimerControls();
       updateBulkPreview();
@@ -1771,7 +2102,6 @@
       showView("home");
     }
 
-    // ブラウザ・タブを閉じる前にも途中状態を自動保存
     window.addEventListener("beforeunload", () => {
       const quizView = document.getElementById("view-quiz");
       if (quizView && !quizView.classList.contains("hidden")) {
@@ -1783,17 +2113,68 @@
       if (selectedDeck === ALL_DECK_VALUE) {
         return [...words];
       }
+      if (selectedDeck === MULTI_DECK_VALUE) {
+        return words.filter(w => selectedMultiDecks.has(w.deck || "600点レベル"));
+      }
       return words.filter(w => (w.deck || "600点レベル") === selectedDeck);
     }
 
     function formatDeckOptionLabel(deckName) {
       const items = words.filter(w => (w.deck || "600点レベル") === deckName);
       if (items.length === 0) return deckName;
-      const nums = items.map(w => Number(w.number)).filter(n => !isNaN(n) && n > 0);
+      const nums = items.map(w => parseFloat(w.number)).filter(n => !isNaN(n) && n > 0);
       if (nums.length === 0) return `${deckName} (${items.length}語)`;
       const minNo = Math.min(...nums);
       const maxNo = Math.max(...nums);
       return `${deckName} (No.${minNo}〜${maxNo})`;
+    }
+
+    function renderMultiDeckPanel(individualDecks) {
+      const panel = document.getElementById("multi-deck-panel");
+      const deckSelect = document.getElementById("home-deck");
+      if (deckSelect.value !== MULTI_DECK_VALUE) {
+        panel.classList.add("hidden");
+        return;
+      }
+
+      panel.classList.remove("hidden");
+      // 存在しないデッキを掃除
+      selectedMultiDecks = new Set([...selectedMultiDecks].filter(d => individualDecks.includes(d)));
+
+      const selectedWordsCount = words.filter(w => selectedMultiDecks.has(w.deck || "600点レベル")).length;
+      document.getElementById("multi-deck-count-label").textContent =
+        `選択中: ${selectedMultiDecks.size}デッキ（${selectedWordsCount}語）`;
+
+      const chipsEl = document.getElementById("multi-deck-chips");
+      chipsEl.innerHTML = individualDecks.map(d => {
+        const isChecked = selectedMultiDecks.has(d);
+        const cnt = words.filter(w => (w.deck || "600点レベル") === d).length;
+        return `
+          <button type="button" class="deck-chip ${isChecked ? "checked" : ""}" onclick="toggleMultiDeck(${JSON.stringify(d).replace(/"/g, "&quot;")})">
+            <span>${isChecked ? "☑" : "☐"}</span>
+            <span class="deck-chip-text">${escapeHtml(d)} (${cnt})</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleMultiDeck(deckName) {
+      if (selectedMultiDecks.has(deckName)) {
+        selectedMultiDecks.delete(deckName);
+      } else {
+        selectedMultiDecks.add(deckName);
+      }
+      updateHomeStats();
+    }
+
+    function selectAllMultiDecks(selectAll) {
+      const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      if (selectAll) {
+        selectedMultiDecks = new Set(individualDecks);
+      } else {
+        selectedMultiDecks.clear();
+      }
+      updateHomeStats();
     }
 
     function updateHomeStats() {
@@ -1808,15 +2189,18 @@
 
       const optionsHtml = [
         `<option value="${ALL_DECK_VALUE}">${escapeHtml(allLabel)}</option>`,
+        `<option value="${MULTI_DECK_VALUE}">☑️ 複数デッキを選んで出題</option>`,
         ...individualDecks.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(formatDeckOptionLabel(d))}</option>`)
       ].join("");
 
       deckSelect.innerHTML = optionsHtml;
-      if (currentVal === ALL_DECK_VALUE || individualDecks.includes(currentVal)) {
+      if (currentVal === ALL_DECK_VALUE || currentVal === MULTI_DECK_VALUE || individualDecks.includes(currentVal)) {
         deckSelect.value = currentVal;
       } else {
         deckSelect.value = individualDecks[0];
       }
+
+      renderMultiDeckPanel(individualDecks);
 
       const selectedDeck = deckSelect.value;
       const deckWords = getDeckWords(selectedDeck);
@@ -1827,7 +2211,6 @@
         counts[lv] = (counts[lv] || 0) + 1;
       });
 
-      // 達成率プログレスバーの描画
       const total = deckWords.length;
       const mastered = counts[4];
       const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
@@ -1840,7 +2223,7 @@
       if (progressEl) {
         progressEl.innerHTML = `
           <div class="deck-progress-top">
-            <span>定着完了率: ${pct}%（${mastered} / ${total}語）</span>
+            <span>定着完了率: ${pct}%（${mastered}/${total}語）</span>
             <span class="deck-progress-sub">未回答 ${counts[0]}語</span>
           </div>
           <div class="deck-progress-track">
@@ -1875,11 +2258,14 @@
       updateHomeStats();
     }
 
-    // STUDY LIST VIEW
+    // STUDY LIST VIEW + 索引（インデックス）
     function openStudyList(tab = "all") {
       currentListTab = tab;
+      listRangeFilter = "all";
+      listAlphaFilter = "all";
       document.getElementById("list-search").value = "";
       document.getElementById("list-level-filter").value = "all";
+      document.getElementById("list-sort-order").value = "num";
       showView("list");
       switchListTab(tab);
     }
@@ -1892,17 +2278,88 @@
       renderStudyList();
     }
 
+    function setListRangeFilter(val) {
+      listRangeFilter = listRangeFilter === val ? "all" : val;
+      renderStudyList();
+    }
+
+    function setListAlphaFilter(val) {
+      listAlphaFilter = listAlphaFilter === val ? "all" : val;
+      renderStudyList();
+    }
+
+    function renderStudyListIndices(baseWords) {
+      // 1. 番号帯インデックス（100語刻み）
+      const nums = baseWords.map(w => parseFloat(w.number)).filter(n => !isNaN(n) && n > 0);
+      const maxNo = nums.length > 0 ? Math.max(...nums) : 0;
+      const rangeBuckets = [];
+      if (maxNo > 0) {
+        const bucketCount = Math.ceil(maxNo / 100);
+        for (let i = 0; i < bucketCount; i++) {
+          const start = i * 100 + 1;
+          const end = (i + 1) * 100;
+          const hasAny = nums.some(n => n >= start && n <= end);
+          if (hasAny) {
+            rangeBuckets.push({ key: `${start}-${end}`, label: `${start}〜${end}` });
+          }
+        }
+      }
+
+      const rangeEl = document.getElementById("list-range-index");
+      rangeEl.innerHTML = [
+        `<button type="button" class="idx-pill ${listRangeFilter === "all" ? "active" : ""}" onclick="setListRangeFilter('all')">全番号</button>`,
+        ...rangeBuckets.map(b => `
+          <button type="button" class="idx-pill ${listRangeFilter === b.key ? "active" : ""}" onclick="setListRangeFilter('${b.key}')">${b.label}</button>
+        `)
+      ].join("");
+
+      // 2. アルファベット頭文字インデックス（A〜Z）
+      const presentLetters = new Set(
+        baseWords
+          .map(w => (w.word || "").trim().charAt(0).toUpperCase())
+          .filter(ch => /^[A-Z]$/.test(ch))
+      );
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(ch => presentLetters.has(ch));
+
+      const alphaEl = document.getElementById("list-alpha-index");
+      alphaEl.innerHTML = [
+        `<button type="button" class="idx-pill ${listAlphaFilter === "all" ? "active" : ""}" onclick="setListAlphaFilter('all')">A-Z</button>`,
+        ...letters.map(ch => `
+          <button type="button" class="idx-pill idx-letter ${listAlphaFilter === ch ? "active" : ""}" onclick="setListAlphaFilter('${ch}')">${ch}</button>
+        `)
+      ].join("");
+    }
+
     function getFilteredStudyList() {
       const selectedDeck = document.getElementById("home-deck").value || ALL_DECK_VALUE;
       const query = document.getElementById("list-search").value.trim().toLowerCase();
       const lvFilter = document.getElementById("list-level-filter").value;
+      const sortOrder = document.getElementById("list-sort-order").value;
 
-      let list = getDeckWords(selectedDeck).sort((a, b) => (a.number || 0) - (b.number || 0));
+      let baseList = getDeckWords(selectedDeck);
 
       if (currentListTab === "flagged") {
-        list = list.filter(w => Boolean(w.flagged));
+        baseList = baseList.filter(w => Boolean(w.flagged));
       } else if (currentListTab === "wrong") {
-        list = list.filter(w => getWordLevelForMode(w, currentMode) === 1);
+        baseList = baseList.filter(w => getWordLevelForMode(w, currentMode) === 1);
+      }
+
+      renderStudyListIndices(baseList);
+
+      let list = [...baseList];
+
+      if (listRangeFilter !== "all") {
+        const [sStr, eStr] = listRangeFilter.split("-");
+        const s = Number(sStr);
+        const e = Number(eStr);
+        list = list.filter(w => {
+          const n = parseFloat(w.number);
+          return !isNaN(n) && n >= s && n <= e;
+        });
+      }
+
+      if (listAlphaFilter !== "all") {
+        list = list.filter(w => (w.word || "").trim().charAt(0).toUpperCase() === listAlphaFilter);
       }
 
       if (lvFilter !== "all") {
@@ -1913,11 +2370,25 @@
       if (query) {
         list = list.filter(w =>
           (w.deck || "").toLowerCase().includes(query) ||
-          String(w.number).includes(query) ||
+          String(w.number).toLowerCase().includes(query) ||
           w.word.toLowerCase().includes(query) ||
           (w.pos || "").toLowerCase().includes(query) ||
           w.meaning.toLowerCase().includes(query)
         );
+      }
+
+      if (sortOrder === "alpha") {
+        list.sort((a, b) => (a.word || "").localeCompare(b.word || "", "en", { sensitivity: "base" }));
+      } else if (sortOrder === "weak") {
+        const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
+        list.sort((a, b) => {
+          const ra = priorityRank[getWordLevelForMode(a, currentMode)] ?? 3;
+          const rb = priorityRank[getWordLevelForMode(b, currentMode)] ?? 3;
+          if (ra !== rb) return ra - rb;
+          return compareWordNumbers(a, b);
+        });
+      } else {
+        list.sort(compareWordNumbers);
       }
 
       return list;
@@ -1925,17 +2396,22 @@
 
     function renderStudyList() {
       const selectedDeck = document.getElementById("home-deck").value || ALL_DECK_VALUE;
-      const deckLabel = selectedDeck === ALL_DECK_VALUE ? "全デッキ（ごちゃ混ぜ）" : formatDeckOptionLabel(selectedDeck);
-      const modeLabel = MODE_META[currentMode].label;
+      let deckLabel = "全デッキ";
+      if (selectedDeck === MULTI_DECK_VALUE) {
+        deckLabel = `選択${selectedMultiDecks.size}デッキ`;
+      } else if (selectedDeck !== ALL_DECK_VALUE) {
+        deckLabel = selectedDeck;
+      }
+      const modeLabel = MODE_META[currentMode].short;
       document.getElementById("list-deck-title").textContent = `📚 ${deckLabel}（${modeLabel}）`;
 
       const list = getFilteredStudyList();
-      document.getElementById("list-count-label").textContent = `表示件数: ${list.length}語`;
+      document.getElementById("list-count-label").textContent = `表示: ${list.length}語`;
       document.getElementById("list-quiz-btn").disabled = list.length === 0;
 
       const container = document.getElementById("study-list-container");
       if (list.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.86rem; text-align: center; padding: 20px 0;">該当する単語がありません。</p>`;
+        container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.85rem; text-align: center; padding: 20px 0;">該当する単語がありません。</p>`;
         return;
       }
 
@@ -1952,14 +2428,18 @@
         return `
           <div class="study-list-item">
             <div class="study-list-header">
-              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span class="deck-tag">${escapeHtml(w.deck || "600点レベル")}</span>
-                <span style="font-size: 0.78rem; font-weight: 800; color: var(--gold-dark);">#${w.number || "-"}</span>
-                <span class="study-list-word">${escapeHtml(w.word)}</span>
-                ${posBadge}
-                ${renderLevelBadge(lv)}
+              <div style="min-width: 0;">
+                <div class="study-list-meta-line">
+                  <span class="deck-tag">${escapeHtml(w.deck || "600点レベル")}</span>
+                  <span style="font-size: 0.76rem; font-weight: 800; color: var(--gold-dark); white-space: nowrap;">#${escapeHtml(w.number || "-")}</span>
+                  ${renderLevelBadge(lv)}
+                </div>
+                <div class="study-list-word-line">
+                  <span class="study-list-word">${escapeHtml(w.word)}</span>
+                  ${posBadge}
+                </div>
               </div>
-              <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.76rem;" onclick="toggleStudyListFlag('${w.id}')">
+              <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.74rem;" onclick="toggleStudyListFlag('${w.id}')">
                 ${w.flagged ? "✅ チェック済" : "☑️ チェック"}
               </button>
             </div>
@@ -1985,7 +2465,7 @@
       startQuiz(shuffle(list));
     }
 
-    // 弱点優先ソート（要復習(1) > 定着中(2) > ほぼ定着(3) > 未回答(0) > 定着完了(4)、同ランク内はランダム）
+    // 弱点優先ソート
     function sortWeakPriority(pool) {
       const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
       return shuffle(pool).sort((a, b) => {
@@ -1998,16 +2478,31 @@
     // QUIZ LOGIC
     function startQuiz(customList = null) {
       const selectedDeck = document.getElementById("home-deck").value;
+      if (!customList && selectedDeck === MULTI_DECK_VALUE && selectedMultiDecks.size === 0) {
+        alert("出題するデッキを1つ以上選択してください。");
+        return;
+      }
+
       let pool = customList ? [...customList] : getDeckWords(selectedDeck);
 
       if (!customList) {
-        const startNo = parseInt(document.getElementById("range-start").value, 10);
-        const endNo = parseInt(document.getElementById("range-end").value, 10);
+        const startNo = parseFloat(document.getElementById("range-start").value);
+        const endNo = parseFloat(document.getElementById("range-end").value);
         const target = document.getElementById("filter-target").value;
         const count = parseInt(document.getElementById("question-count").value, 10);
 
-        if (!isNaN(startNo)) pool = pool.filter(w => Number(w.number) >= startNo);
-        if (!isNaN(endNo)) pool = pool.filter(w => Number(w.number) <= endNo);
+        if (!isNaN(startNo)) {
+          pool = pool.filter(w => {
+            const n = parseFloat(w.number);
+            return !isNaN(n) && n >= startNo;
+          });
+        }
+        if (!isNaN(endNo)) {
+          pool = pool.filter(w => {
+            const n = parseFloat(w.number);
+            return !isNaN(n) && n <= endNo;
+          });
+        }
 
         if (target === "unanswered") {
           pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 0);
@@ -2233,10 +2728,20 @@
     function renderChoiceOptions(targetWordObj, direction) {
       const container = document.getElementById("area-choice");
       const selectedDeck = targetWordObj.deck || "600点レベル";
+      const targetWordLower = (targetWordObj.word || "").trim().toLowerCase();
+
+      // 多義語など同一英単語の別義がダミー選択肢に混ざらないよう除外
       const sameDeckCandidates = words.filter(
-        w => w.id !== targetWordObj.id && (w.deck || "600点レベル") === selectedDeck
+        w =>
+          w.id !== targetWordObj.id &&
+          (w.deck || "600点レベル") === selectedDeck &&
+          (w.word || "").trim().toLowerCase() !== targetWordLower
       );
-      const fallbackCandidates = words.filter(w => w.id !== targetWordObj.id);
+      const fallbackCandidates = words.filter(
+        w =>
+          w.id !== targetWordObj.id &&
+          (w.word || "").trim().toLowerCase() !== targetWordLower
+      );
       const pool = sameDeckCandidates.length >= 3 ? sameDeckCandidates : fallbackCandidates;
 
       const getLabel = item => (direction === "en-ja" ? item.meaning : item.word);
@@ -2305,6 +2810,7 @@
 
     function recordResult(q, isCorrect, isTimeUp = false) {
       let updatedLevel = 0;
+      let newlyMastered = false;
       const modeKey = MODE_META[currentMode].key;
       const target = words.find(w => w.id === q.id);
 
@@ -2312,6 +2818,9 @@
         const norm = normalizeWordRecord(target);
         const prevLv = norm.levels[modeKey] || 0;
         updatedLevel = computeNextLevel(prevLv, isCorrect);
+        if (prevLv < 4 && updatedLevel === 4) {
+          newlyMastered = true;
+        }
         norm.levels[modeKey] = updatedLevel;
 
         if (!norm.stats[modeKey]) norm.stats[modeKey] = { correct: 0, wrong: 0 };
@@ -2322,6 +2831,8 @@
         q.levels = { ...norm.levels };
         saveWords();
       }
+
+      incrementDailyStats(newlyMastered);
 
       if (isCorrect) {
         sessionScore++;
@@ -2411,14 +2922,18 @@
         return `
           <div class="study-list-item">
             <div class="study-list-header">
-              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span class="deck-tag">${escapeHtml(live.deck || "600点レベル")}</span>
-                <span style="font-size: 0.78rem; font-weight: 800; color: var(--gold-dark);">#${live.number || "-"}</span>
-                <span class="study-list-word">${escapeHtml(live.word)}</span>
-                ${posBadge}
-                ${renderLevelBadge(lv)}
+              <div style="min-width: 0;">
+                <div class="study-list-meta-line">
+                  <span class="deck-tag">${escapeHtml(live.deck || "600点レベル")}</span>
+                  <span style="font-size: 0.76rem; font-weight: 800; color: var(--gold-dark); white-space: nowrap;">#${escapeHtml(live.number || "-")}</span>
+                  ${renderLevelBadge(lv)}
+                </div>
+                <div class="study-list-word-line">
+                  <span class="study-list-word">${escapeHtml(live.word)}</span>
+                  ${posBadge}
+                </div>
               </div>
-              <button type="button" class="flag-btn ${live.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.75rem;" onclick="toggleResultWrongFlag('${live.id}')">
+              <button type="button" class="flag-btn ${live.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.74rem;" onclick="toggleResultWrongFlag('${live.id}')">
                 ${live.flagged ? "✅ チェック済" : "☑️ チェック"}
               </button>
             </div>
@@ -2443,7 +2958,7 @@
     function saveSingleWord() {
       const editId = document.getElementById("edit-id").value;
       const deck = document.getElementById("in-deck").value.trim() || "600点レベル";
-      const number = parseInt(document.getElementById("in-number").value, 10) || 0;
+      const number = normalizeNumberStr(document.getElementById("in-number").value) || "0";
       const word = document.getElementById("in-word").value.trim();
       const meaning = document.getElementById("in-meaning").value.trim();
       const rawPos = document.getElementById("in-pos").value.trim();
@@ -2523,10 +3038,10 @@
 
     function renderWordList() {
       const query = document.getElementById("dev-search").value.trim().toLowerCase();
-      const sorted = [...words].sort((a, b) => (a.number || 0) - (b.number || 0));
+      const sorted = [...words].sort(compareWordNumbers);
       const filtered = sorted.filter(w =>
         (w.deck || "").toLowerCase().includes(query) ||
-        String(w.number).includes(query) ||
+        String(w.number).toLowerCase().includes(query) ||
         w.word.toLowerCase().includes(query) ||
         (w.pos || "").toLowerCase().includes(query) ||
         w.meaning.toLowerCase().includes(query)
@@ -2540,19 +3055,20 @@
 
       container.innerHTML = filtered.slice(0, 150).map(w => `
         <div class="word-item">
-          <div>
-            <div style="font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span style="color: var(--gold-dark);">[${escapeHtml(w.deck || "600点レベル")} #${w.number || "-"}]</span>
+          <div style="min-width: 0;">
+            <div style="font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+              <span class="deck-tag">${escapeHtml(w.deck || "600点レベル")}</span>
+              <span style="color: var(--gold-dark); white-space: nowrap;">#${escapeHtml(w.number || "-")}</span>
               <span>${escapeHtml(w.word)}</span>
               ${w.pos ? `<span class="pos-tag">${escapeHtml(w.pos)}</span>` : ""}
             </div>
-            <div style="font-size: 0.85rem;">${escapeHtml(w.meaning)}</div>
+            <div style="font-size: 0.84rem; margin-top: 2px;">${escapeHtml(w.meaning)}</div>
             <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;">
               ${renderThreeModeMiniBadges(w)}
             </div>
           </div>
           <div style="display: flex; gap: 5px; flex-shrink: 0;">
-            <button class="icon-btn" style="padding: 4px 8px; font-size: 0.76rem;" onclick="editWord('${w.id}')">編集</button>
+            <button class="icon-btn" style="padding: 4px 8px; font-size: 0.74rem;" onclick="editWord('${w.id}')">編集</button>
             <button class="btn-danger" onclick="deleteWord('${w.id}')">削除</button>
           </div>
         </div>
@@ -2607,7 +3123,7 @@
         if (idx === 0 && isHeaderRow(parts)) return;
 
         let deck = defaultDeckName;
-        let number = 0;
+        let number = "";
         let word = "";
         let pos = "";
         let meaning = "";
@@ -2617,10 +3133,10 @@
         if (colOrder === "word-mean") {
           word = parts[0] || "";
           meaning = parts[1] || "";
-          number = autoNum++;
+          number = String(autoNum++);
         } else if (colOrder === "deck-num-word-pos-mean") {
           deck = parts[0] || defaultDeckName;
-          number = parseInt(parts[1], 10) || autoNum++;
+          number = normalizeNumberStr(parts[1]) || String(autoNum++);
           word = parts[2] || "";
           pos = parts[3] || "";
           meaning = parts[4] || "";
@@ -2628,21 +3144,21 @@
           exampleJa = parts[6] || "";
         } else if (colOrder === "deck-num-word-mean") {
           deck = parts[0] || defaultDeckName;
-          number = parseInt(parts[1], 10) || autoNum++;
+          number = normalizeNumberStr(parts[1]) || String(autoNum++);
           word = parts[2] || "";
           meaning = parts[3] || "";
           exampleEn = parts[4] || "";
           exampleJa = parts[5] || "";
         } else {
-          const hasLeadingNum = /^\d+$/.test(parts[0] || "");
+          const hasLeadingNum = /^\d+(\.\d+)?$/.test((parts[0] || "").trim());
           if (hasLeadingNum) {
-            number = parseInt(parts[0], 10) || autoNum++;
+            number = normalizeNumberStr(parts[0]) || String(autoNum++);
             word = parts[1] || "";
             meaning = parts[2] || "";
             exampleEn = parts[3] || "";
             exampleJa = parts[4] || "";
           } else {
-            number = autoNum++;
+            number = String(autoNum++);
             word = parts[0] || "";
             meaning = parts[1] || "";
             exampleEn = parts[2] || "";
@@ -2742,9 +3258,13 @@
       let overwritten = 0;
       let skipped = 0;
 
+      // 多義語（1.1 / 1.2）を別単語として保持するため、デッキ＋番号＋英単語の組み合わせで重複判定
       incoming.forEach(item => {
         const existingIdx = words.findIndex(
-          w => (w.deck || "600点レベル") === item.deck && w.word.trim().toLowerCase() === item.word.trim().toLowerCase()
+          w =>
+            (w.deck || "600点レベル") === item.deck &&
+            String(w.number || "") === String(item.number || "") &&
+            w.word.trim().toLowerCase() === item.word.trim().toLowerCase()
         );
 
         if (existingIdx !== -1) {
@@ -2771,10 +3291,13 @@
         added++;
       });
 
+      const allDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      selectedMultiDecks = new Set(allDecks);
+
       clearSavedSession();
       saveWords();
       document.getElementById("bulk-textarea").value = "";
-      document.getElementById("csv-file-status").textContent = "UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・引用符内カンマ対応";
+      document.getElementById("csv-file-status").textContent = "UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・枝番(1.1等)対応";
       updateBulkPreview();
       alert(`完了：新規 ${added} 語／上書き ${overwritten} 語／スキップ ${skipped} 語`);
     }
@@ -2803,6 +3326,8 @@
           } else {
             words = [...words, ...normalized];
           }
+          const allDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+          selectedMultiDecks = new Set(allDecks);
           clearSavedSession();
           saveWords();
           alert("データの復元が完了しました。");
