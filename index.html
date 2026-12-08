@@ -2680,21 +2680,37 @@
       spellHintBox.classList.add("hidden");
       spellHintBox.textContent = "";
 
-      if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en") {
-        sentenceEl.classList.add("hidden");
-        sentenceEl.innerHTML = "";
-        const hasHint = Boolean(q.exampleEn || q.exampleJa);
-        hintBtn.classList.toggle("hidden", !hasHint);
-        hintBtn.disabled = false;
-        hintBtn.textContent = "💡 ヒント";
+      const isPolysemyDeck = (q.deck || "").includes("多義語");
 
+      if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en") {
         document.getElementById("area-choice").classList.remove("hidden");
         document.getElementById("area-spell").classList.add("hidden");
 
         if (currentMode === "choice-en-ja") {
           document.getElementById("quiz-prompt").textContent = q.word;
+
+          if (isPolysemyDeck && q.exampleEn) {
+            sentenceEl.innerHTML = highlightTargetWord(q.exampleEn, q.word);
+            sentenceEl.classList.remove("hidden");
+            hintBtn.classList.add("hidden");
+          } else {
+            sentenceEl.classList.add("hidden");
+            sentenceEl.innerHTML = "";
+            const hasHint = Boolean(q.exampleEn || q.exampleJa);
+            hintBtn.classList.toggle("hidden", !hasHint);
+            hintBtn.disabled = false;
+            hintBtn.textContent = "💡 ヒント";
+          }
+
           renderChoiceOptions(q, "en-ja");
         } else {
+          sentenceEl.classList.add("hidden");
+          sentenceEl.innerHTML = "";
+          const hasHint = Boolean(q.exampleEn || q.exampleJa);
+          hintBtn.classList.toggle("hidden", !hasHint);
+          hintBtn.disabled = false;
+          hintBtn.textContent = "💡 ヒント";
+
           document.getElementById("quiz-prompt").textContent = q.meaning;
           renderChoiceOptions(q, "ja-en");
         }
@@ -2728,27 +2744,65 @@
     function renderChoiceOptions(targetWordObj, direction) {
       const container = document.getElementById("area-choice");
       const selectedDeck = targetWordObj.deck || "600点レベル";
+      const isPolysemyDeck = selectedDeck.includes("多義語");
       const targetWordLower = (targetWordObj.word || "").trim().toLowerCase();
-
-      // 多義語など同一英単語の別義がダミー選択肢に混ざらないよう除外
-      const sameDeckCandidates = words.filter(
-        w =>
-          w.id !== targetWordObj.id &&
-          (w.deck || "600点レベル") === selectedDeck &&
-          (w.word || "").trim().toLowerCase() !== targetWordLower
-      );
-      const fallbackCandidates = words.filter(
-        w =>
-          w.id !== targetWordObj.id &&
-          (w.word || "").trim().toLowerCase() !== targetWordLower
-      );
-      const pool = sameDeckCandidates.length >= 3 ? sameDeckCandidates : fallbackCandidates;
-
       const getLabel = item => (direction === "en-ja" ? item.meaning : item.word);
       const correctAnswer = getLabel(targetWordObj);
 
-      const candidates = [...new Set(pool.map(getLabel).filter(val => val && val !== correctAnswer))];
-      const dummies = shuffle(candidates).slice(0, 3);
+      let dummies = [];
+
+      if (isPolysemyDeck && direction === "en-ja") {
+        // 多義語の英→日では、同じ英単語の別義（別番号）を優先的にダミー選択肢へ入れる
+        const sameWordOtherMeanings = [
+          ...new Set(
+            words
+              .filter(
+                w =>
+                  w.id !== targetWordObj.id &&
+                  (w.deck || "") === selectedDeck &&
+                  (w.word || "").trim().toLowerCase() === targetWordLower
+              )
+              .map(getLabel)
+              .filter(val => val && val !== correctAnswer)
+          )
+        ];
+
+        const otherDeckMeanings = [
+          ...new Set(
+            words
+              .filter(
+                w =>
+                  w.id !== targetWordObj.id &&
+                  (w.deck || "") === selectedDeck &&
+                  (w.word || "").trim().toLowerCase() !== targetWordLower
+              )
+              .map(getLabel)
+              .filter(val => val && val !== correctAnswer && !sameWordOtherMeanings.includes(val))
+          )
+        ];
+
+        const pickedSame = shuffle(sameWordOtherMeanings).slice(0, 3);
+        const needed = 3 - pickedSame.length;
+        const pickedOthers = needed > 0 ? shuffle(otherDeckMeanings).slice(0, needed) : [];
+        dummies = [...pickedSame, ...pickedOthers];
+      } else {
+        // 通常デッキでは同一英単語の別義がダミー選択肢に混ざらないよう除外
+        const sameDeckCandidates = words.filter(
+          w =>
+            w.id !== targetWordObj.id &&
+            (w.deck || "600点レベル") === selectedDeck &&
+            (w.word || "").trim().toLowerCase() !== targetWordLower
+        );
+        const fallbackCandidates = words.filter(
+          w =>
+            w.id !== targetWordObj.id &&
+            (w.word || "").trim().toLowerCase() !== targetWordLower
+        );
+        const pool = sameDeckCandidates.length >= 3 ? sameDeckCandidates : fallbackCandidates;
+        const candidates = [...new Set(pool.map(getLabel).filter(val => val && val !== correctAnswer))];
+        dummies = shuffle(candidates).slice(0, 3);
+      }
+
       while (dummies.length < 3) {
         dummies.push(`（選択肢不足 ${dummies.length + 1}）`);
       }
