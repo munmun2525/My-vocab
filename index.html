@@ -1611,7 +1611,7 @@
             <label class="section-label">出題対象</label>
             <select id="filter-target">
               <option value="all">すべて（ランダム）</option>
-              <option value="weak-priority">弱点優先（要復習・定着中）</option>
+              <option value="weak-priority">弱点優先（定着度低い順）</option>
               <option value="unanswered">未回答のみ</option>
               <option value="wrong">要復習のみ（不正解）</option>
               <option value="unmastered">未完了のみ（定着完了以外）</option>
@@ -2052,6 +2052,33 @@
         </div>
 
         <div id="settings-panel-init" class="hidden">
+          <div class="init-box" style="border-color: var(--gold-border);">
+            <div class="init-title">🎯 デッキ × 解答形式を選んで初期化</div>
+            <div class="init-desc">
+              選んだデッキと解答形式の到達度（定着度）・チェックだけを未回答に戻します。他のデッキや形式、合計勉強時間、カレンダー記録はそのまま残ります。
+            </div>
+            <div class="row-2 form-group" style="margin-bottom: 10px;">
+              <div>
+                <label class="section-label">対象デッキ</label>
+                <select id="custom-init-deck" onchange="updateCustomInitPreview()"></select>
+              </div>
+              <div>
+                <label class="section-label">対象解答形式</label>
+                <select id="custom-init-mode" onchange="updateCustomInitPreview()">
+                  <option value="choice-en-ja">4択（英→日）</option>
+                  <option value="choice-ja-en">4択（日→英）</option>
+                  <option value="spell">Writing</option>
+                  <option value="all">全形式（3形式すべて）</option>
+                </select>
+              </div>
+            </div>
+            <label style="display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; cursor: pointer;">
+              <input type="checkbox" id="custom-init-reset-stats" onchange="updateCustomInitPreview()" style="width: 16px; height: 16px;" />
+              <span>正答率（正解数・不正解数）も一緒にリセットする</span>
+            </label>
+            <div class="preview-box" id="custom-init-preview" style="margin-bottom: 10px; font-size: 0.76rem; line-height: 1.5;"></div>
+            <button type="button" class="btn-secondary" onclick="resetSelectedDeckModeData()">選択した条件で初期化する</button>
+          </div>
           <div class="init-box">
             <div class="init-title">学習データだけ初期化</div>
             <div class="init-desc">
@@ -3241,7 +3268,130 @@
         renderWordList();
         updateBulkPreview();
         updateSampleNotice();
+      } else {
+        populateCustomInitControls();
       }
+    }
+
+    // ▼ ここから下を switchSettingsSection のすぐ後ろに追加 ▼
+    function getCustomInitModeLabel(modeVal) {
+      if (modeVal === "all") return "全形式（4択 英→日・4択 日→英・Writing）";
+      return (MODE_META[modeVal] && MODE_META[modeVal].label) || modeVal;
+    }
+
+    function populateCustomInitControls() {
+      const deckSel = document.getElementById("custom-init-deck");
+      if (!deckSel) return;
+      const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      const prev = deckSel.value;
+      deckSel.innerHTML = individualDecks
+        .map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)} (${fmtNum(words.filter(w => (w.deck || "600点レベル") === d).length)}語)</option>`)
+        .join("");
+      if (prev && individualDecks.includes(prev)) {
+        deckSel.value = prev;
+      } else if (individualDecks.length > 0) {
+        deckSel.value = individualDecks[0];
+      }
+      updateCustomInitPreview();
+    }
+
+    function getTargetModeKeys(modeVal) {
+      if (modeVal === "all") return ["enJa", "jaEn", "writing"];
+      const meta = MODE_META[modeVal];
+      return meta ? [meta.key] : ["enJa"];
+    }
+
+    function updateCustomInitPreview() {
+      const deckSel = document.getElementById("custom-init-deck");
+      const modeSel = document.getElementById("custom-init-mode");
+      const statsChk = document.getElementById("custom-init-reset-stats");
+      const previewEl = document.getElementById("custom-init-preview");
+      if (!deckSel || !modeSel || !previewEl) return;
+
+      const deckName = deckSel.value || "";
+      const modeVal = modeSel.value || "choice-en-ja";
+      const resetStats = Boolean(statsChk && statsChk.checked);
+      const targetItems = words.filter(w => (w.deck || "600点レベル") === deckName);
+      const saved = getSavedSession();
+      const hasSaved = Boolean(saved);
+
+      const resetItemsText = resetStats
+        ? "到達度・チェック・正答率（正解数/不正解数）"
+        : "到達度・チェック（正答率は保持）";
+
+      const warnSavedHtml = hasSaved
+        ? `<div style="color: var(--danger); font-weight: 800; margin-top: 4px;">⚠️ 警告: 中断中のセッションは破棄されます。</div>`
+        : "";
+
+      previewEl.innerHTML = `
+        <div><strong>対象:</strong> ${escapeHtml(deckName)}（${fmtNum(targetItems.length)}語）／ ${escapeHtml(getCustomInitModeLabel(modeVal))}</div>
+        <div><strong>初期化項目:</strong> ${resetItemsText}</div>
+        <div style="color: var(--text-sub); font-size: 0.72rem;">※ 合計勉強時間・カレンダー記録・他デッキ／他形式は保持されます。</div>
+        ${warnSavedHtml}
+      `;
+    }
+
+    function resetSelectedDeckModeData() {
+      const deckSel = document.getElementById("custom-init-deck");
+      const modeSel = document.getElementById("custom-init-mode");
+      const statsChk = document.getElementById("custom-init-reset-stats");
+      if (!deckSel || !modeSel) return;
+
+      const deckName = deckSel.value;
+      const modeVal = modeSel.value;
+      const resetStats = Boolean(statsChk && statsChk.checked);
+      const targetItems = words.filter(w => (w.deck || "600点レベル") === deckName);
+      if (!deckName || targetItems.length === 0) {
+        alert("対象のデッキが見つかりません。");
+        return;
+      }
+
+      const modeKeys = getTargetModeKeys(modeVal);
+      const saved = getSavedSession();
+      const savedWarningLine = saved ? "\n⚠️ 注意：中断中のセッションは破棄されます。" : "";
+      const statsLine = resetStats ? "・正答率（正解数/不正解数）もリセットする" : "・正答率は保持する";
+
+      const ok = confirm(
+        `【確認】以下の対象を初期化します。よろしいですか？\n` +
+        `・デッキ：${deckName}（${targetItems.length}語）\n` +
+        `・形式：${getCustomInitModeLabel(modeVal)}\n` +
+        `・リセット：到達度・チェック${statsLine}\n` +
+        `・保持：合計勉強時間・カレンダー記録・他デッキ／他形式` +
+        savedWarningLine
+      );
+      if (!ok) return;
+
+      words = words.map(w => {
+        if ((w.deck || "600点レベル") !== deckName) return w;
+        const norm = normalizeWordRecord(w, w.csvOrder || 0);
+        const nextLevels = { ...norm.levels };
+        const nextStats = {
+          enJa: { ...(norm.stats.enJa || { correct: 0, wrong: 0 }) },
+          jaEn: { ...(norm.stats.jaEn || { correct: 0, wrong: 0 }) },
+          writing: { ...(norm.stats.writing || { correct: 0, wrong: 0 }) }
+        };
+
+        modeKeys.forEach(mk => {
+          nextLevels[mk] = 0;
+          if (resetStats) {
+            nextStats[mk] = { correct: 0, wrong: 0 };
+          }
+        });
+
+        return {
+          ...norm,
+          flagged: false,
+          levels: nextLevels,
+          stats: nextStats
+        };
+      });
+
+      if (saved) {
+        clearSavedSession();
+      }
+      saveWords();
+      populateCustomInitControls();
+      alert(`「${deckName}（${getCustomInitModeLabel(modeVal)}）」を初期化しました。`);
     }
 
     function resetStudyDataOnly() {
