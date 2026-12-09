@@ -707,18 +707,42 @@
       margin-bottom: 8px;
     }
 
+    .chk-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3.5px;
+      border: 1.8px solid #9ca3af;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+
+    .flag-btn.flagged .chk-box,
+    .deck-chip.checked .chk-box {
+      border-color: var(--gold-dark);
+      background: var(--gold-primary);
+      color: #ffffff;
+    }
+
     .flag-btn {
-      background: var(--bg-color);
+      background: var(--card-bg);
       border: 1.5px solid var(--border-subtle);
       color: var(--text-sub);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.79rem;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1184,13 +1208,13 @@
       aspect-ratio: 1 / 1;
       border-radius: 8px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-color);
+      background: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       cursor: pointer;
-      padding: 2px;
+      padding: 4px 2px 3px;
       min-width: 0;
     }
 
@@ -1200,28 +1224,35 @@
       cursor: default;
     }
 
-    .cal-cell.heat-1 { background: #fbf4d8; border-color: #ead79c; }
-    .cal-cell.heat-2 { background: #f3e5ab; border-color: #d4af37; }
-    .cal-cell.heat-3 { background: #e3c565; border-color: #b38b22; color: #1f2328; }
-    .cal-cell.heat-4 { background: #c59b27; border-color: #8c6d1f; color: #ffffff; }
+    .cal-cell.heat-1 { background: #fdf9ea; border-color: #e9d89c; }
+    .cal-cell.heat-2 { background: #f9efc6; border-color: #dec068; }
+    .cal-cell.heat-3 { background: #f3e19c; border-color: #cfa63a; }
+    .cal-cell.heat-4 { background: #ebd070; border-color: #b38b22; }
 
     .cal-cell.selected {
-      outline: 2px solid var(--gold-dark);
+      outline: 2.5px solid var(--gold-dark);
       outline-offset: 1px;
     }
 
     .cal-day-num {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 800;
       line-height: 1.1;
+      color: #1f2328;
     }
 
     .cal-day-cnt {
-      font-size: 0.6rem;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-top: 2px;
-      opacity: 0.9;
+      font-size: 0.58rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #6e5312;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 4px;
+      padding: 1px 3px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .cal-detail-box {
@@ -1395,7 +1426,7 @@
               <option value="unanswered">未回答のみ</option>
               <option value="wrong">要復習（不正解）のみ</option>
               <option value="unmastered">未完了（定着完了以外）</option>
-              <option value="flagged">要チェック（曖昧）のみ</option>
+              <option value="flagged">チェック中のみ</option>
             </select>
           </div>
           <div>
@@ -1419,7 +1450,7 @@
       </div>
 
       <div class="row-2">
-        <button class="btn-secondary" onclick="openStudyList('flagged')">☑️ 要チェック一覧</button>
+        <button class="btn-secondary" onclick="openStudyList('flagged')">✓ チェック中一覧</button>
         <button class="btn-secondary" onclick="openStudyList('wrong')">📕 要復習一覧</button>
       </div>
     </main>
@@ -1489,7 +1520,7 @@
 
         <div class="dev-tabs">
           <button class="dev-tab active" id="list-tab-all" onclick="switchListTab('all')">全単語一覧</button>
-          <button class="dev-tab" id="list-tab-flagged" onclick="switchListTab('flagged')">要チェック</button>
+          <button class="dev-tab" id="list-tab-flagged" onclick="switchListTab('flagged')">チェック中</button>
           <button class="dev-tab" id="list-tab-wrong" onclick="switchListTab('wrong')">要復習</button>
         </div>
 
@@ -1516,9 +1547,8 @@
         <!-- 索引（インデックス）＆並び替え -->
         <div class="index-box">
           <div class="index-row">
-            <select id="list-sort-order" onchange="renderStudyList()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 46%; flex-shrink: 0;">
-              <option value="default">並び: 標準（CSV/番号）</option>
-              <option value="num">並び: 番号順</option>
+            <select id="list-sort-order" onchange="renderStudyList()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 44%; flex-shrink: 0;">
+              <option value="default">並び: 標準</option>
               <option value="alpha">並び: A→Z順</option>
               <option value="weak">並び: 苦手順</option>
             </select>
@@ -1571,7 +1601,7 @@
 
         <div class="card-toolbar">
           <button type="button" class="flag-btn" id="quiz-flag-btn" onclick="toggleCurrentFlag()">
-            ☑️ 要チェック
+            <span class="chk-box">✓</span><span>チェックする</span>
           </button>
           <button type="button" class="hint-btn" id="quiz-hint-btn" onclick="triggerHint()">
             💡 ヒント
@@ -1599,7 +1629,7 @@
               <span id="feedback-lv-badge"></span>
             </div>
             <button type="button" class="flag-btn" id="feedback-flag-btn" onclick="toggleCurrentFlag()">
-              ☑️ 要チェック
+              <span class="chk-box">✓</span><span>チェックする</span>
             </button>
           </div>
           <div class="feedback-word-row">
@@ -1857,6 +1887,18 @@
         return Number.isInteger(num) ? String(num) : String(num);
       }
       return s;
+    }
+
+    function getCleanAlphaKey(wordStr) {
+      return String(wordStr || "")
+        .trim()
+        .replace(/^[^a-zA-Z0-9]+/, "");
+    }
+
+    function getAlphaInitial(wordStr) {
+      const cleaned = getCleanAlphaKey(wordStr);
+      const ch = cleaned.charAt(0).toUpperCase();
+      return /^[A-Z]$/.test(ch) ? ch : "";
     }
 
     function compareWordNumbers(a, b) {
@@ -2769,7 +2811,7 @@
         const cnt = words.filter(w => (w.deck || "600点レベル") === d).length;
         return `
           <button type="button" class="deck-chip ${isChecked ? "checked" : ""}" onclick="toggleMultiDeck(${JSON.stringify(d).replace(/"/g, "&quot;")})">
-            <span>${isChecked ? "☑" : "☐"}</span>
+            <span class="chk-box">✓</span>
             <span class="deck-chip-text">${escapeHtml(d)} (${cnt})</span>
           </button>
         `;
@@ -2974,8 +3016,8 @@
 
       const presentLetters = new Set(
         baseWords
-          .map(w => (w.word || "").trim().charAt(0).toUpperCase())
-          .filter(ch => /^[A-Z]$/.test(ch))
+          .map(w => getAlphaInitial(w.word))
+          .filter(Boolean)
       );
       const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(ch => presentLetters.has(ch));
 
@@ -3027,7 +3069,7 @@
       }
 
       if (listAlphaFilter !== "all") {
-        list = list.filter(w => (w.word || "").trim().charAt(0).toUpperCase() === listAlphaFilter);
+        list = list.filter(w => getAlphaInitial(w.word) === listAlphaFilter);
       }
 
       if (lvFilter !== "all") {
@@ -3046,7 +3088,7 @@
       }
 
       if (sortOrder === "alpha") {
-        list.sort((a, b) => (a.word || "").localeCompare(b.word || "", "en", { sensitivity: "base" }));
+        list.sort((a, b) => getCleanAlphaKey(a.word).localeCompare(getCleanAlphaKey(b.word), "en", { sensitivity: "base" }));
       } else if (sortOrder === "weak") {
         const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
         list.sort((a, b) => {
@@ -3107,8 +3149,8 @@
                   ${posBadge}
                 </div>
               </div>
-              <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.74rem;" onclick="toggleStudyListFlag('${w.id}')">
-                ${w.flagged ? "✅ チェック済" : "☑️ チェック"}
+              <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 4px 9px; font-size: 0.74rem;" onclick="toggleStudyListFlag('${w.id}')">
+                <span class="chk-box">✓</span><span>${w.flagged ? "チェック中" : "チェック"}</span>
               </button>
             </div>
             <div class="study-list-meaning">${escapeHtml(w.meaning)}</div>
@@ -3242,7 +3284,7 @@
         const btn = document.getElementById(btnId);
         if (!btn) return;
         btn.classList.toggle("flagged", isFlagged);
-        btn.textContent = isFlagged ? "✅ 要チェック済" : "☑️ 要チェック";
+        btn.innerHTML = `<span class="chk-box">✓</span><span>${isFlagged ? "チェック中" : "チェックする"}</span>`;
       });
     }
 
@@ -3700,8 +3742,8 @@
                   ${posBadge}
                 </div>
               </div>
-              <button type="button" class="flag-btn ${live.flagged ? "flagged" : ""}" style="padding: 3px 9px; font-size: 0.74rem;" onclick="toggleResultWrongFlag('${live.id}')">
-                ${live.flagged ? "✅ チェック済" : "☑️ チェック"}
+              <button type="button" class="flag-btn ${live.flagged ? "flagged" : ""}" style="padding: 4px 9px; font-size: 0.74rem;" onclick="toggleResultWrongFlag('${live.id}')">
+                <span class="chk-box">✓</span><span>${live.flagged ? "チェック中" : "チェック"}</span>
               </button>
             </div>
             <div class="study-list-meaning">${escapeHtml(live.meaning)}</div>
