@@ -26,6 +26,7 @@
       --border-subtle: #e5e0d5;
       --shadow: 0 4px 14px rgba(197, 155, 39, 0.12);
 
+      /* 定着度 5段階カラー */
       --lv0-bg: #f3f4f6;
       --lv0-fg: #6b7280;
       --lv0-bd: #d1d5db;
@@ -61,6 +62,7 @@
       line-height: 1.45;
     }
 
+    /* Passcode Gate */
     .gate-overlay {
       position: fixed;
       inset: 0;
@@ -113,6 +115,7 @@
       flex-direction: column;
     }
 
+    /* スマホでもタイトルとタブが重ならないヘッダー */
     header {
       display: flex;
       flex-direction: column;
@@ -316,6 +319,7 @@
       white-space: nowrap;
     }
 
+    /* Daily Study Counter Bar */
     .daily-bar {
       background: var(--card-bg);
       border: 1.5px solid var(--border-subtle);
@@ -363,6 +367,7 @@
     .daily-diff.plus { color: var(--success); }
     .daily-diff.minus { color: var(--danger); }
 
+    /* Multi-Deck Selector */
     .multi-deck-panel {
       background: var(--bg-color);
       border: 1.5px solid var(--border-subtle);
@@ -429,6 +434,7 @@
       white-space: nowrap;
     }
 
+    /* Resume Banner */
     .resume-card {
       background: var(--gold-light);
       border: 2px solid var(--gold-border);
@@ -485,13 +491,14 @@
       white-space: nowrap;
     }
 
+    /* Achievement Tier Colors (60% Bronze / 80% Silver / 90% Gold / 100% Platinum) */
     .deck-progress-box {
       background: var(--bg-color);
       border: 1.5px solid var(--border-subtle);
       border-radius: 11px;
       padding: 9px 11px;
       margin-bottom: 8px;
-      transition: all 0.25s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .rec-deck-row {
@@ -500,7 +507,7 @@
       border-radius: 10px;
       padding: 9px 11px;
       margin-bottom: 7px;
-      transition: all 0.25s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .tier-bronze {
@@ -530,59 +537,36 @@
       color: #713f12 !important;
     }
 
-    @keyframes platinumGlow {
-      0%, 100% {
-        box-shadow: 0 0 12px rgba(129, 140, 248, 0.35), 0 0 22px rgba(251, 191, 36, 0.22);
-      }
-      50% {
-        box-shadow: 0 0 18px rgba(167, 139, 250, 0.55), 0 0 30px rgba(253, 224, 71, 0.36);
-      }
-    }
-
+    /* 100% Platinum: luminous surface without button-like pop/shadow */
     .tier-platinum {
-      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 45%, #fef9c3 100%) !important;
-      border: 2px solid #818cf8 !important;
-      animation: platinumGlow 2.8s ease-in-out infinite;
+      background: linear-gradient(135deg, #ffffff 0%, #eef2ff 50%, #fef9c3 100%) !important;
+      border: 1.5px solid #818cf8 !important;
+      box-shadow: none !important;
+      transform: none !important;
     }
     .tier-platinum .deck-progress-top,
     .tier-platinum .rec-deck-val {
       color: #312e81 !important;
     }
 
-    .deck-progress-top {
+    .rec-deck-acc-line {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--gold-dark);
-      margin-bottom: 5px;
       gap: 6px;
-      flex-wrap: wrap;
-      font-variant-numeric: tabular-nums;
     }
 
-    .deck-progress-sub {
-      font-size: 0.71rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      white-space: nowrap;
+    #stats-decks-list {
+      padding-right: 6px;
+      scrollbar-gutter: stable;
     }
 
-    .deck-progress-track {
-      width: 100%;
-      height: 7px;
-      background: #e5e7eb;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-    }
-
-    .dp-seg-4 { background: #10b981; height: 100%; transition: width 0.25s; }
-    .dp-seg-3 { background: #84cc16; height: 100%; transition: width 0.25s; }
-    .dp-seg-2 { background: #eab308; height: 100%; transition: width 0.25s; }
-    .dp-seg-1 { background: #ef4444; height: 100%; transition: width 0.25s; }
-
+    /* Level Badges */
     .lv-badge {
       display: inline-flex;
       align-items: center;
@@ -615,6 +599,7 @@
     .lv-4 { background: var(--lv4-bg); color: var(--lv4-fg); border-color: var(--lv4-bd); }
     .lv-4 .lv-dot { background: #10b981; }
 
+    /* Home 1-Row 5-Column Mastery Grid */
     .mastery-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -689,6 +674,7 @@
       white-space: nowrap;
     }
 
+    /* Quiz View: バッジ同士がかぶらないよう折り返し＆余白を確保 */
     .quiz-meta {
       display: flex;
       flex-direction: column;
@@ -1489,6 +1475,7 @@
   </style>
 </head>
 <body>
+  <!-- PASSCODE GATE -->
   <div id="passcode-gate" class="gate-overlay hidden">
     <div class="gate-card">
       <div class="gate-title">My Vocab</div>
@@ -1523,6 +1510,7 @@
       </div>
     </header>
 
+    <!-- HOME VIEW -->
     <main id="view-home">
       <div class="daily-bar" id="daily-bar">
         <div class="daily-bar-row">
@@ -1618,6 +1606,7 @@
       </div>
     </main>
 
+    <!-- RECORDS VIEW (記録: カレンダー / 統計) -->
     <main id="view-records" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
@@ -1630,6 +1619,7 @@
           <button type="button" class="dev-tab" id="record-main-tab-stats" onclick="switchRecordMainTab('stats')">📈 統計</button>
         </div>
 
+        <!-- カレンダーパネル（日別・週別・月別） -->
         <div id="record-panel-calendar">
           <div class="start-date-bar">
             <span style="white-space: nowrap;">🚩 学習開始日: <strong id="rec-start-date-text" style="color: var(--gold-dark);">-</strong></span>
@@ -1646,9 +1636,13 @@
           </div>
           <div class="cal-grid" id="cal-grid"></div>
 
-          <div class="cal-detail-box" id="cal-detail-box">
-            <span id="cal-detail-date">-</span>
-            <span id="cal-detail-stats" style="color: var(--gold-dark);">解答 0問 ／ 新規定着 0語</span>
+          <div class="cal-detail-box" id="cal-detail-box" style="flex-direction: column; align-items: stretch; gap: 4px; white-space: normal;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span id="cal-detail-date">-</span>
+              <span id="cal-detail-time" style="font-size: 0.74rem; color: var(--gold-dark); font-variant-numeric: tabular-nums;">⏱ 勉強時間: 0分0秒</span>
+            </div>
+            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: 0.78rem;">解答 0問 ／ 新規定着 0語</div>
+            <div id="cal-detail-breakdown" style="font-size: 0.72rem; color: var(--text-sub); font-weight: 700;">内訳: -</div>
           </div>
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
@@ -1660,6 +1654,7 @@
           <div id="rec-agg-list" style="max-height: 240px; overflow-y: auto;"></div>
         </div>
 
+        <!-- 統計パネル（通算 / デッキ別達成率・色分け） -->
         <div id="record-panel-stats" class="hidden">
           <div class="settings-menu-tabs" style="margin-bottom: 12px;">
             <button type="button" class="dev-tab active" id="stats-tab-total" onclick="switchStatsSubTab('total')">⏱ 通算</button>
@@ -1698,12 +1693,18 @@
               <button type="button" class="toggle-btn" id="stats-deck-mode-choice-ja-en" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setStatsDeckMode('choice-ja-en')">4択（日→英）</button>
               <button type="button" class="toggle-btn" id="stats-deck-mode-spell" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setStatsDeckMode('spell')">Writing</button>
             </div>
-            <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto;"></div>
+            <div class="mode-grid" style="margin-bottom: 8px;">
+              <button type="button" class="toggle-btn active" id="stats-deck-sort-default" style="padding: 5px 2px; font-size: 0.72rem;" onclick="setStatsDeckSort('default')">並び: 標準順</button>
+              <button type="button" class="toggle-btn" id="stats-deck-sort-achieve" style="padding: 5px 2px; font-size: 0.72rem;" onclick="setStatsDeckSort('achieve')">並び: 達成率順</button>
+              <button type="button" class="toggle-btn" id="stats-deck-sort-weak" style="padding: 5px 2px; font-size: 0.72rem;" onclick="setStatsDeckSort('weak')">並び: 苦手順</button>
+            </div>
+            <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto; padding-right: 6px;"></div>
           </div>
         </div>
       </div>
     </main>
 
+    <!-- STUDY LIST VIEW -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
@@ -1776,6 +1777,7 @@
       </div>
     </main>
 
+    <!-- QUIZ VIEW -->
     <main id="view-quiz" class="hidden">
       <div class="quiz-meta">
         <div class="quiz-meta-row">
@@ -1857,6 +1859,7 @@
       </div>
     </main>
 
+    <!-- RESULT VIEW -->
     <main id="view-result" class="hidden">
       <div class="gold-card" style="text-align: center;">
         <span class="section-label">SESSION COMPLETE</span>
@@ -1883,6 +1886,7 @@
       </div>
     </main>
 
+    <!-- SETTINGS VIEW -->
     <main id="view-settings" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -2236,6 +2240,7 @@
     let recordAggMode = "week";
     let statsSubTab = "total";
     let statsDeckMode = "choice-en-ja";
+    let statsDeckSort = "default";
 
     let sessionQuestions = [];
     let currentIndex = 0;
@@ -2278,6 +2283,7 @@
       return `${fmtNum(h)}時間${m}分${s}秒`;
     }
 
+    /* 達成率（定着完了率）専用のブロックカラー（正答率には適用しない） */
     function getAchievementTierClass(pct) {
       const p = Number(pct) || 0;
       if (p >= 100) return "tier-platinum";
@@ -2331,6 +2337,13 @@
       if (spentSec > 0) {
         activeStudySeconds += spentSec;
         saveStudyMeta();
+        const today = getTodayKey();
+        const history = loadStudyHistory();
+        if (!history[today]) {
+          history[today] = { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0 };
+        }
+        history[today].seconds = (Number(history[today].seconds) || 0) + spentSec;
+        saveStudyHistory(history);
       }
     }
 
@@ -2407,16 +2420,25 @@
       } catch (e) {}
     }
 
-    function incrementDailyStats(newlyMastered) {
+    function incrementDailyStats(newlyMastered, isCorrect = true, newLevel = 0) {
       const today = getTodayKey();
       getStudyStartDate();
       const history = loadStudyHistory();
       if (!history[today]) {
-        history[today] = { answered: 0, mastered: 0 };
+        history[today] = { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0 };
       }
       history[today].answered = (Number(history[today].answered) || 0) + 1;
+      if (isCorrect) {
+        history[today].correct = (Number(history[today].correct) || 0) + 1;
+      } else {
+        history[today].wrong = (Number(history[today].wrong) || 0) + 1;
+      }
       if (newlyMastered) {
         history[today].mastered = (Number(history[today].mastered) || 0) + 1;
+      } else if (isCorrect && newLevel === 3) {
+        history[today].lv3 = (Number(history[today].lv3) || 0) + 1;
+      } else if (isCorrect && newLevel === 2) {
+        history[today].lv2 = (Number(history[today].lv2) || 0) + 1;
       }
       saveStudyHistory(history);
       renderDailyBar();
@@ -2464,6 +2486,7 @@
       }
     }
 
+    /* 記録画面（カレンダー / 統計の切り替え） */
     function openRecords() {
       const now = new Date();
       calYear = now.getFullYear();
@@ -2586,11 +2609,33 @@
       document.getElementById("cal-grid").innerHTML = cells.join("");
 
       const detailKey = calSelectedDate || getTodayKey();
-      const detailRec = history[detailKey] || { answered: 0, mastered: 0 };
+      const detailRec = history[detailKey] || { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0 };
       const startSuffix = detailKey === startDateStr ? "（🚩開始日）" : "";
+      const ansCnt = Number(detailRec.answered) || 0;
+      const masCnt = Number(detailRec.mastered) || 0;
+      const secCnt = Number(detailRec.seconds) || 0;
+      const corCnt = Number(detailRec.correct) || 0;
+      const wrgCnt = Number(detailRec.wrong) || 0;
+      const lv3Cnt = Number(detailRec.lv3) || 0;
+      const lv2Cnt = Number(detailRec.lv2) || 0;
+
+      const dayM = Math.floor(secCnt / 60);
+      const dayS = secCnt % 60;
+      const dayH = Math.floor(dayM / 60);
+      const remM = dayM % 60;
+      const timeStr = dayH > 0 ? `${fmtNum(dayH)}時間${remM}分${dayS}秒` : `${dayM}分${dayS}秒`;
+
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
+      document.getElementById("cal-detail-time").textContent = `⏱ 勉強時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").textContent =
-        `解答 ${fmtNum(detailRec.answered)}問 ／ 新規定着 ${fmtNum(detailRec.mastered)}語`;
+        `解答 ${fmtNum(ansCnt)}問（正解 ${fmtNum(corCnt)} / 不正解 ${fmtNum(wrgCnt)}）`;
+
+      const parts = [`定着完了 +${fmtNum(masCnt)}語`];
+      if (lv3Cnt > 0) parts.push(`ほぼ定着 +${fmtNum(lv3Cnt)}語`);
+      if (lv2Cnt > 0) parts.push(`定着中 +${fmtNum(lv2Cnt)}語`);
+      if (wrgCnt > 0) parts.push(`要復習 ${fmtNum(wrgCnt)}問`);
+      document.getElementById("cal-detail-breakdown").textContent =
+        ansCnt > 0 ? `定着内訳: ${parts.join(" ／ ")}` : "定着内訳: この日の学習記録はありません";
     }
 
     function getMondayOfDate(d) {
@@ -2677,6 +2722,7 @@
       }
     }
 
+    /* 統計パネル（通算 / デッキ別達成率・色分け） */
     function switchStatsSubTab(tab) {
       statsSubTab = tab;
       const isTotal = tab === "total";
@@ -2692,6 +2738,15 @@
       ["choice-en-ja", "choice-ja-en", "spell"].forEach(m => {
         const btn = document.getElementById("stats-deck-mode-" + m);
         if (btn) btn.classList.toggle("active", m === mode);
+      });
+      renderStatsView();
+    }
+
+    function setStatsDeckSort(sortKey) {
+      statsDeckSort = sortKey;
+      ["default", "achieve", "weak"].forEach(s => {
+        const btn = document.getElementById("stats-deck-sort-" + s);
+        if (btn) btn.classList.toggle("active", s === sortKey);
       });
       renderStatsView();
     }
@@ -2761,20 +2816,64 @@
 
       const decksListEl = document.getElementById("stats-decks-list");
       const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
-      decksListEl.innerHTML = individualDecks.map(deckName => {
+      const deckMetrics = individualDecks.map((deckName, origIdx) => {
         const items = words.filter(w => (w.deck || "600点レベル") === deckName);
         const total = items.length;
         const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+        let dC = 0;
+        let dW = 0;
+
         items.forEach(w => {
           const lv = getWordLevelForMode(w, statsDeckMode);
           counts[lv] = (counts[lv] || 0) + 1;
+          const norm = normalizeWordRecord(w);
+          const modeKey = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
+          const st = (norm.stats && norm.stats[modeKey]) || { correct: 0, wrong: 0 };
+          dC += Number(st.correct) || 0;
+          dW += Number(st.wrong) || 0;
         });
+
         const pct = total > 0 ? Math.round((counts[4] / total) * 100) : 0;
+        const exactPct = total > 0 ? (counts[4] / total) * 100 : 0;
+        const dAtt = dC + dW;
+        const accNum = dAtt > 0 ? (dC / dAtt) * 100 : 101;
+        return {
+          deckName,
+          origIdx,
+          total,
+          counts,
+          dC,
+          dW,
+          dAtt,
+          pct,
+          exactPct,
+          accNum
+        };
+      });
+
+      if (statsDeckSort === "achieve") {
+        deckMetrics.sort((a, b) => {
+          if (b.exactPct !== a.exactPct) return b.exactPct - a.exactPct;
+          return a.origIdx - b.origIdx;
+        });
+      } else if (statsDeckSort === "weak") {
+        deckMetrics.sort((a, b) => {
+          const weakA = a.counts[1] * 3 + a.counts[2];
+          const weakB = b.counts[1] * 3 + b.counts[2];
+          if (weakB !== weakA) return weakB - weakA;
+          if (a.accNum !== b.accNum) return a.accNum - b.accNum;
+          return a.exactPct - b.exactPct;
+        });
+      }
+
+      decksListEl.innerHTML = deckMetrics.map(m => {
+        const { deckName, total, counts, dC, dAtt, pct } = m;
         const p4 = total > 0 ? (counts[4] / total) * 100 : 0;
         const p3 = total > 0 ? (counts[3] / total) * 100 : 0;
         const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
         const p1 = total > 0 ? (counts[1] / total) * 100 : 0;
         const tierCls = getAchievementTierClass(pct);
+        const dAcc = dAtt > 0 ? ((dC / dAtt) * 100).toFixed(1) : "0.0";
 
         return `
           <div class="rec-deck-row ${tierCls}">
@@ -2787,6 +2886,10 @@
               <div class="dp-seg-3" style="width: ${p3}%;"></div>
               <div class="dp-seg-2" style="width: ${p2}%;"></div>
               <div class="dp-seg-1" style="width: ${p1}%;"></div>
+            </div>
+            <div class="rec-deck-acc-line">
+              <span>正答率: ${dAcc}%（要復習 ${fmtNum(counts[1])}語）</span>
+              <span>${fmtNum(dC)} / ${fmtNum(dAtt)}問</span>
             </div>
           </div>
         `;
@@ -3804,7 +3907,7 @@
 
     function highlightTargetWord(sentence, targetWord) {
       if (!sentence) return "";
-      const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = targetWord.replace(/[.*+?^${}()[\]\\]/g, "\\$&");
       const wordRegex = new RegExp(`\\b(${escaped})\\b`, "gi");
       const safeSentence = escapeHtml(sentence);
       if (wordRegex.test(sentence)) {
@@ -3815,7 +3918,7 @@
 
     function makeBlankSentence(sentence, targetWord) {
       if (!sentence) return "";
-      const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = targetWord.replace(/[.*+?^${}()[\]\\]/g, "\\$&");
       const wordRegex = new RegExp(`\\b${escaped}\\b`, "gi");
       if (wordRegex.test(sentence)) {
         return escapeHtml(sentence).replace(
@@ -4174,7 +4277,7 @@
         saveWords();
       }
 
-      incrementDailyStats(newlyMastered);
+      incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel);
 
       if (isCorrect) {
         sessionScore++;
@@ -4870,7 +4973,12 @@
         const cur = current[dateKey] || { answered: 0, mastered: 0 };
         current[dateKey] = {
           answered: Math.max(Number(cur.answered) || 0, Number(rec.answered) || 0),
-          mastered: Math.max(Number(cur.mastered) || 0, Number(rec.mastered) || 0)
+          mastered: Math.max(Number(cur.mastered) || 0, Number(rec.mastered) || 0),
+          seconds: Math.max(Number(cur.seconds) || 0, Number(rec.seconds) || 0),
+          correct: Math.max(Number(cur.correct) || 0, Number(rec.correct) || 0),
+          wrong: Math.max(Number(cur.wrong) || 0, Number(rec.wrong) || 0),
+          lv2: Math.max(Number(cur.lv2) || 0, Number(rec.lv2) || 0),
+          lv3: Math.max(Number(cur.lv3) || 0, Number(rec.lv3) || 0)
         };
       });
       saveStudyHistory(current);

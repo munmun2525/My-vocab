@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-vocab-cache-v30";
+const CACHE_NAME = "my-vocab-cache-v32";
 const ASSETS = [
   "./",
   "./index.html",
