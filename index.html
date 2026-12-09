@@ -1581,8 +1581,8 @@
           <select id="list-deck-filter" onchange="onListDeckFilterChange()"></select>
         </div>
 
-        <div class="row-2 form-group" style="margin-bottom: 8px;">
-          <div>
+        <div class="row-2 form-group" id="list-mode-level-row" style="margin-bottom: 8px;">
+          <div id="list-mode-filter-wrap">
             <select id="list-mode-filter" onchange="renderStudyList()">
               <option value="any">形式: 全形式（いずれか）</option>
               <option value="choice-en-ja">形式: 4択（英→日）</option>
@@ -1590,7 +1590,7 @@
               <option value="spell">形式: Writing</option>
             </select>
           </div>
-          <div>
+          <div id="list-level-filter-wrap">
             <select id="list-level-filter" onchange="renderStudyList()">
               <option value="all">状態: すべて</option>
               <option value="0">未回答</option>
@@ -1617,11 +1617,16 @@
           </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap;">
           <span style="font-size: 0.78rem; color: var(--text-sub); font-weight: 700; white-space: nowrap;" id="list-count-label">0件</span>
-          <button class="icon-btn" style="font-size: 0.78rem; padding: 4px 10px;" id="list-quiz-btn" onclick="startQuizFromList()">
-            ▶ このリストで出題
-          </button>
+          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <button type="button" class="btn-danger hidden" style="font-size: 0.74rem; padding: 4px 9px;" id="list-unflag-all-btn" onclick="unflagAllInCurrentList()">
+              チェックを一括解除
+            </button>
+            <button type="button" class="icon-btn" style="font-size: 0.78rem; padding: 4px 10px;" id="list-quiz-btn" onclick="startQuizFromList()">
+              ▶ このリストで出題
+            </button>
+          </div>
         </div>
 
         <div id="study-list-container" style="max-height: 420px; overflow-y: auto;"></div>
@@ -1710,15 +1715,23 @@
         <h2 style="margin: 8px 0; font-size: 1.55rem;" id="result-score">8 / 10 正解</h2>
         <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 6px;" id="result-elapsed">経過時間: 00:00</div>
         <p style="color: var(--text-sub); font-size: 0.88rem; margin-bottom: 16px;" id="result-msg">お疲れさまでした！</p>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <button class="btn-primary" id="retry-weak-btn" onclick="retryWrongOnly()">間違えた問題だけ復習する</button>
+        <div style="display: flex; flex-direction: column; gap: 9px;">
+          <button class="btn-primary" id="retry-same-cond-btn" onclick="retrySameCondition()">🔄 同じ条件でもう一度</button>
+          <button class="btn-secondary" id="retry-weak-btn" onclick="retryWrongOnly()">📕 間違えた問題だけ復習する</button>
+          <button class="btn-secondary hidden" id="retry-flagged-btn" onclick="retrySessionFlaggedOnly()">✓ 今回チェックした問題だけ復習する</button>
           <button class="btn-secondary" onclick="showView('home')">タイトルへ戻る</button>
         </div>
 
         <!-- 今回間違えた一覧 -->
         <div class="result-wrong-section hidden" id="result-wrong-section">
           <span class="section-label" style="margin-bottom: 8px;" id="result-wrong-title">📕 今回間違えた単語一覧</span>
-          <div id="result-wrong-list" style="max-height: 340px; overflow-y: auto;"></div>
+          <div id="result-wrong-list" style="max-height: 300px; overflow-y: auto;"></div>
+        </div>
+
+        <!-- 今回チェックを入れた一覧 -->
+        <div class="result-wrong-section hidden" id="result-flagged-section">
+          <span class="section-label" style="margin-bottom: 8px;" id="result-flagged-title">✓ 今回チェックを入れた単語一覧</span>
+          <div id="result-flagged-list" style="max-height: 300px; overflow-y: auto;"></div>
         </div>
       </div>
     </main>
@@ -2029,6 +2042,8 @@
     let currentIndex = 0;
     let sessionScore = 0;
     let sessionWrongWords = [];
+    let sessionCheckedIds = new Set();
+    let lastQuizSource = { type: "home" };
     let isAnswered = false;
     let spellHintCount = 0;
     let choiceHintShown = false;
@@ -3087,6 +3102,18 @@
       ["all", "flagged", "wrong"].forEach(t => {
         document.getElementById("list-tab-" + t).classList.toggle("active", t === tab);
       });
+
+      const isWrongTab = tab === "wrong";
+      const rowEl = document.getElementById("list-mode-level-row");
+      const levelWrap = document.getElementById("list-level-filter-wrap");
+      if (rowEl && levelWrap) {
+        levelWrap.classList.toggle("hidden", isWrongTab);
+        rowEl.style.gridTemplateColumns = isWrongTab ? "1fr" : "1fr 1fr";
+      }
+      if (isWrongTab) {
+        document.getElementById("list-level-filter").value = "all";
+      }
+
       renderStudyList();
     }
 
@@ -3265,6 +3292,12 @@
       document.getElementById("list-count-label").textContent = `表示: ${list.length}語`;
       document.getElementById("list-quiz-btn").disabled = list.length === 0;
 
+      const unflagAllBtn = document.getElementById("list-unflag-all-btn");
+      if (unflagAllBtn) {
+        const flaggedInList = list.filter(w => Boolean(w.flagged));
+        unflagAllBtn.classList.toggle("hidden", currentListTab !== "flagged" || flaggedInList.length === 0);
+      }
+
       const container = document.getElementById("study-list-container");
       if (list.length === 0) {
         container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.85rem; text-align: center; padding: 20px 0;">該当する単語がありません。</p>`;
@@ -3313,10 +3346,22 @@
       renderStudyList();
     }
 
+    function unflagAllInCurrentList() {
+      const list = getFilteredStudyList().filter(w => Boolean(w.flagged));
+      if (list.length === 0) return;
+      if (!confirm(`現在表示中の ${list.length} 語のチェックを一括解除しますか？`)) return;
+      const targetIds = new Set(list.map(w => w.id));
+      words.forEach(w => {
+        if (targetIds.has(w.id)) w.flagged = false;
+      });
+      saveWords();
+      renderStudyList();
+    }
+
     function startQuizFromList() {
       const list = getFilteredStudyList();
       if (list.length === 0) return;
-      startQuiz(shuffle(list));
+      startQuiz(shuffle(list), { type: "custom", ids: list.map(w => w.id) });
     }
 
     // 弱点優先ソート
@@ -3330,11 +3375,19 @@
     }
 
     // QUIZ LOGIC
-    function startQuiz(customList = null) {
+    function startQuiz(customList = null, sourceMeta = null) {
       const selectedDeck = document.getElementById("home-deck").value;
       if (!customList && selectedDeck === MULTI_DECK_VALUE && selectedMultiDecks.size === 0) {
         alert("出題するデッキを1つ以上選択してください。");
         return;
+      }
+
+      if (sourceMeta) {
+        lastQuizSource = sourceMeta;
+      } else if (customList) {
+        lastQuizSource = { type: "custom", ids: customList.map(w => w.id) };
+      } else {
+        lastQuizSource = { type: "home" };
       }
 
       let pool = customList ? [...customList] : getDeckWords(selectedDeck);
@@ -3386,6 +3439,7 @@
       currentIndex = 0;
       sessionScore = 0;
       sessionWrongWords = [];
+      sessionCheckedIds = new Set();
       showView("quiz");
       startTimer(true);
       renderQuestion();
@@ -3435,12 +3489,20 @@
     function toggleCurrentFlag() {
       const q = sessionQuestions[currentIndex];
       const target = words.find(w => w.id === q.id);
+      let newState = false;
       if (target) {
         target.flagged = !Boolean(target.flagged);
         q.flagged = target.flagged;
+        newState = target.flagged;
         saveWords();
       } else {
         q.flagged = !Boolean(q.flagged);
+        newState = q.flagged;
+      }
+      if (newState) {
+        sessionCheckedIds.add(q.id);
+      } else {
+        sessionCheckedIds.delete(q.id);
       }
       syncFlagButtons();
     }
@@ -3835,14 +3897,26 @@
       }
     }
 
+    function getSessionCheckedWords() {
+      return sessionQuestions
+        .map(q => words.find(w => w.id === q.id) || q)
+        .filter(w => sessionCheckedIds.has(w.id) && Boolean(w.flagged));
+    }
+
     function showResult() {
       showView("result");
       document.getElementById("result-score").textContent = `${sessionScore} / ${sessionQuestions.length} 正解`;
       const tlSec = getActiveTimeLimit();
       const tlText = tlSec > 0 ? `（制限時間: ${getActiveTimeLimitLabel()}）` : "";
       document.getElementById("result-elapsed").textContent = `経過時間: ${formatElapsed(elapsedSeconds)} ${tlText}`;
-      const retryBtn = document.getElementById("retry-weak-btn");
 
+      const retrySameBtn = document.getElementById("retry-same-cond-btn");
+      if (retrySameBtn) {
+        const modeLabel = MODE_META[currentMode].label;
+        retrySameBtn.textContent = `🔄 同じ条件でもう一度（${modeLabel}）`;
+      }
+
+      const retryBtn = document.getElementById("retry-weak-btn");
       if (sessionWrongWords.length > 0) {
         retryBtn.classList.remove("hidden");
         document.getElementById("result-msg").textContent = `間違えた ${sessionWrongWords.length} 語をそのまま復習できます。`;
@@ -3851,7 +3925,14 @@
         document.getElementById("result-msg").textContent = "全問正解です！素晴らしい！";
       }
 
+      const checkedWords = getSessionCheckedWords();
+      const retryFlaggedBtn = document.getElementById("retry-flagged-btn");
+      if (retryFlaggedBtn) {
+        retryFlaggedBtn.classList.toggle("hidden", checkedWords.length === 0);
+      }
+
       renderResultWrongList();
+      renderResultFlaggedList();
     }
 
     function renderResultWrongList() {
@@ -3896,16 +3977,91 @@
       }).join("");
     }
 
+    function renderResultFlaggedList() {
+      const section = document.getElementById("result-flagged-section");
+      const listEl = document.getElementById("result-flagged-list");
+      const titleEl = document.getElementById("result-flagged-title");
+      const checkedWords = getSessionCheckedWords();
+
+      if (checkedWords.length === 0) {
+        section.classList.add("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+
+      section.classList.remove("hidden");
+      titleEl.textContent = `✓ 今回チェックを入れた単語一覧（${checkedWords.length}語）`;
+
+      listEl.innerHTML = checkedWords.map(live => {
+        const lv = getWordLevelForMode(live, currentMode);
+        const posBadge = live.pos ? `<span class="pos-tag">${escapeHtml(live.pos)}</span>` : "";
+        return `
+          <div class="study-list-item">
+            <div class="study-list-header">
+              <div style="min-width: 0;">
+                <div class="study-list-meta-line">
+                  <span class="deck-tag">${escapeHtml(live.deck || "600点レベル")}</span>
+                  <span style="font-size: 0.76rem; font-weight: 800; color: var(--gold-dark); white-space: nowrap;">#${escapeHtml(live.number || "-")}</span>
+                  ${renderLevelBadge(lv)}
+                </div>
+                <div class="study-list-word-line">
+                  <span class="study-list-word">${escapeHtml(live.word)}</span>
+                  ${posBadge}
+                </div>
+              </div>
+              <button type="button" class="flag-btn ${live.flagged ? "flagged" : ""}" style="padding: 4px 9px; font-size: 0.74rem;" onclick="toggleResultWrongFlag('${live.id}')">
+                <span class="chk-box">✓</span><span>${live.flagged ? "チェック中" : "チェック"}</span>
+              </button>
+            </div>
+            <div class="study-list-meaning">${escapeHtml(live.meaning)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function toggleResultWrongFlag(id) {
       const target = words.find(w => w.id === id);
       if (!target) return;
       target.flagged = !Boolean(target.flagged);
+      if (target.flagged) {
+        sessionCheckedIds.add(id);
+      } else {
+        sessionCheckedIds.delete(id);
+      }
       saveWords();
       renderResultWrongList();
+      renderResultFlaggedList();
+      const checkedWords = getSessionCheckedWords();
+      const retryFlaggedBtn = document.getElementById("retry-flagged-btn");
+      if (retryFlaggedBtn) {
+        retryFlaggedBtn.classList.toggle("hidden", checkedWords.length === 0);
+      }
+    }
+
+    function retrySameCondition() {
+      if (lastQuizSource && lastQuizSource.type === "custom" && Array.isArray(lastQuizSource.ids)) {
+        const pool = lastQuizSource.ids
+          .map(id => words.find(w => w.id === id))
+          .filter(Boolean);
+        if (pool.length > 0) {
+          startQuiz(shuffle(pool), lastQuizSource);
+          return;
+        }
+      }
+      startQuiz(null, { type: "home" });
     }
 
     function retryWrongOnly() {
-      startQuiz(sessionWrongWords);
+      const liveWrong = sessionWrongWords
+        .map(item => words.find(w => w.id === item.id) || item)
+        .filter(Boolean);
+      startQuiz(shuffle(liveWrong), { type: "custom", ids: liveWrong.map(w => w.id) });
+    }
+
+    function retrySessionFlaggedOnly() {
+      const checkedWords = getSessionCheckedWords();
+      if (checkedWords.length === 0) return;
+      startQuiz(shuffle(checkedWords), { type: "custom", ids: checkedWords.map(w => w.id) });
     }
 
     function saveSingleWord() {
@@ -4426,7 +4582,15 @@
 
     function registerSW() {
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register("./sw.js").then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       }
     }
 

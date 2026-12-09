@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-vocab-cache-v18";
+const CACHE_NAME = "my-vocab-cache-v19";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,9 +24,25 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
+  const req = event.request;
+  const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
+
+  if (isHtml) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req).then(cached => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
+    caches.match(req).then(cached => {
+      return cached || fetch(req);
     })
   );
 });
