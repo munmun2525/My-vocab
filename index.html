@@ -2325,6 +2325,12 @@
     }
 
     /* 達成率（定着完了率）専用のブロックカラー（正答率には適用しない） */
+    function computeAchievementPct(mastered, total) {
+      if (!total || total <= 0) return 0;
+      if (mastered >= total) return 100;
+      return Math.min(99, Math.round((mastered / total) * 100));
+    }
+
     function getAchievementTierClass(pct) {
       const p = Number(pct) || 0;
       if (p >= 100) return "tier-platinum";
@@ -2868,7 +2874,7 @@
           dW += Number(st.wrong) || 0;
         });
 
-        const pct = total > 0 ? Math.round((counts[4] / total) * 100) : 0;
+        const pct = computeAchievementPct(counts[4], total);
         const exactPct = total > 0 ? (counts[4] / total) * 100 : 0;
         const dAtt = dC + dW;
         const accNum = dAtt > 0 ? (dC / dAtt) * 100 : 101;
@@ -3510,7 +3516,7 @@
 
       const total = deckWords.length;
       const mastered = counts[4];
-      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const pct = computeAchievementPct(mastered, total);
       const p4 = total > 0 ? (counts[4] / total) * 100 : 0;
       const p3 = total > 0 ? (counts[3] / total) * 100 : 0;
       const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
