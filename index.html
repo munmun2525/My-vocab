@@ -1473,7 +1473,8 @@
               <option value="all">すべて（ランダム）</option>
               <option value="weak-priority">弱点優先（要復習・定着中）</option>
               <option value="unanswered">未回答のみ</option>
-              <option value="weak-only">要復習（定着中〜完了を除外）</option>
+              <option value="wrong">要復習のみ（不正解）</option>
+              <option value="unmastered">未完了のみ（定着完了以外）</option>
               <option value="flagged">チェック中のみ</option>
             </select>
           </div>
@@ -1577,13 +1578,22 @@
           <input type="text" id="list-search" placeholder="全単語から検索（番号・単語・品詞・意味）..." oninput="renderStudyList()" />
         </div>
 
+        <div class="form-group" style="margin-bottom: 8px;">
+          <select id="list-deck-filter" onchange="onListDeckFilterChange()"></select>
+        </div>
+
         <div class="row-2 form-group" style="margin-bottom: 8px;">
           <div>
-            <select id="list-deck-filter" onchange="onListDeckFilterChange()"></select>
+            <select id="list-mode-filter" onchange="renderStudyList()">
+              <option value="any">形式: 全形式（いずれか）</option>
+              <option value="choice-en-ja">形式: 4択（英→日）</option>
+              <option value="choice-ja-en">形式: 4択（日→英）</option>
+              <option value="spell">形式: Writing</option>
+            </select>
           </div>
           <div>
             <select id="list-level-filter" onchange="renderStudyList()">
-              <option value="all">すべての状態</option>
+              <option value="all">状態: すべて</option>
               <option value="0">未回答</option>
               <option value="1">要復習（不正解）</option>
               <option value="2">定着中（1回正解）</option>
@@ -2014,6 +2024,7 @@
     let calMonth = new Date().getMonth();
     let calSelectedDate = "";
     let recordAggMode = "week";
+    let recDeckMode = "choice-en-ja";
 
     let sessionQuestions = [];
     let currentIndex = 0;
@@ -2215,6 +2226,11 @@
       renderRecordAggregations();
     }
 
+    function setRecDeckMode(mode) {
+      recDeckMode = mode;
+      renderRecordAggregations();
+    }
+
     function renderRecordsView() {
       const startDateStr = getStudyStartDate();
       document.getElementById("rec-start-date-text").textContent = startDateStr.replace(/-/g, "/");
@@ -2371,21 +2387,27 @@
           `;
         }).join("");
       } else {
-        // デッキ別達成率一覧（現在の解答形式基準）
-        const modeLabel = MODE_META[currentMode].label;
+        // デッキ別達成率一覧（記録画面内で独立して3形式を切り替え）
         const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
         if (individualDecks.length === 0) {
           container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.82rem; text-align: center;">デッキがありません。</p>`;
           return;
         }
 
-        const headerNote = `<div style="font-size: 0.72rem; color: var(--text-sub); font-weight: 700; margin-bottom: 6px;">※ 現在の形式「${escapeHtml(modeLabel)}」の定着状況</div>`;
+        const modeSwitcherHtml = `
+          <div class="mode-grid" style="margin-bottom: 8px;">
+            <button type="button" class="toggle-btn ${recDeckMode === "choice-en-ja" ? "active" : ""}" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setRecDeckMode('choice-en-ja')">4択（英→日）</button>
+            <button type="button" class="toggle-btn ${recDeckMode === "choice-ja-en" ? "active" : ""}" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setRecDeckMode('choice-ja-en')">4択（日→英）</button>
+            <button type="button" class="toggle-btn ${recDeckMode === "spell" ? "active" : ""}" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setRecDeckMode('spell')">Writing</button>
+          </div>
+        `;
+
         const deckRows = individualDecks.map(deckName => {
           const items = words.filter(w => (w.deck || "600点レベル") === deckName);
           const total = items.length;
           const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
           items.forEach(w => {
-            const lv = getWordLevelForMode(w, currentMode);
+            const lv = getWordLevelForMode(w, recDeckMode);
             counts[lv] = (counts[lv] || 0) + 1;
           });
           const pct = total > 0 ? Math.round((counts[4] / total) * 100) : 0;
@@ -2410,7 +2432,7 @@
           `;
         }).join("");
 
-        container.innerHTML = headerNote + deckRows;
+        container.innerHTML = modeSwitcherHtml + deckRows;
       }
     }
 
@@ -3054,6 +3076,7 @@
       document.getElementById("list-search").value = "";
       populateListDeckDropdown();
       document.getElementById("list-deck-filter").value = ALL_DECK_VALUE;
+      document.getElementById("list-mode-filter").value = "any";
       document.getElementById("list-level-filter").value = "all";
       document.getElementById("list-sort-order").value = "default";
       showView("list");
@@ -3135,9 +3158,28 @@
       ].join("");
     }
 
+    function matchesListModeLevel(w, listMode, targetLv) {
+      if (listMode === "any") {
+        return ["choice-en-ja", "choice-ja-en", "spell"].some(m => getWordLevelForMode(w, m) === targetLv);
+      }
+      return getWordLevelForMode(w, listMode) === targetLv;
+    }
+
+    function getWeakRankForList(w, listMode) {
+      const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
+      if (listMode === "any") {
+        return Math.min(
+          ...["choice-en-ja", "choice-ja-en", "spell"].map(m => priorityRank[getWordLevelForMode(w, m)] ?? 3)
+        );
+      }
+      return priorityRank[getWordLevelForMode(w, listMode)] ?? 3;
+    }
+
     function getFilteredStudyList() {
       const listDeckSel = document.getElementById("list-deck-filter");
       const selectedDeck = (listDeckSel && listDeckSel.value) ? listDeckSel.value : ALL_DECK_VALUE;
+      const listModeSel = document.getElementById("list-mode-filter");
+      const listMode = (listModeSel && listModeSel.value) ? listModeSel.value : "any";
       const query = document.getElementById("list-search").value.trim().toLowerCase();
       const lvFilter = document.getElementById("list-level-filter").value;
       const sortOrder = document.getElementById("list-sort-order").value;
@@ -3149,7 +3191,7 @@
       if (currentListTab === "flagged") {
         baseList = baseList.filter(w => Boolean(w.flagged));
       } else if (currentListTab === "wrong") {
-        baseList = baseList.filter(w => getWordLevelForMode(w, currentMode) === 1);
+        baseList = baseList.filter(w => matchesListModeLevel(w, listMode, 1));
       }
 
       renderStudyListIndices(baseList, selectedDeck);
@@ -3179,7 +3221,7 @@
 
       if (lvFilter !== "all") {
         const targetLv = parseInt(lvFilter, 10);
-        list = list.filter(w => getWordLevelForMode(w, currentMode) === targetLv);
+        list = list.filter(w => matchesListModeLevel(w, listMode, targetLv));
       }
 
       if (query) {
@@ -3195,17 +3237,15 @@
       if (sortOrder === "alpha") {
         list.sort((a, b) => getCleanAlphaKey(a.word).localeCompare(getCleanAlphaKey(b.word), "en", { sensitivity: "base" }));
       } else if (sortOrder === "weak") {
-        const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
         list.sort((a, b) => {
-          const ra = priorityRank[getWordLevelForMode(a, currentMode)] ?? 3;
-          const rb = priorityRank[getWordLevelForMode(b, currentMode)] ?? 3;
+          const ra = getWeakRankForList(a, listMode);
+          const rb = getWeakRankForList(b, listMode);
           if (ra !== rb) return ra - rb;
           return (a.csvOrder || 0) - (b.csvOrder || 0);
         });
       } else if (sortOrder === "num") {
         list.sort(compareWordNumbers);
       } else {
-        // 標準: 「すべて」はCSV取り込み順（1〜1000→補足607）、個別デッキは番号順
         if (selectedDeck === ALL_DECK_VALUE) {
           list.sort((a, b) => (a.csvOrder || 0) - (b.csvOrder || 0));
         } else {
@@ -3321,9 +3361,10 @@
 
         if (target === "unanswered") {
           pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 0);
-        } else if (target === "weak-only") {
-          // 定着中(2)・ほぼ定着(3)・定着完了(4)を除外し、要復習(1)と未回答(0)を対象にする
-          pool = pool.filter(w => getWordLevelForMode(w, currentMode) <= 1);
+        } else if (target === "wrong") {
+          pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 1);
+        } else if (target === "unmastered") {
+          pool = pool.filter(w => getWordLevelForMode(w, currentMode) < 4);
         } else if (target === "flagged") {
           pool = pool.filter(w => Boolean(w.flagged));
         }
