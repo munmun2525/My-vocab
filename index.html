@@ -1296,6 +1296,55 @@
       white-space: nowrap;
     }
 
+    .cal-cell.is-start {
+      border: 1.5px solid var(--gold-primary);
+    }
+
+    .cal-day-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      line-height: 1.1;
+    }
+
+    .cal-flag {
+      font-size: 0.62rem;
+      line-height: 1;
+    }
+
+    .rec-deck-row {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-color);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+
+    .rec-deck-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .rec-deck-name {
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rec-deck-val {
+      color: var(--gold-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .hidden { display: none !important; }
 
     .preview-box {
@@ -1424,8 +1473,7 @@
               <option value="all">すべて（ランダム）</option>
               <option value="weak-priority">弱点優先（要復習・定着中）</option>
               <option value="unanswered">未回答のみ</option>
-              <option value="wrong">要復習（不正解）のみ</option>
-              <option value="unmastered">未完了（定着完了以外）</option>
+              <option value="weak-only">要復習（定着中〜完了を除外）</option>
               <option value="flagged">チェック中のみ</option>
             </select>
           </div>
@@ -1465,13 +1513,13 @@
 
         <div class="start-date-bar">
           <span style="white-space: nowrap;">🚩 学習開始日: <strong id="rec-start-date-text" style="color: var(--gold-dark);">-</strong></span>
-          <button type="button" class="mini-link-btn" onclick="editStudyStartDate()">変更</button>
+          <span style="font-size: 0.72rem; color: var(--text-sub); white-space: nowrap;">カレンダーに🚩表示</span>
         </div>
 
         <div class="rec-summary-grid">
           <div class="rec-stat-card">
-            <div class="rec-stat-label">経過日数 / 学習日</div>
-            <div class="rec-stat-val" id="rec-days-stat">1日 / 0日</div>
+            <div class="rec-stat-label">学習日数 / 連続学習</div>
+            <div class="rec-stat-val" id="rec-days-stat">0日 / 0日</div>
           </div>
           <div class="rec-stat-card">
             <div class="rec-stat-label">累計解答数</div>
@@ -1501,12 +1549,13 @@
 
         <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
 
-        <!-- Weekly / Monthly Aggregation -->
-        <div class="settings-menu-tabs" style="margin-bottom: 10px;">
-          <button type="button" class="dev-tab active" id="agg-tab-week" onclick="switchRecordAggTab('week')">📅 週単位の集計</button>
-          <button type="button" class="dev-tab" id="agg-tab-month" onclick="switchRecordAggTab('month')">🗓 月単位の集計</button>
+        <!-- Weekly / Monthly / Deck Progress Tabs -->
+        <div class="dev-tabs" style="margin-bottom: 10px;">
+          <button type="button" class="dev-tab active" id="agg-tab-week" onclick="switchRecordAggTab('week')">📅 週単位</button>
+          <button type="button" class="dev-tab" id="agg-tab-month" onclick="switchRecordAggTab('month')">🗓 月単位</button>
+          <button type="button" class="dev-tab" id="agg-tab-decks" onclick="switchRecordAggTab('decks')">📚 デッキ別</button>
         </div>
-        <div id="rec-agg-list" style="max-height: 240px; overflow-y: auto;"></div>
+        <div id="rec-agg-list" style="max-height: 260px; overflow-y: auto;"></div>
       </div>
     </main>
 
@@ -2114,17 +2163,31 @@
       renderRecordsView();
     }
 
-    function editStudyStartDate() {
-      const current = getStudyStartDate();
-      const input = prompt("学習開始日を入力してください（例: 2026-12-09）", current);
-      if (!input) return;
-      const trimmed = input.trim().replace(/\//g, "-");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-        alert("YYYY-MM-DD の形式で入力してください。");
-        return;
+    function computeStudyStreak(history) {
+      const todayStr = getTodayKey();
+      const yesterdayStr = getYesterdayKey();
+      const hasStudy = key => Boolean(history[key] && (Number(history[key].answered) || 0) > 0);
+
+      let cursor = null;
+      if (hasStudy(todayStr)) {
+        cursor = new Date(todayStr + "T00:00:00");
+      } else if (hasStudy(yesterdayStr)) {
+        cursor = new Date(yesterdayStr + "T00:00:00");
+      } else {
+        return 0;
       }
-      setStudyStartDate(trimmed);
-      renderRecordsView();
+
+      let streak = 0;
+      while (true) {
+        const k = formatDateKey(cursor);
+        if (hasStudy(k)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
     }
 
     function shiftCalendarMonth(delta) {
@@ -2148,6 +2211,7 @@
       recordAggMode = mode;
       document.getElementById("agg-tab-week").classList.toggle("active", mode === "week");
       document.getElementById("agg-tab-month").classList.toggle("active", mode === "month");
+      document.getElementById("agg-tab-decks").classList.toggle("active", mode === "decks");
       renderRecordAggregations();
     }
 
@@ -2155,11 +2219,8 @@
       const startDateStr = getStudyStartDate();
       document.getElementById("rec-start-date-text").textContent = startDateStr.replace(/-/g, "/");
 
-      const startObj = new Date(startDateStr + "T00:00:00");
-      const todayObj = new Date(getTodayKey() + "T00:00:00");
-      const elapsedDays = Math.max(1, Math.floor((todayObj - startObj) / 86400000) + 1);
-
       const history = loadStudyHistory();
+      const streakDays = computeStudyStreak(history);
       let activeDays = 0;
       let totalAnswered = 0;
       let totalMastered = 0;
@@ -2172,7 +2233,7 @@
         totalMastered += m;
       });
 
-      document.getElementById("rec-days-stat").textContent = `${elapsedDays}日 / ${activeDays}日`;
+      document.getElementById("rec-days-stat").textContent = `${activeDays}日 / ${streakDays}日`;
       document.getElementById("rec-total-answered").textContent = `${totalAnswered}問`;
       document.getElementById("rec-total-mastered").textContent = `${totalMastered}語`;
 
@@ -2182,6 +2243,7 @@
 
     function renderCalendar() {
       const history = loadStudyHistory();
+      const startDateStr = getStudyStartDate();
       document.getElementById("cal-month-title").textContent = `${calYear}年${calMonth + 1}月`;
 
       const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -2196,6 +2258,7 @@
         const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const rec = history[key];
         const ans = rec ? (Number(rec.answered) || 0) : 0;
+        const isStart = key === startDateStr;
 
         let heatCls = "";
         if (ans >= 50) heatCls = "heat-4";
@@ -2203,12 +2266,14 @@
         else if (ans >= 10) heatCls = "heat-2";
         else if (ans >= 1) heatCls = "heat-1";
 
+        const startCls = isStart ? "is-start" : "";
         const selCls = key === calSelectedDate ? "selected" : "";
         const cntLabel = ans > 0 ? `${ans}問` : "";
+        const flagHtml = isStart ? `<span class="cal-flag">🚩</span>` : "";
 
         cells.push(`
-          <div class="cal-cell ${heatCls} ${selCls}" onclick="selectCalendarDate('${key}')">
-            <span class="cal-day-num">${d}</span>
+          <div class="cal-cell ${heatCls} ${startCls} ${selCls}" onclick="selectCalendarDate('${key}')">
+            <div class="cal-day-top"><span class="cal-day-num">${d}</span>${flagHtml}</div>
             <span class="cal-day-cnt">${cntLabel}</span>
           </div>
         `);
@@ -2218,7 +2283,8 @@
 
       const detailKey = calSelectedDate || getTodayKey();
       const detailRec = history[detailKey] || { answered: 0, mastered: 0 };
-      document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}`;
+      const startSuffix = detailKey === startDateStr ? "（🚩開始日）" : "";
+      document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
       document.getElementById("cal-detail-stats").textContent =
         `解答 ${Number(detailRec.answered) || 0}問 ／ 新規定着 ${Number(detailRec.mastered) || 0}語`;
     }
@@ -2236,7 +2302,6 @@
       const container = document.getElementById("rec-agg-list");
 
       if (recordAggMode === "week") {
-        // 直近8週分（今週を含む月曜始まり）を集計
         const today = new Date();
         const thisMonday = getMondayOfDate(today);
         const rows = [];
@@ -2275,8 +2340,7 @@
         }
 
         container.innerHTML = rows.join("");
-      } else {
-        // 月単位の集計（記録のある月＋直近6ヶ月）
+      } else if (recordAggMode === "month") {
         const monthMap = {};
         const now = new Date();
         for (let m = 0; m < 6; m++) {
@@ -2306,6 +2370,47 @@
             </div>
           `;
         }).join("");
+      } else {
+        // デッキ別達成率一覧（現在の解答形式基準）
+        const modeLabel = MODE_META[currentMode].label;
+        const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+        if (individualDecks.length === 0) {
+          container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.82rem; text-align: center;">デッキがありません。</p>`;
+          return;
+        }
+
+        const headerNote = `<div style="font-size: 0.72rem; color: var(--text-sub); font-weight: 700; margin-bottom: 6px;">※ 現在の形式「${escapeHtml(modeLabel)}」の定着状況</div>`;
+        const deckRows = individualDecks.map(deckName => {
+          const items = words.filter(w => (w.deck || "600点レベル") === deckName);
+          const total = items.length;
+          const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+          items.forEach(w => {
+            const lv = getWordLevelForMode(w, currentMode);
+            counts[lv] = (counts[lv] || 0) + 1;
+          });
+          const pct = total > 0 ? Math.round((counts[4] / total) * 100) : 0;
+          const p4 = total > 0 ? (counts[4] / total) * 100 : 0;
+          const p3 = total > 0 ? (counts[3] / total) * 100 : 0;
+          const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
+          const p1 = total > 0 ? (counts[1] / total) * 100 : 0;
+
+          return `
+            <div class="rec-deck-row">
+              <div class="rec-deck-top">
+                <span class="rec-deck-name">${escapeHtml(deckName)}</span>
+                <span class="rec-deck-val">${pct}%（${counts[4]}/${total}語）</span>
+              </div>
+              <div class="deck-progress-track">
+                <div class="dp-seg-4" style="width: ${p4}%;"></div>
+                <div class="dp-seg-3" style="width: ${p3}%;"></div>
+                <div class="dp-seg-2" style="width: ${p2}%;"></div>
+                <div class="dp-seg-1" style="width: ${p1}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.innerHTML = headerNote + deckRows;
       }
     }
 
@@ -3216,10 +3321,9 @@
 
         if (target === "unanswered") {
           pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 0);
-        } else if (target === "wrong") {
-          pool = pool.filter(w => getWordLevelForMode(w, currentMode) === 1);
-        } else if (target === "unmastered") {
-          pool = pool.filter(w => getWordLevelForMode(w, currentMode) < 4);
+        } else if (target === "weak-only") {
+          // 定着中(2)・ほぼ定着(3)・定着完了(4)を除外し、要復習(1)と未回答(0)を対象にする
+          pool = pool.filter(w => getWordLevelForMode(w, currentMode) <= 1);
         } else if (target === "flagged") {
           pool = pool.filter(w => Boolean(w.flagged));
         }
