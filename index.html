@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#c59b27" />
   <title>My Vocab</title>
   <link rel="manifest" href="./manifest.json" />
@@ -57,6 +58,50 @@
       background-color: var(--bg-color);
       color: var(--text-main);
       line-height: 1.45;
+    }
+
+    /* Passcode Gate Overlay */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-color);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .gate-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+      margin-bottom: 6px;
+    }
+
+    .gate-desc {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .gate-error {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--danger);
+      margin-top: 8px;
+      min-height: 1.2em;
     }
 
     .app-container {
@@ -146,7 +191,7 @@
       text-overflow: ellipsis;
     }
 
-    select, input[type="text"], input[type="number"], input[type="date"], textarea {
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea {
       width: 100%;
       height: 40px;
       padding: 7px 11px;
@@ -1389,7 +1434,28 @@
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <!-- PASSCODE GATE -->
+  <div id="passcode-gate" class="gate-overlay hidden">
+    <div class="gate-card">
+      <div class="gate-title">My Vocab</div>
+      <div class="gate-desc">合言葉（8桁の数字）を入力してください</div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <input
+          type="password"
+          id="gate-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="12"
+          placeholder="合言葉を入力"
+          style="text-align: center; font-size: 1.1rem; letter-spacing: 0.15em;"
+        />
+      </div>
+      <button type="button" class="btn-primary" onclick="verifyPasscode()">ロック解除</button>
+      <div id="gate-error" class="gate-error"></div>
+    </div>
+  </div>
+
+  <div class="app-container" id="app-root">
     <header>
       <div class="brand" onclick="showView('home')">
         <span class="brand-title">My Vocab</span>
@@ -1884,6 +1950,58 @@
   </div>
 
   <script>
+    const PASSCODE_AUTH_KEY = "my_vocab_gate_unlocked_v1";
+    const PASSCODE_HASH = "52be6a6988f1f516e57939d0537c1d2920847473ebf321d871fe0fabfae5adaa";
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(str);
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hashBuf))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function checkPasscodeGate() {
+      const unlocked = localStorage.getItem(PASSCODE_AUTH_KEY) === PASSCODE_HASH;
+      const gateEl = document.getElementById("passcode-gate");
+      const rootEl = document.getElementById("app-root");
+      if (unlocked) {
+        gateEl.classList.add("hidden");
+        rootEl.classList.remove("hidden");
+      } else {
+        gateEl.classList.remove("hidden");
+        rootEl.classList.add("hidden");
+        setTimeout(() => {
+          const inp = document.getElementById("gate-input");
+          if (inp) inp.focus();
+        }, 50);
+      }
+    }
+
+    async function verifyPasscode() {
+      const inp = document.getElementById("gate-input");
+      const errEl = document.getElementById("gate-error");
+      const val = (inp.value || "").trim();
+      if (!val) {
+        errEl.textContent = "合言葉を入力してください";
+        return;
+      }
+      const hashed = await sha256Hex(val);
+      if (hashed === PASSCODE_HASH) {
+        localStorage.setItem(PASSCODE_AUTH_KEY, PASSCODE_HASH);
+        errEl.textContent = "";
+        checkPasscodeGate();
+      } else {
+        errEl.textContent = "合言葉が違います";
+        inp.value = "";
+        inp.focus();
+      }
+    }
+
+    document.getElementById("gate-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyPasscode();
+    });
+
     const STORAGE_KEY = "kin_vocab_words_v1";
     const TIMER_PREFS_KEY = "my_vocab_timer_prefs_v1";
     const SAVED_SESSION_KEY = "my_vocab_saved_session_v1";
@@ -1938,7 +2056,7 @@
 
     function extractPosFromMeaning(meaning) {
       if (!meaning) return "";
-      const matches = String(meaning).match(/(?:^|[\s　])([名動形副前接代助冠間])：/g);
+      const matches = String(meaning).match(/(?:^|[\s ])([名動形副前接代助冠間])：/g);
       if (!matches) return "";
       const result = [];
       matches.forEach(m => {
@@ -2011,7 +2129,7 @@
         number: "2",
         word: "following",
         pos: "前置詞 / 形容詞",
-        meaning: "前：～に続いて　形：次の、以下の",
+        meaning: "前：～に続いて 形：次の、以下の",
         exampleEn: "Following the speech, we had dinner.",
         exampleJa: "スピーチに続いて、夕食をとった。",
         levels: { enJa: 0, jaEn: 0, writing: 0 },
@@ -2123,7 +2241,7 @@
 
     function incrementDailyStats(newlyMastered) {
       const today = getTodayKey();
-      getStudyStartDate(); // 初回学習時に開始日が未設定なら自動確定
+      getStudyStartDate();
       const history = loadStudyHistory();
       if (!history[today]) {
         history[today] = { answered: 0, mastered: 0 };
@@ -2401,7 +2519,6 @@
           `;
         }).join("");
       } else {
-        // デッキ別達成率一覧（記録画面内で独立して3形式を切り替え）
         const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
         if (individualDecks.length === 0) {
           container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.82rem; text-align: center;">デッキがありません。</p>`;
@@ -2486,7 +2603,6 @@
       localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify(timerPrefs));
     }
 
-    // 中断セッションの保存・読み込み・破棄
     function saveCurrentSessionState() {
       if (!sessionQuestions || sessionQuestions.length === 0) return;
       const nextIdx = isAnswered ? currentIndex + 1 : currentIndex;
@@ -2634,6 +2750,7 @@
     }
 
     function init() {
+      checkPasscodeGate();
       loadTimerPrefs();
       migrateLegacyDailyToHistory();
       getStudyStartDate();
@@ -2752,7 +2869,6 @@
       }
     }
 
-    // 初期化処理
     function resetStudyDataOnly() {
       const ok = confirm("【確認】単語データ・学習開始日・カレンダー記録は残したまま、各単語の到達度・正誤履歴・要チェックフラグを未回答状態にリセットします。よろしいですか？");
       if (!ok) return;
@@ -3059,7 +3175,6 @@
       updateHomeStats();
     }
 
-    // STUDY LIST VIEW + 索引（インデックス）
     function populateListDeckDropdown() {
       const sel = document.getElementById("list-deck-filter");
       if (!sel) return;
@@ -3130,7 +3245,6 @@
     function renderStudyListIndices(baseWords, selectedDeck) {
       const rangeEl = document.getElementById("list-range-index");
       if (selectedDeck === ALL_DECK_VALUE) {
-        // 「すべて」表示時はデッキごとの番号が重複するため、通し番号インデックスを表示
         const total = baseWords.length;
         const rangeBuckets = [];
         const bucketCount = Math.ceil(total / 200);
@@ -3364,7 +3478,6 @@
       startQuiz(shuffle(list), { type: "custom", ids: list.map(w => w.id) });
     }
 
-    // 弱点優先ソート
     function sortWeakPriority(pool) {
       const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
       return shuffle(pool).sort((a, b) => {
@@ -3374,7 +3487,6 @@
       });
     }
 
-    // QUIZ LOGIC
     function startQuiz(customList = null, sourceMeta = null) {
       const selectedDeck = document.getElementById("home-deck").value;
       if (!customList && selectedDeck === MULTI_DECK_VALUE && selectedMultiDecks.size === 0) {
