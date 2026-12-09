@@ -1601,6 +1601,88 @@
       color: var(--text-sub);
       margin-bottom: 10px;
     }
+  
+    /* Silver / Gold / Platinum & Achievement Tier Styles (60% Bronze, 80% Silver, 90% Gold, 100% Platinum) */
+    .tier-bronze {
+      background: linear-gradient(135deg, #fdf3ea 0%, #f4d3b6 100%) !important;
+      border-color: #b86b35 !important;
+      box-shadow: 0 3px 10px rgba(184, 107, 53, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+    .tier-bronze .deck-progress-top,
+    .tier-bronze .rec-deck-val {
+      color: #7c4218 !important;
+    }
+
+    .tier-silver {
+      background: linear-gradient(135deg, #f8fafc 0%, #e5e7eb 55%, #cbd5e1 100%) !important;
+      border-color: #94a3b8 !important;
+      box-shadow: 0 3px 10px rgba(100, 116, 139, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    .tier-silver .deck-progress-top,
+    .tier-silver .rec-deck-val {
+      color: #334155 !important;
+    }
+
+    .tier-gold {
+      background: linear-gradient(135deg, #fefce8 0%, #fef08a 55%, #eab308 100%) !important;
+      border-color: #ca8a04 !important;
+      box-shadow: 0 4px 12px rgba(202, 138, 4, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    }
+    .tier-gold .deck-progress-top,
+    .tier-gold .rec-deck-val {
+      color: #713f12 !important;
+    }
+
+    .tier-platinum {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 48%, #f5f3ff 100%) !important;
+      border-color: #6366f1 !important;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25), inset 0 1px 0 #ffffff !important;
+    }
+    .tier-platinum .deck-progress-top,
+    .tier-platinum .rec-deck-val {
+      color: #312e81 !important;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #d4af37;
+      color: #7c5c10;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Mobile-safe quiz meta layout: prevents overlap between streak badge, level badge, and progress */
+    @media (max-width: 460px) {
+      .quiz-meta {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+      .quiz-meta-left {
+        flex-wrap: wrap;
+        width: 100%;
+      }
+      .quiz-meta-right {
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .header-actions {
+        gap: 4px;
+      }
+      .icon-btn {
+        padding: 5px 6px;
+        font-size: 0.72rem;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1634,9 +1716,8 @@
         </div>
         <span class="brand-edition">PLATINUM &amp; GOLD</span>
       </div>
-      <div class="header-actions">
-        <button class="nav-btn" onclick="openRecords()">📅 カレンダー</button>
-        <button class="nav-btn" onclick="openStatsView()">📈 統計</button>
+      <div class="header-actions" style="grid-template-columns: repeat(3, 1fr);">
+        <button class="nav-btn" onclick="openRecords()">📊 記録</button>
         <button class="nav-btn" onclick="openStudyList('all')">📚 一覧</button>
         <button class="nav-btn" onclick="openSettings('import')">⚙️ 設定</button>
       </div>
@@ -1789,51 +1870,38 @@
           <button type="button" class="dev-tab" id="agg-tab-decks" onclick="switchRecordAggTab('decks')">📚 デッキ別</button>
         </div>
         <div id="rec-agg-list" style="max-height: 260px; overflow-y: auto;"></div>
-      </div>
-    </main>
-
-    <!-- STATS VIEW (統計: 通算 / デッキ別円グラフ) -->
-    <main id="view-stats" class="hidden">
-      <div class="gold-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
-          <span class="section-label" style="margin: 0;">📈 学習統計</span>
-          <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
         </div>
 
-        <div class="settings-menu-tabs" style="margin-bottom: 12px;">
-          <button type="button" class="dev-tab active" id="stats-tab-total" onclick="switchStatsSubTab('total')">⏱ 通算</button>
-          <button type="button" class="dev-tab" id="stats-tab-decks" onclick="switchStatsSubTab('decks')">📚 デッキ別</button>
-        </div>
-
-        <div id="stats-panel-total">
-          <div class="rec-summary-grid">
-            <div class="rec-stat-card wide">
-              <div class="rec-stat-label">合計単語勉強時間（実解答時間）</div>
-              <div class="rec-stat-val" id="stats-total-study-time">0時間0分0秒</div>
-            </div>
-            <div class="rec-stat-card">
-              <div class="rec-stat-label">これまでの正答率</div>
-              <div class="rec-stat-val" id="stats-accuracy-rate">0.0%</div>
-            </div>
-            <div class="rec-stat-card">
-              <div class="rec-stat-label">現在の連続正解 / 最高</div>
-              <div class="rec-stat-val" id="stats-streak-val">0問 / 0問</div>
-            </div>
+        <div id="record-panel-stats" class="hidden">
+          <div class="settings-menu-tabs" style="margin-bottom: 12px;">
+            <button type="button" class="dev-tab active" id="stats-tab-total" onclick="switchStatsSubTab('total')">⏱ 通算</button>
+            <button type="button" class="dev-tab" id="stats-tab-decks" onclick="switchStatsSubTab('decks')">📚 デッキ別</button>
           </div>
-          <div id="stats-mode-breakdown"></div>
-        </div>
 
-        <div id="stats-panel-decks" class="hidden">
-          <div class="mode-grid" style="margin-bottom: 10px;">
-            <button type="button" class="toggle-btn active" id="stats-deck-mode-enJa" onclick="setStatsDeckMode('enJa')">4択（英→日）</button>
-            <button type="button" class="toggle-btn" id="stats-deck-mode-jaEn" onclick="setStatsDeckMode('jaEn')">4択（日→英）</button>
-            <button type="button" class="toggle-btn" id="stats-deck-mode-writing" onclick="setStatsDeckMode('writing')">Writing</button>
+          <div id="stats-panel-total">
+            <div class="rec-summary-grid">
+              <div class="rec-stat-card wide">
+                <div class="rec-stat-label">合計単語勉強時間（実解答時間）</div>
+                <div class="rec-stat-val" id="stats-total-study-time">0時間0分0秒</div>
+              </div>
+              <div class="rec-stat-card">
+                <div class="rec-stat-label">これまでの正答率</div>
+                <div class="rec-stat-val" id="stats-accuracy-rate">0.0%</div>
+              </div>
+              <div class="rec-stat-card">
+                <div class="rec-stat-label">現在の連続正解 / 最高</div>
+                <div class="rec-stat-val" id="stats-streak-val">0問 / 0問</div>
+              </div>
+            </div>
+            <div id="stats-mode-breakdown"></div>
           </div>
-          <div id="stats-decks-list" class="pie-deck-grid" style="max-height: 380px; overflow-y: auto;"></div>
+
+          <div id="stats-panel-decks" class="hidden">
+            <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto;"></div>
+          </div>
         </div>
       </div>
     </main>
-
     <!-- STUDY LIST VIEW -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
@@ -2519,7 +2587,7 @@
       calMonth = now.getMonth();
       calSelectedDate = getTodayKey();
       showView("records");
-      renderRecordsView();
+      switchRecordMainTab("calendar");
     }
 
     function computeStudyStreak(history) {
@@ -5007,10 +5075,30 @@
       if (rBadge) rBadge.textContent = `🔥 ${fmtNum(currentCorrectStreak)}問連続正解`;
     }
 
+    let recordMainTab = "calendar";
+
+    function switchRecordMainTab(tab) {
+      recordMainTab = tab;
+      const isCal = tab === "calendar";
+      const calTabBtn = document.getElementById("record-main-tab-cal");
+      const stTabBtn = document.getElementById("record-main-tab-stats");
+      const calPanel = document.getElementById("record-panel-calendar");
+      const stPanel = document.getElementById("record-panel-stats");
+      if (calTabBtn) calTabBtn.classList.toggle("active", isCal);
+      if (stTabBtn) stTabBtn.classList.toggle("active", !isCal);
+      if (calPanel) calPanel.classList.toggle("hidden", !isCal);
+      if (stPanel) stPanel.classList.toggle("hidden", isCal);
+      if (isCal) {
+        renderRecordsView();
+      } else {
+        renderStatsView();
+      }
+    }
+
     function openStatsView() {
       commitActiveQuestionTiming();
-      showView("stats");
-      switchStatsSubTab(statsSubTab);
+      showView("records");
+      switchRecordMainTab("stats");
     }
 
     function switchStatsSubTab(tab) {
@@ -5021,47 +5109,6 @@
       document.getElementById("stats-panel-total").classList.toggle("hidden", !isTotal);
       document.getElementById("stats-panel-decks").classList.toggle("hidden", isTotal);
       renderStatsView();
-    }
-
-    function setStatsDeckMode(modeKey) {
-      statsDeckMode = modeKey;
-      ["enJa", "jaEn", "writing"].forEach(k => {
-        const btn = document.getElementById("stats-deck-mode-" + k);
-        if (btn) btn.classList.toggle("active", k === modeKey);
-      });
-      renderStatsView();
-    }
-
-    function buildDonutPieSvg(pct, uid) {
-      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-      const r = 34;
-      const c = 2 * Math.PI * r;
-      const offset = c * (1 - clamped / 100);
-      const gradId = `goldGrad_${uid}`;
-      return `
-        <svg width="86" height="86" viewBox="0 0 86 86">
-          <defs>
-            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#f3d678" />
-              <stop offset="50%" stop-color="#c59b27" />
-              <stop offset="100%" stop-color="#9a7214" />
-            </linearGradient>
-          </defs>
-          <circle cx="43" cy="43" r="${r}" fill="none" stroke="#dfe2e8" stroke-width="10" />
-          <circle
-            cx="43"
-            cy="43"
-            r="${r}"
-            fill="none"
-            stroke="url(#${gradId})"
-            stroke-width="10"
-            stroke-linecap="round"
-            stroke-dasharray="${c.toFixed(2)}"
-            stroke-dashoffset="${offset.toFixed(2)}"
-            transform="rotate(-90 43 43)"
-          />
-        </svg>
-      `;
     }
 
     function renderStatsView() {
@@ -5109,34 +5156,32 @@
 
       const decksListEl = document.getElementById("stats-decks-list");
       const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
-      decksListEl.innerHTML = individualDecks.map((deckName, idx) => {
+      decksListEl.innerHTML = individualDecks.map(deckName => {
         const items = words.filter(w => (w.deck || "600点レベル") === deckName);
         let dC = 0;
         let dW = 0;
         let dMastered = 0;
         items.forEach(w => {
           const norm = normalizeWordRecord(w);
-          if ((norm.levels[statsDeckMode] || 0) === 4) dMastered++;
-          const st = (norm.stats && norm.stats[statsDeckMode]) || { correct: 0, wrong: 0 };
-          dC += Number(st.correct) || 0;
-          dW += Number(st.wrong) || 0;
+          let hasLv4 = false;
+          ["enJa", "jaEn", "writing"].forEach(mk => {
+            if ((norm.levels[mk] || 0) === 4) hasLv4 = true;
+            const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
+            dC += Number(st.correct) || 0;
+            dW += Number(st.wrong) || 0;
+          });
+          if (hasLv4) dMastered++;
         });
         const dAtt = dC + dW;
         const dAcc = dAtt > 0 ? Math.round((dC / dAtt) * 100) : 0;
-
         return `
-          <div class="pie-deck-card">
-            <div class="pie-deck-title">${escapeHtml(deckName)}</div>
-            <div class="pie-svg-wrap">
-              ${buildDonutPieSvg(dAcc, `${statsDeckMode}_${idx}`)}
-              <div class="pie-center-text">
-                <span class="pie-pct">${dAcc}%</span>
-                <span class="pie-sub-lbl">正答率</span>
-              </div>
+          <div class="rec-deck-row">
+            <div class="rec-deck-top">
+              <span class="rec-deck-name">${escapeHtml(deckName)}</span>
+              <span class="rec-deck-val">正答率 ${dAcc}%（${fmtNum(dC)}/${fmtNum(dAtt)}問・定着${fmtNum(dMastered)}語）</span>
             </div>
-            <div class="pie-deck-meta">
-              ${fmtNum(dC)}/${fmtNum(dAtt)}問正解<br/>
-              定着 ${fmtNum(dMastered)}/${fmtNum(items.length)}語
+            <div class="deck-progress-track">
+              <div class="dp-seg-4" style="width: ${Math.min(100, dAcc)}%;"></div>
             </div>
           </div>
         `;
