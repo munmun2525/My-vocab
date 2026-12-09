@@ -1688,15 +1688,21 @@
           </div>
 
           <div id="stats-panel-decks" class="hidden">
-            <div class="mode-grid" style="margin-bottom: 8px;">
-              <button type="button" class="toggle-btn active" id="stats-deck-mode-choice-en-ja" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setStatsDeckMode('choice-en-ja')">4択（英→日）</button>
-              <button type="button" class="toggle-btn" id="stats-deck-mode-choice-ja-en" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setStatsDeckMode('choice-ja-en')">4択（日→英）</button>
-              <button type="button" class="toggle-btn" id="stats-deck-mode-spell" style="padding: 6px 2px; font-size: 0.74rem;" onclick="setStatsDeckMode('spell')">Writing</button>
-            </div>
-            <div class="mode-grid" style="margin-bottom: 8px;">
-              <button type="button" class="toggle-btn active" id="stats-deck-sort-default" style="padding: 5px 2px; font-size: 0.72rem;" onclick="setStatsDeckSort('default')">並び: 標準順</button>
-              <button type="button" class="toggle-btn" id="stats-deck-sort-achieve" style="padding: 5px 2px; font-size: 0.72rem;" onclick="setStatsDeckSort('achieve')">並び: 達成率順</button>
-              <button type="button" class="toggle-btn" id="stats-deck-sort-weak" style="padding: 5px 2px; font-size: 0.72rem;" onclick="setStatsDeckSort('weak')">並び: 苦手順</button>
+            <div class="row-2" style="margin-bottom: 10px;">
+              <div>
+                <select id="stats-deck-mode-select" onchange="onStatsDeckFilterChange()">
+                  <option value="choice-en-ja">形式: 4択（英→日）</option>
+                  <option value="choice-ja-en">形式: 4択（日→英）</option>
+                  <option value="spell">形式: Writing</option>
+                </select>
+              </div>
+              <div>
+                <select id="stats-deck-sort-select" onchange="onStatsDeckFilterChange()">
+                  <option value="default">並び: 標準順</option>
+                  <option value="achieve">並び: 達成率順</option>
+                  <option value="weak">並び: 苦手順</option>
+                </select>
+              </div>
             </div>
             <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto; padding-right: 6px;"></div>
           </div>
@@ -2733,26 +2739,20 @@
       renderStatsView();
     }
 
-    function setStatsDeckMode(mode) {
-      statsDeckMode = mode;
-      ["choice-en-ja", "choice-ja-en", "spell"].forEach(m => {
-        const btn = document.getElementById("stats-deck-mode-" + m);
-        if (btn) btn.classList.toggle("active", m === mode);
-      });
-      renderStatsView();
-    }
-
-    function setStatsDeckSort(sortKey) {
-      statsDeckSort = sortKey;
-      ["default", "achieve", "weak"].forEach(s => {
-        const btn = document.getElementById("stats-deck-sort-" + s);
-        if (btn) btn.classList.toggle("active", s === sortKey);
-      });
+    function onStatsDeckFilterChange() {
+      const modeSel = document.getElementById("stats-deck-mode-select");
+      const sortSel = document.getElementById("stats-deck-sort-select");
+      if (modeSel) statsDeckMode = modeSel.value;
+      if (sortSel) statsDeckSort = sortSel.value;
       renderStatsView();
     }
 
     function renderStatsView() {
       loadStudyMeta();
+      const modeSel = document.getElementById("stats-deck-mode-select");
+      const sortSel = document.getElementById("stats-deck-sort-select");
+      if (modeSel) modeSel.value = statsDeckMode;
+      if (sortSel) sortSel.value = statsDeckSort;
       document.getElementById("stats-total-study-time").textContent = formatHoursMinutesSeconds(activeStudySeconds);
 
       const history = loadStudyHistory();
