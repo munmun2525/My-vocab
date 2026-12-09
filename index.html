@@ -1439,6 +1439,60 @@
       color: var(--text-sub);
       margin-bottom: 10px;
     }
+  
+    /* Achievement Tier Styles (60% Bronze, 80% Silver, 90% Gold, 100% Platinum) */
+    .tier-bronze {
+      background: linear-gradient(135deg, #fdf4ec, #f7dec8) !important;
+      border-color: #c27849 !important;
+    }
+    .tier-bronze .deck-progress-top,
+    .tier-bronze .rec-deck-val {
+      color: #8c4a20 !important;
+    }
+
+    .tier-silver {
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0) !important;
+      border-color: #94a3b8 !important;
+    }
+    .tier-silver .deck-progress-top,
+    .tier-silver .rec-deck-val {
+      color: #334155 !important;
+    }
+
+    .tier-gold {
+      background: linear-gradient(135deg, #fefce8, #fef08a) !important;
+      border-color: #eab308 !important;
+    }
+    .tier-gold .deck-progress-top,
+    .tier-gold .rec-deck-val {
+      color: #854d0e !important;
+    }
+
+    .tier-platinum {
+      background: linear-gradient(135deg, #ecfeff, #e0e7ff) !important;
+      border-color: #6366f1 !important;
+      box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.25);
+    }
+    .tier-platinum .deck-progress-top,
+    .tier-platinum .rec-deck-val {
+      color: #3730a3 !important;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      color: #c2410c;
+      font-size: 0.73rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
   </style>
 </head>
 <body>
@@ -1469,7 +1523,8 @@
         <span class="brand-title">My Vocab</span>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" onclick="openRecords()">📊 記録</button>
+        <button class="icon-btn" onclick="openRecords()">📅 カレンダー</button>
+        <button class="icon-btn" onclick="openStatsView()">📈 統計</button>
         <button class="icon-btn" onclick="openStudyList('all')">📚 一覧</button>
         <button class="icon-btn" onclick="openSettings('import')">⚙️ 設定</button>
       </div>
@@ -1633,6 +1688,43 @@
       </div>
     </main>
 
+        <!-- STATS VIEW (統計: 通算 / デッキ別) -->
+    <main id="view-stats" class="hidden">
+      <div class="gold-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+          <span class="section-label" style="margin: 0;">📈 学習統計</span>
+          <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
+        </div>
+
+        <div class="settings-menu-tabs" style="margin-bottom: 12px;">
+          <button type="button" class="dev-tab active" id="stats-tab-total" onclick="switchStatsSubTab('total')">⏱ 通算</button>
+          <button type="button" class="dev-tab" id="stats-tab-decks" onclick="switchStatsSubTab('decks')">📚 デッキ別</button>
+        </div>
+
+        <div id="stats-panel-total">
+          <div class="rec-summary-grid">
+            <div class="rec-stat-card wide">
+              <div class="rec-stat-label">合計単語勉強時間（実解答時間）</div>
+              <div class="rec-stat-val" id="stats-total-study-time">0時間0分0秒</div>
+            </div>
+            <div class="rec-stat-card">
+              <div class="rec-stat-label">これまでの正答率</div>
+              <div class="rec-stat-val" id="stats-accuracy-rate">0.0%</div>
+            </div>
+            <div class="rec-stat-card">
+              <div class="rec-stat-label">現在の連続正解 / 最高</div>
+              <div class="rec-stat-val" id="stats-streak-val">0問 / 0問</div>
+            </div>
+          </div>
+          <div id="stats-mode-breakdown"></div>
+        </div>
+
+        <div id="stats-panel-decks" class="hidden">
+          <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </main>
+
     <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 要復習 + 索引) -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
@@ -1716,6 +1808,7 @@
           <span id="quiz-lv-badge"></span>
         </div>
         <div class="quiz-meta-right">
+          <span class="streak-pill" id="quiz-streak-badge">🔥 0問連続</span>
           <span class="elapsed-badge" id="quiz-elapsed">00:00</span>
           <span id="quiz-progress-text" style="white-space: nowrap;">1 / 10</span>
           <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
@@ -1788,6 +1881,7 @@
         <span class="section-label">SESSION COMPLETE</span>
         <h2 style="margin: 8px 0; font-size: 1.55rem;" id="result-score">8 / 10 正解</h2>
         <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 6px;" id="result-elapsed">経過時間: 00:00</div>
+        <div style="margin-bottom: 10px;"><span class="streak-pill" id="result-streak-badge">🔥 0問連続正解</span></div>
         <p style="color: var(--text-sub); font-size: 0.88rem; margin-bottom: 16px;" id="result-msg">お疲れさまでした！</p>
         <div style="display: flex; flex-direction: column; gap: 9px;">
           <button class="btn-primary" id="retry-same-cond-btn" onclick="retrySameCondition()">🔄 同じ条件でもう一度</button>
@@ -2567,8 +2661,9 @@
           const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
           const p1 = total > 0 ? (counts[1] / total) * 100 : 0;
 
+          const tierCls = getTierClass(pct);
           return `
-            <div class="rec-deck-row">
+            <div class="rec-deck-row ${tierCls}">
               <div class="rec-deck-top">
                 <span class="rec-deck-name">${escapeHtml(deckName)}</span>
                 <span class="rec-deck-val">${pct}%（${counts[4]}/${total}語）</span>
@@ -2847,7 +2942,7 @@
     }
 
     function showView(viewName) {
-      ["home", "records", "list", "quiz", "result", "settings"].forEach(v => {
+      ["home", "records", "stats", "list", "quiz", "result", "settings"].forEach(v => {
         document.getElementById("view-" + v).classList.add("hidden");
       });
       document.getElementById("view-" + viewName).classList.remove("hidden");
@@ -2863,6 +2958,7 @@
         renderResumeBanner();
       }
       if (viewName === "records") renderRecordsView();
+      if (viewName === "stats") renderStatsView();
       if (viewName === "list") renderStudyList();
       if (viewName === "settings") {
         renderWordList();
@@ -2921,6 +3017,11 @@
       localStorage.removeItem(DAILY_STATS_KEY);
       localStorage.removeItem(STUDY_HISTORY_KEY);
       localStorage.removeItem(STUDY_START_DATE_KEY);
+      localStorage.removeItem(STUDY_TIME_KEY);
+      localStorage.removeItem(STREAK_KEY);
+      activeStudySeconds = 0;
+      currentCorrectStreak = 0;
+      bestCorrectStreak = 0;
 
       timerPrefs = { choice: 0, writing: 0 };
       words = SAMPLE_DATA.map((w, idx) => normalizeWordRecord(w, idx));
@@ -3158,6 +3259,7 @@
 
       const progressEl = document.getElementById("home-deck-progress");
       if (progressEl) {
+        progressEl.className = "deck-progress-box " + getTierClass(pct);
         progressEl.innerHTML = `
           <div class="deck-progress-top">
             <span>定着完了率: ${pct}%（${mastered}/${total}語）</span>
@@ -3790,6 +3892,7 @@
       }
 
       saveCurrentSessionState();
+      beginActiveQuestionTiming();
       startQuestionCountdown();
     }
 
@@ -3913,6 +4016,17 @@
     }
 
     function recordResult(q, isCorrect, isTimeUp = false) {
+      commitActiveQuestionTiming();
+      if (isCorrect && !isTimeUp) {
+        currentCorrectStreak += 1;
+        if (currentCorrectStreak > bestCorrectStreak) {
+          bestCorrectStreak = currentCorrectStreak;
+        }
+      } else {
+        currentCorrectStreak = 0;
+      }
+      saveStudyMeta();
+      updateStreakBadges();
       let updatedLevel = 0;
       let newlyMastered = false;
       const modeKey = MODE_META[currentMode].key;
@@ -4726,7 +4840,178 @@
       }
     }
 
+    
+    const STUDY_TIME_KEY = "my_vocab_active_study_sec_v1";
+    const STREAK_KEY = "my_vocab_streak_v1";
+
+    let activeStudySeconds = 0;
+    let activeQuestionStartMs = 0;
+    let currentCorrectStreak = 0;
+    let bestCorrectStreak = 0;
+    let statsSubTab = "total";
+
+    function loadStudyMeta() {
+      try {
+        activeStudySeconds = Number(localStorage.getItem(STUDY_TIME_KEY)) || 0;
+      } catch (e) {
+        activeStudySeconds = 0;
+      }
+      try {
+        const rawS = localStorage.getItem(STREAK_KEY);
+        if (rawS) {
+          const ps = JSON.parse(rawS);
+          currentCorrectStreak = Number(ps.current) || 0;
+          bestCorrectStreak = Number(ps.best) || 0;
+        }
+      } catch (e) {
+        currentCorrectStreak = 0;
+        bestCorrectStreak = 0;
+      }
+    }
+
+    function saveStudyMeta() {
+      localStorage.setItem(STUDY_TIME_KEY, String(Math.max(0, Math.floor(activeStudySeconds))));
+      localStorage.setItem(STREAK_KEY, JSON.stringify({
+        current: currentCorrectStreak,
+        best: bestCorrectStreak
+      }));
+    }
+
+    function beginActiveQuestionTiming() {
+      activeQuestionStartMs = Date.now();
+    }
+
+    function commitActiveQuestionTiming() {
+      if (!activeQuestionStartMs) return;
+      const spentSec = Math.max(0, Math.round((Date.now() - activeQuestionStartMs) / 1000));
+      activeQuestionStartMs = 0;
+      if (spentSec > 0) {
+        activeStudySeconds += spentSec;
+        saveStudyMeta();
+      }
+    }
+
+    function formatHoursMinutesSeconds(totalSec) {
+      const sAll = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sAll / 3600);
+      const m = Math.floor((sAll % 3600) / 60);
+      const s = sAll % 60;
+      return `${fmtNum(h)}時間${m}分${s}秒`;
+    }
+
+    function getTierClass(pct) {
+      const p = Number(pct) || 0;
+      if (p >= 100) return "tier-platinum";
+      if (p >= 90) return "tier-gold";
+      if (p >= 80) return "tier-silver";
+      if (p >= 60) return "tier-bronze";
+      return "";
+    }
+
+    function updateStreakBadges() {
+      const qBadge = document.getElementById("quiz-streak-badge");
+      if (qBadge) qBadge.textContent = `🔥 ${fmtNum(currentCorrectStreak)}問連続`;
+      const rBadge = document.getElementById("result-streak-badge");
+      if (rBadge) rBadge.textContent = `🔥 ${fmtNum(currentCorrectStreak)}問連続正解`;
+    }
+
+    function openStatsView() {
+      commitActiveQuestionTiming();
+      showView("stats");
+      switchStatsSubTab(statsSubTab);
+    }
+
+    function switchStatsSubTab(tab) {
+      statsSubTab = tab;
+      const isTotal = tab === "total";
+      document.getElementById("stats-tab-total").classList.toggle("active", isTotal);
+      document.getElementById("stats-tab-decks").classList.toggle("active", !isTotal);
+      document.getElementById("stats-panel-total").classList.toggle("hidden", !isTotal);
+      document.getElementById("stats-panel-decks").classList.toggle("hidden", isTotal);
+      renderStatsView();
+    }
+
+    function renderStatsView() {
+      loadStudyMeta();
+      document.getElementById("stats-total-study-time").textContent = formatHoursMinutesSeconds(activeStudySeconds);
+
+      let totalC = 0;
+      let totalW = 0;
+      const modeTotals = {
+        enJa: { c: 0, w: 0, label: "4択（英→日）" },
+        jaEn: { c: 0, w: 0, label: "4択（日→英）" },
+        writing: { c: 0, w: 0, label: "Writing" }
+      };
+
+      words.forEach(w => {
+        const norm = normalizeWordRecord(w);
+        ["enJa", "jaEn", "writing"].forEach(mk => {
+          const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
+          const c = Number(st.correct) || 0;
+          const wr = Number(st.wrong) || 0;
+          totalC += c;
+          totalW += wr;
+          modeTotals[mk].c += c;
+          modeTotals[mk].w += wr;
+        });
+      });
+
+      const totalAttempts = totalC + totalW;
+      const accPct = totalAttempts > 0 ? ((totalC / totalAttempts) * 100).toFixed(1) : "0.0";
+      document.getElementById("stats-accuracy-rate").textContent = `${accPct}%`;
+      document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
+
+      const breakdownEl = document.getElementById("stats-mode-breakdown");
+      breakdownEl.innerHTML = ["enJa", "jaEn", "writing"].map(mk => {
+        const m = modeTotals[mk];
+        const att = m.c + m.w;
+        const rate = att > 0 ? ((m.c / att) * 100).toFixed(1) : "0.0";
+        return `
+          <div class="agg-row">
+            <span class="agg-period">${m.label}</span>
+            <span class="agg-stats">正答率 ${rate}%（${fmtNum(m.c)}/${fmtNum(att)}問）</span>
+          </div>
+        `;
+      }).join("");
+
+      const decksListEl = document.getElementById("stats-decks-list");
+      const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      decksListEl.innerHTML = individualDecks.map(deckName => {
+        const items = words.filter(w => (w.deck || "600点レベル") === deckName);
+        let dC = 0;
+        let dW = 0;
+        let dMastered = 0;
+        items.forEach(w => {
+          const norm = normalizeWordRecord(w);
+          let hasLv4 = false;
+          ["enJa", "jaEn", "writing"].forEach(mk => {
+            if ((norm.levels[mk] || 0) === 4) hasLv4 = true;
+            const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
+            dC += Number(st.correct) || 0;
+            dW += Number(st.wrong) || 0;
+          });
+          if (hasLv4) dMastered++;
+        });
+        const dAtt = dC + dW;
+        const dAcc = dAtt > 0 ? Math.round((dC / dAtt) * 100) : 0;
+        const tierCls = getTierClass(dAcc);
+        return `
+          <div class="rec-deck-row ${tierCls}">
+            <div class="rec-deck-top">
+              <span class="rec-deck-name">${escapeHtml(deckName)}</span>
+              <span class="rec-deck-val">正答率 ${dAcc}%（${fmtNum(dC)}/${fmtNum(dAtt)}問・定着${fmtNum(dMastered)}語）</span>
+            </div>
+            <div class="deck-progress-track">
+              <div class="dp-seg-4" style="width: ${Math.min(100, dAcc)}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadStudyMeta();
     init();
+    updateStreakBadges();
   </script>
 </body>
 </html>
