@@ -1806,32 +1806,12 @@
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
 
-          <label class="section-label">🔐 2段階のカギ（ワンタイムコード ＋ 暗号化）</label>
-          <div class="init-box" style="margin-bottom: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
-              <span style="font-size: 0.84rem; font-weight: 800;">CSV/暗号化JSONの読み込みロック</span>
-              <button type="button" class="icon-btn" id="two-stage-toggle-btn" onclick="toggleTwoStageLock()">ON（ロック中）</button>
-            </div>
-            <div style="font-size: 0.75rem; color: var(--text-sub); margin-bottom: 8px;">
-              <strong>マスターキー（種となる合言葉）</strong>から3分ごとに自動生成される「6桁ワンタイムコード（第1段階）」と、ファイルごとの「暗号パスフレーズ（第2段階）」で読み込みを保護します。
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card-bg); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 7px 10px; margin-bottom: 6px;">
-              <span style="font-size: 0.76rem; font-weight: 700;">現在のワンタイムコード: <strong id="otp-display-code" style="color: var(--gold-dark); font-size: 0.95rem; letter-spacing: 0.12em;">------</strong></span>
-              <button type="button" class="mini-link-btn" onclick="refreshOtpDisplay()">更新</button>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.73rem; color: var(--text-sub);">
-              <span>マスターキー: <strong id="master-key-label">20261209</strong></span>
-              <button type="button" class="mini-link-btn" onclick="changeMasterKey()">マスターキー変更</button>
-            </div>
-          </div>
-
           <label class="section-label">バックアップ書き出し・復元（JSON / 端末間引き継ぎ）</label>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
-            <button class="btn-secondary" onclick="exportJSON()">📤 JSONバックアップを書き出す（学習開始日・履歴含む）</button>
-            <button class="btn-secondary" onclick="exportEncryptedJSON()">🔒 パスフレーズ暗号化JSONを書き出す</button>
+            <button class="btn-secondary" onclick="exportJSON()">📤 JSONバックアップを書き出す</button>
             <label class="btn-secondary" style="text-align: center; display: block;">
-              📥 JSON / 暗号化JSONから復元・統合する
-              <input type="file" accept=".json,.enc" onchange="importJSON(event)" style="display: none;" />
+              📥 JSONファイルから復元・統合する
+              <input type="file" accept=".json" onchange="importJSON(event)" style="display: none;" />
             </label>
           </div>
 
@@ -1910,8 +1890,6 @@
     const DAILY_STATS_KEY = "my_vocab_daily_stats_v1";
     const STUDY_HISTORY_KEY = "my_vocab_study_history_v1";
     const STUDY_START_DATE_KEY = "my_vocab_study_start_date_v1";
-    const TWO_STAGE_LOCK_KEY = "my_vocab_two_stage_lock_v1";
-    const TWO_STAGE_SECRET_KEY = "my_vocab_two_stage_secret_v1";
     const ALL_DECK_VALUE = "__ALL_DECKS__";
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
 
@@ -2681,7 +2659,6 @@
       renderResumeBanner();
       updateBulkPreview();
       updateSampleNotice();
-      renderTwoStageUi();
       registerSW();
     }
 
@@ -2759,7 +2736,6 @@
 
     function openSettings(section = "import") {
       showView("settings");
-      renderTwoStageUi();
       switchSettingsSection(section);
     }
 
@@ -4345,14 +4321,9 @@
       previewEl.textContent = `読み込み対象: ${items.length}件（例: ${sample}）`;
     }
 
-    async function handleCsvFileSelect(event) {
+    function handleCsvFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const auth = await verifyTwoStageAccess(false);
-      if (!auth.ok) {
-        event.target.value = "";
-        return;
-      }
 
       const reader = new FileReader();
       reader.onload = e => {
@@ -4376,205 +4347,7 @@
       event.target.value = "";
     }
 
-    function getTwoStageSecret() {
-      let secret = localStorage.getItem(TWO_STAGE_SECRET_KEY);
-      if (!secret) {
-        secret = "20261209";
-        localStorage.setItem(TWO_STAGE_SECRET_KEY, secret);
-      }
-      return secret;
-    }
-
-    function isTwoStageLockEnabled() {
-      return localStorage.getItem(TWO_STAGE_LOCK_KEY) !== "0";
-    }
-
-    function setTwoStageLockEnabled(enabled) {
-      localStorage.setItem(TWO_STAGE_LOCK_KEY, enabled ? "1" : "0");
-      renderTwoStageUi();
-    }
-
-    function computeOtpForSlot(secret, slotIndex) {
-      const msg = `${secret}:${slotIndex}`;
-      let h1 = 0x811c9dc5;
-      let h2 = 0x01000193;
-      for (let i = 0; i < msg.length; i++) {
-        const c = msg.charCodeAt(i);
-        h1 ^= c;
-        h1 = Math.imul(h1, 0x01000193) >>> 0;
-        h2 = (Math.imul(h2, 31) + c + i) >>> 0;
-      }
-      const combined = ((h1 ^ (h2 >>> 3)) >>> 0) % 1000000;
-      return String(combined).padStart(6, "0");
-    }
-
-    function getCurrentOtpSlot() {
-      // 3分単位スロット（前後1スロット＝約9分間の猶予を持たせる）
-      return Math.floor(Date.now() / (180 * 1000));
-    }
-
-    function getCurrentOtpCode() {
-      return computeOtpForSlot(getTwoStageSecret(), getCurrentOtpSlot());
-    }
-
-    function verifyOtpCode(inputCode) {
-      const cleaned = String(inputCode || "").trim();
-      if (!/^\d{6}$/.test(cleaned)) return false;
-      const secret = getTwoStageSecret();
-      const curSlot = getCurrentOtpSlot();
-      for (let offset = -1; offset <= 1; offset++) {
-        if (computeOtpForSlot(secret, curSlot + offset) === cleaned) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    function refreshOtpDisplay() {
-      const el = document.getElementById("otp-display-code");
-      if (el) el.textContent = getCurrentOtpCode();
-      const mkEl = document.getElementById("master-key-label");
-      if (mkEl) mkEl.textContent = getTwoStageSecret();
-    }
-
-    function changeMasterKey() {
-      const cur = getTwoStageSecret();
-      const next = prompt("新しいマスターキー（ワンタイムコード生成の種）を入力してください：", cur);
-      if (!next || !next.trim()) return;
-      localStorage.setItem(TWO_STAGE_SECRET_KEY, next.trim());
-      refreshOtpDisplay();
-      alert(`マスターキーを変更しました。\n現在のワンタイムコード: ${getCurrentOtpCode()}`);
-    }
-
-    function renderTwoStageUi() {
-      const btn = document.getElementById("two-stage-toggle-btn");
-      if (btn) {
-        const enabled = isTwoStageLockEnabled();
-        btn.textContent = enabled ? "ON（ロック中）" : "OFF（解除中）";
-        btn.classList.toggle("active", enabled);
-      }
-      refreshOtpDisplay();
-    }
-
-    function toggleTwoStageLock() {
-      const next = !isTwoStageLockEnabled();
-      if (next) {
-        const code = getCurrentOtpCode();
-        alert(`2段階ロックを有効にしました。\n読み込み時の6桁ワンタイムコード: ${code}`);
-      }
-      setTwoStageLockEnabled(next);
-    }
-
-    async function verifyTwoStageAccess(requirePassphrase = false) {
-      if (!isTwoStageLockEnabled() && !requirePassphrase) {
-        return { ok: true, passphrase: null };
-      }
-
-      if (isTwoStageLockEnabled()) {
-        const otpInput = prompt("【第1段階】6桁のワンタイムコード（またはマスターキー）を入力してください：");
-        if (otpInput === null) return { ok: false, passphrase: null };
-        const trimmed = otpInput.trim();
-        const isMaster = trimmed === getTwoStageSecret();
-        if (!isMaster && !verifyOtpCode(trimmed)) {
-          alert("ワンタイムコードが一致しないか、有効期限が切れています。");
-          return { ok: false, passphrase: null };
-        }
-      }
-
-      if (requirePassphrase) {
-        const passInput = prompt("【第2段階】暗号化パスフレーズを入力してください：");
-        if (!passInput) return { ok: false, passphrase: null };
-        return { ok: true, passphrase: passInput };
-      }
-
-      return { ok: true, passphrase: null };
-    }
-
-    async function deriveAesKey(passphrase, saltBytes, usage) {
-      const enc = new TextEncoder();
-      const keyMaterial = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(passphrase),
-        { name: "PBKDF2" },
-        false,
-        ["deriveKey"]
-      );
-      return crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: saltBytes,
-          iterations: 100000,
-          hash: "SHA-256"
-        },
-        keyMaterial,
-        { name: "AES-GCM", length: 256 },
-        false,
-        [usage]
-      );
-    }
-
-    async function encryptJsonPayload(obj, passphrase) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(passphrase, salt, "encrypt");
-      const enc = new TextEncoder();
-      const cipherBuffer = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv },
-        key,
-        enc.encode(JSON.stringify(obj))
-      );
-      const toB64 = arr => btoa(String.fromCharCode(...new Uint8Array(arr)));
-      return {
-        encrypted: true,
-        alg: "AES-GCM-PBKDF2",
-        salt: toB64(salt),
-        iv: toB64(iv),
-        data: toB64(cipherBuffer)
-      };
-    }
-
-    async function decryptJsonPayload(encObj, passphrase) {
-      const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
-      const salt = fromB64(encObj.salt);
-      const iv = fromB64(encObj.iv);
-      const data = fromB64(encObj.data);
-      const key = await deriveAesKey(passphrase, salt, "decrypt");
-      const plainBuffer = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
-        key,
-        data
-      );
-      const dec = new TextDecoder();
-      return JSON.parse(dec.decode(plainBuffer));
-    }
-
-    async function exportEncryptedJSON() {
-      const pass = prompt("暗号化用のパスフレーズを入力してください（受取人にも共有してください）：");
-      if (!pass || pass.length < 4) {
-        if (pass !== null) alert("4文字以上のパスフレーズを入力してください。");
-        return;
-      }
-      const payload = {
-        version: 20,
-        exportedAt: new Date().toISOString(),
-        studyStartDate: getStudyStartDate(),
-        studyHistory: loadStudyHistory(),
-        words
-      };
-      const wrapped = await encryptJsonPayload(payload, pass);
-      const blob = new Blob([JSON.stringify(wrapped, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `my-vocab-secure-${getTodayKey()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function importBulkWords() {
-      const auth = await verifyTwoStageAccess(false);
-      if (!auth.ok) return;
-
+    function importBulkWords() {
       const defaultDeck = document.getElementById("bulk-deck").value.trim() || "600点レベル";
       const raw = document.getElementById("bulk-textarea").value;
       const colOrder = document.getElementById("bulk-col-order").value;
@@ -4733,23 +4506,9 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async e => {
+      reader.onload = e => {
         try {
-          let parsed = JSON.parse(e.target.result);
-          if (parsed && parsed.encrypted === true) {
-            const auth = await verifyTwoStageAccess(true);
-            if (!auth.ok) return;
-            try {
-              parsed = await decryptJsonPayload(parsed, auth.passphrase);
-            } catch (decErr) {
-              alert("パスフレーズが正しくないか、暗号データが破損しています。");
-              return;
-            }
-          } else if (isTwoStageLockEnabled()) {
-            const auth = await verifyTwoStageAccess(false);
-            if (!auth.ok) return;
-          }
-
+          const parsed = JSON.parse(e.target.result);
           const rawWords = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.words) ? parsed.words : null);
           if (!rawWords) throw new Error("Invalid format");
 
