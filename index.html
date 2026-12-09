@@ -75,19 +75,19 @@
       padding: 6px 2px 14px;
       border-bottom: 1px solid var(--border-subtle);
       margin-bottom: 14px;
-      gap: 8px;
+      gap: 6px;
     }
 
     .brand {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       min-width: 0;
     }
 
     .brand-title {
-      font-size: 1.32rem;
+      font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--gold-primary);
@@ -95,7 +95,7 @@
     }
 
     .brand-sub {
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       color: var(--text-sub);
       font-weight: 700;
       white-space: nowrap;
@@ -104,7 +104,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -112,15 +112,15 @@
       background: var(--card-bg);
       border: 1.5px solid var(--gold-border);
       color: var(--text-main);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       line-height: 1.2;
     }
@@ -146,7 +146,7 @@
       text-overflow: ellipsis;
     }
 
-    select, input[type="text"], input[type="number"], textarea {
+    select, input[type="text"], input[type="number"], input[type="date"], textarea {
       width: 100%;
       height: 40px;
       padding: 7px 11px;
@@ -272,7 +272,7 @@
       white-space: nowrap;
     }
 
-    /* Daily Study Counter Bar */
+    /* Daily Study Counter Bar (2 single-line rows) */
     .daily-bar {
       background: var(--card-bg);
       border: 1.5px solid var(--border-subtle);
@@ -280,18 +280,25 @@
       padding: 8px 12px;
       margin-bottom: 12px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.76rem;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-sub);
     }
 
-    .daily-bar-item {
+    .daily-bar-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: space-between;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .daily-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       white-space: nowrap;
     }
 
@@ -299,7 +306,19 @@
       color: var(--gold-dark);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
+
+    .daily-diff {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .daily-diff.plus { color: var(--success); }
+    .daily-diff.minus { color: var(--danger); }
 
     /* Multi-Deck Selector */
     .multi-deck-panel {
@@ -562,7 +581,7 @@
       padding: 1px 6px;
       border-radius: 6px;
       white-space: nowrap;
-      max-width: 155px;
+      max-width: 175px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -1083,6 +1102,169 @@
 
     .word-item:last-child { border-bottom: none; }
 
+    /* Record / Calendar View */
+    .rec-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .rec-stat-card {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .rec-stat-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .rec-stat-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .start-date-bar {
+      background: var(--bg-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cal-month-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      white-space: nowrap;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      min-width: 0;
+    }
+
+    .cal-cell.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.heat-1 { background: #fbf4d8; border-color: #ead79c; }
+    .cal-cell.heat-2 { background: #f3e5ab; border-color: #d4af37; }
+    .cal-cell.heat-3 { background: #e3c565; border-color: #b38b22; color: #1f2328; }
+    .cal-cell.heat-4 { background: #c59b27; border-color: #8c6d1f; color: #ffffff; }
+
+    .cal-cell.selected {
+      outline: 2px solid var(--gold-dark);
+      outline-offset: 1px;
+    }
+
+    .cal-day-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .cal-day-cnt {
+      font-size: 0.6rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .cal-detail-box {
+      background: var(--bg-color);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .agg-row {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-color);
+      border-radius: 9px;
+      padding: 8px 11px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .agg-period {
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .agg-stats {
+      font-weight: 700;
+      color: var(--gold-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .hidden { display: none !important; }
 
     .preview-box {
@@ -1134,6 +1316,7 @@
         <span class="brand-sub">OFFLINE DECK</span>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" onclick="openRecords()">📊 記録</button>
         <button class="icon-btn" onclick="openStudyList('all')">📚 一覧</button>
         <button class="icon-btn" onclick="openSettings('import')">⚙️ 設定</button>
       </div>
@@ -1141,10 +1324,16 @@
 
     <!-- HOME VIEW -->
     <main id="view-home">
-      <!-- Daily Study Counter Bar -->
+      <!-- Daily Study Counter Bar (2 single-line rows with day-over-day diff) -->
       <div class="daily-bar" id="daily-bar">
-        <div class="daily-bar-item">📅 今日の解答: <span class="daily-bar-val" id="daily-answered">0問</span></div>
-        <div class="daily-bar-item">✨ 新規定着完了: <span class="daily-bar-val" id="daily-mastered">+0語</span></div>
+        <div class="daily-bar-row">
+          <span class="daily-bar-left">📅 今日の解答: <span class="daily-bar-val" id="daily-answered">0問</span></span>
+          <span class="daily-diff" id="daily-answered-diff">(前日比 -)</span>
+        </div>
+        <div class="daily-bar-row">
+          <span class="daily-bar-left">✨ 新規定着完了: <span class="daily-bar-val" id="daily-mastered">0語</span></span>
+          <span class="daily-diff" id="daily-mastered-diff">(前日比 -)</span>
+        </div>
       </div>
 
       <!-- Interrupted Session Resume Banner -->
@@ -1162,7 +1351,7 @@
           <label class="section-label">デッキ（パート・難易度）</label>
           <select id="home-deck"></select>
 
-          <!-- Multi-Deck Selection Panel (shown when __MULTI_DECKS__ is selected) -->
+          <!-- Multi-Deck Selection Panel -->
           <div class="multi-deck-panel hidden" id="multi-deck-panel">
             <div class="multi-deck-actions">
               <span id="multi-deck-count-label">選択中: 0デッキ</span>
@@ -1235,6 +1424,61 @@
       </div>
     </main>
 
+    <!-- RECORDS VIEW (学習記録・カレンダー・週/月集計) -->
+    <main id="view-records" class="hidden">
+      <div class="gold-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+          <span class="section-label" style="margin: 0;">📊 学習記録・カレンダー</span>
+          <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
+        </div>
+
+        <div class="start-date-bar">
+          <span style="white-space: nowrap;">🚩 学習開始日: <strong id="rec-start-date-text" style="color: var(--gold-dark);">-</strong></span>
+          <button type="button" class="mini-link-btn" onclick="editStudyStartDate()">変更</button>
+        </div>
+
+        <div class="rec-summary-grid">
+          <div class="rec-stat-card">
+            <div class="rec-stat-label">経過日数 / 学習日</div>
+            <div class="rec-stat-val" id="rec-days-stat">1日 / 0日</div>
+          </div>
+          <div class="rec-stat-card">
+            <div class="rec-stat-label">累計解答数</div>
+            <div class="rec-stat-val" id="rec-total-answered">0問</div>
+          </div>
+          <div class="rec-stat-card">
+            <div class="rec-stat-label">累計新規定着</div>
+            <div class="rec-stat-val" id="rec-total-mastered">0語</div>
+          </div>
+        </div>
+
+        <!-- Monthly Calendar -->
+        <div class="cal-header">
+          <button type="button" class="icon-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(-1)">◀</button>
+          <span class="cal-month-title" id="cal-month-title">2026年12月</span>
+          <button type="button" class="icon-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(1)">▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+
+        <div class="cal-detail-box" id="cal-detail-box">
+          <span id="cal-detail-date">-</span>
+          <span id="cal-detail-stats" style="color: var(--gold-dark);">解答 0問 ／ 新規定着 0語</span>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
+
+        <!-- Weekly / Monthly Aggregation -->
+        <div class="settings-menu-tabs" style="margin-bottom: 10px;">
+          <button type="button" class="dev-tab active" id="agg-tab-week" onclick="switchRecordAggTab('week')">📅 週単位の集計</button>
+          <button type="button" class="dev-tab" id="agg-tab-month" onclick="switchRecordAggTab('month')">🗓 月単位の集計</button>
+        </div>
+        <div id="rec-agg-list" style="max-height: 240px; overflow-y: auto;"></div>
+      </div>
+    </main>
+
     <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 要復習 + 索引) -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
@@ -1273,6 +1517,7 @@
         <div class="index-box">
           <div class="index-row">
             <select id="list-sort-order" onchange="renderStudyList()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 46%; flex-shrink: 0;">
+              <option value="default">並び: 標準（CSV/番号）</option>
               <option value="num">並び: 番号順</option>
               <option value="alpha">並び: A→Z順</option>
               <option value="weak">並び: 苦手順</option>
@@ -1460,11 +1705,11 @@
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
 
-          <label class="section-label">バックアップ書き出し・復元（JSON）</label>
+          <label class="section-label">バックアップ書き出し・復元（JSON / 端末間引き継ぎ）</label>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
             <button class="btn-secondary" onclick="exportJSON()">📤 JSONバックアップを書き出す</button>
             <label class="btn-secondary" style="text-align: center; display: block;">
-              📥 JSONファイルから復元する
+              📥 JSONファイルから復元・統合する
               <input type="file" accept=".json" onchange="importJSON(event)" style="display: none;" />
             </label>
           </div>
@@ -1520,7 +1765,7 @@
           <div class="init-box">
             <div class="init-title">学習データだけ初期化</div>
             <div class="init-desc">
-              登録済みの単語データやデッキ構成はそのまま残し、各モードの到達度・正誤記録・要チェックフラグ・今日の記録だけを未回答状態にリセットします。
+              登録済みの単語データやデッキ構成、および「学習開始日」「カレンダーの学習記録ログ」は残したまま、各単語の到達度・要チェックフラグだけを未回答状態にリセットします。
             </div>
             <button type="button" class="btn-secondary" onclick="resetStudyDataOnly()">学習データだけ初期化</button>
           </div>
@@ -1528,7 +1773,7 @@
           <div class="init-box" style="border-color: var(--danger);">
             <div class="init-title" style="color: var(--danger);">全て初期化</div>
             <div class="init-desc">
-              登録した単語データ・デッキ・学習履歴・制限時間設定をすべて削除し、初期状態に戻します。
+              登録した単語データ・デッキ・学習履歴・学習開始日・カレンダー記録・制限時間設定をすべて削除し、初期状態に戻します。
             </div>
             <button type="button" class="btn-danger-outline" onclick="resetAllData()">全て初期化</button>
           </div>
@@ -1542,6 +1787,8 @@
     const TIMER_PREFS_KEY = "my_vocab_timer_prefs_v1";
     const SAVED_SESSION_KEY = "my_vocab_saved_session_v1";
     const DAILY_STATS_KEY = "my_vocab_daily_stats_v1";
+    const STUDY_HISTORY_KEY = "my_vocab_study_history_v1";
+    const STUDY_START_DATE_KEY = "my_vocab_study_start_date_v1";
     const ALL_DECK_VALUE = "__ALL_DECKS__";
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
 
@@ -1672,6 +1919,11 @@
     let listRangeFilter = "all";
     let listAlphaFilter = "all";
 
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let calSelectedDate = "";
+    let recordAggMode = "week";
+
     let sessionQuestions = [];
     let currentIndex = 0;
     let sessionScore = 0;
@@ -1686,48 +1938,333 @@
     let countdownInterval = null;
     let countdownDeadline = 0;
 
-    // 日々の学習カウンター
-    function getTodayKey() {
-      const d = new Date();
+    // 日付ユーティリティ & 学習履歴（カレンダー用）・開始日管理
+    function formatDateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    function loadDailyStats() {
-      const today = getTodayKey();
+    function getTodayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function getYesterdayKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return formatDateKey(d);
+    }
+
+    function loadStudyHistory() {
       try {
-        const raw = localStorage.getItem(DAILY_STATS_KEY);
+        const raw = localStorage.getItem(STUDY_HISTORY_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.date === today) {
-            return {
-              date: today,
-              answered: Number(parsed.answered) || 0,
-              mastered: Number(parsed.mastered) || 0
-            };
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            return parsed;
           }
         }
       } catch (e) {}
-      return { date: today, answered: 0, mastered: 0 };
+      return {};
     }
 
-    function saveDailyStats(stats) {
-      localStorage.setItem(DAILY_STATS_KEY, JSON.stringify(stats));
-      renderDailyBar();
+    function saveStudyHistory(historyObj) {
+      localStorage.setItem(STUDY_HISTORY_KEY, JSON.stringify(historyObj));
+    }
+
+    function getStudyStartDate() {
+      let saved = localStorage.getItem(STUDY_START_DATE_KEY);
+      if (!saved) {
+        const history = loadStudyHistory();
+        const keys = Object.keys(history).sort();
+        saved = keys.length > 0 ? keys[0] : getTodayKey();
+        localStorage.setItem(STUDY_START_DATE_KEY, saved);
+      }
+      return saved;
+    }
+
+    function setStudyStartDate(dateStr) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        localStorage.setItem(STUDY_START_DATE_KEY, dateStr);
+      }
+    }
+
+    function migrateLegacyDailyToHistory() {
+      try {
+        const raw = localStorage.getItem(DAILY_STATS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.date) {
+          const history = loadStudyHistory();
+          if (!history[parsed.date]) {
+            history[parsed.date] = {
+              answered: Number(parsed.answered) || 0,
+              mastered: Number(parsed.mastered) || 0
+            };
+            saveStudyHistory(history);
+          }
+        }
+      } catch (e) {}
     }
 
     function incrementDailyStats(newlyMastered) {
-      const stats = loadDailyStats();
-      stats.answered += 1;
-      if (newlyMastered) stats.mastered += 1;
-      saveDailyStats(stats);
+      const today = getTodayKey();
+      getStudyStartDate(); // 初回学習時に開始日が未設定なら自動確定
+      const history = loadStudyHistory();
+      if (!history[today]) {
+        history[today] = { answered: 0, mastered: 0 };
+      }
+      history[today].answered = (Number(history[today].answered) || 0) + 1;
+      if (newlyMastered) {
+        history[today].mastered = (Number(history[today].mastered) || 0) + 1;
+      }
+      saveStudyHistory(history);
+      renderDailyBar();
+    }
+
+    function formatDiffText(todayVal, yesterdayRecord, fieldKey) {
+      if (!yesterdayRecord) {
+        return { text: "(前日比 -)", cls: "" };
+      }
+      const prevVal = Number(yesterdayRecord[fieldKey]) || 0;
+      const diff = todayVal - prevVal;
+      if (diff > 0) return { text: `(前日比 +${diff})`, cls: "plus" };
+      if (diff < 0) return { text: `(前日比 ${diff})`, cls: "minus" };
+      return { text: "(前日比 ±0)", cls: "" };
     }
 
     function renderDailyBar() {
-      const stats = loadDailyStats();
+      const history = loadStudyHistory();
+      const today = getTodayKey();
+      const yesterday = getYesterdayKey();
+
+      const todayRec = history[today] || { answered: 0, mastered: 0 };
+      const yestRec = history[yesterday] || null;
+
+      const ansToday = Number(todayRec.answered) || 0;
+      const masToday = Number(todayRec.mastered) || 0;
+
       const ansEl = document.getElementById("daily-answered");
       const masEl = document.getElementById("daily-mastered");
-      if (ansEl) ansEl.textContent = `${stats.answered}問`;
-      if (masEl) masEl.textContent = `+${stats.mastered}語`;
+      const ansDiffEl = document.getElementById("daily-answered-diff");
+      const masDiffEl = document.getElementById("daily-mastered-diff");
+
+      if (ansEl) ansEl.textContent = `${ansToday}問`;
+      if (masEl) masEl.textContent = `${masToday}語`;
+
+      if (ansDiffEl) {
+        const d = formatDiffText(ansToday, yestRec, "answered");
+        ansDiffEl.textContent = d.text;
+        ansDiffEl.className = "daily-diff " + d.cls;
+      }
+      if (masDiffEl) {
+        const d = formatDiffText(masToday, yestRec, "mastered");
+        masDiffEl.textContent = d.text;
+        masDiffEl.className = "daily-diff " + d.cls;
+      }
+    }
+
+    // 記録画面（カレンダー・週単位・月単位・学習開始日）
+    function openRecords() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      calSelectedDate = getTodayKey();
+      showView("records");
+      renderRecordsView();
+    }
+
+    function editStudyStartDate() {
+      const current = getStudyStartDate();
+      const input = prompt("学習開始日を入力してください（例: 2026-12-09）", current);
+      if (!input) return;
+      const trimmed = input.trim().replace(/\//g, "-");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        alert("YYYY-MM-DD の形式で入力してください。");
+        return;
+      }
+      setStudyStartDate(trimmed);
+      renderRecordsView();
+    }
+
+    function shiftCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCalendar();
+    }
+
+    function selectCalendarDate(dateKey) {
+      calSelectedDate = dateKey;
+      renderCalendar();
+    }
+
+    function switchRecordAggTab(mode) {
+      recordAggMode = mode;
+      document.getElementById("agg-tab-week").classList.toggle("active", mode === "week");
+      document.getElementById("agg-tab-month").classList.toggle("active", mode === "month");
+      renderRecordAggregations();
+    }
+
+    function renderRecordsView() {
+      const startDateStr = getStudyStartDate();
+      document.getElementById("rec-start-date-text").textContent = startDateStr.replace(/-/g, "/");
+
+      const startObj = new Date(startDateStr + "T00:00:00");
+      const todayObj = new Date(getTodayKey() + "T00:00:00");
+      const elapsedDays = Math.max(1, Math.floor((todayObj - startObj) / 86400000) + 1);
+
+      const history = loadStudyHistory();
+      let activeDays = 0;
+      let totalAnswered = 0;
+      let totalMastered = 0;
+
+      Object.values(history).forEach(rec => {
+        const a = Number(rec.answered) || 0;
+        const m = Number(rec.mastered) || 0;
+        if (a > 0) activeDays++;
+        totalAnswered += a;
+        totalMastered += m;
+      });
+
+      document.getElementById("rec-days-stat").textContent = `${elapsedDays}日 / ${activeDays}日`;
+      document.getElementById("rec-total-answered").textContent = `${totalAnswered}問`;
+      document.getElementById("rec-total-mastered").textContent = `${totalMastered}語`;
+
+      renderCalendar();
+      renderRecordAggregations();
+    }
+
+    function renderCalendar() {
+      const history = loadStudyHistory();
+      document.getElementById("cal-month-title").textContent = `${calYear}年${calMonth + 1}月`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) {
+        cells.push(`<div class="cal-cell empty"></div>`);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const rec = history[key];
+        const ans = rec ? (Number(rec.answered) || 0) : 0;
+
+        let heatCls = "";
+        if (ans >= 50) heatCls = "heat-4";
+        else if (ans >= 25) heatCls = "heat-3";
+        else if (ans >= 10) heatCls = "heat-2";
+        else if (ans >= 1) heatCls = "heat-1";
+
+        const selCls = key === calSelectedDate ? "selected" : "";
+        const cntLabel = ans > 0 ? `${ans}問` : "";
+
+        cells.push(`
+          <div class="cal-cell ${heatCls} ${selCls}" onclick="selectCalendarDate('${key}')">
+            <span class="cal-day-num">${d}</span>
+            <span class="cal-day-cnt">${cntLabel}</span>
+          </div>
+        `);
+      }
+
+      document.getElementById("cal-grid").innerHTML = cells.join("");
+
+      const detailKey = calSelectedDate || getTodayKey();
+      const detailRec = history[detailKey] || { answered: 0, mastered: 0 };
+      document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}`;
+      document.getElementById("cal-detail-stats").textContent =
+        `解答 ${Number(detailRec.answered) || 0}問 ／ 新規定着 ${Number(detailRec.mastered) || 0}語`;
+    }
+
+    function getMondayOfDate(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = copy.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function renderRecordAggregations() {
+      const history = loadStudyHistory();
+      const container = document.getElementById("rec-agg-list");
+
+      if (recordAggMode === "week") {
+        // 直近8週分（今週を含む月曜始まり）を集計
+        const today = new Date();
+        const thisMonday = getMondayOfDate(today);
+        const rows = [];
+
+        for (let w = 0; w < 8; w++) {
+          const start = new Date(thisMonday);
+          start.setDate(thisMonday.getDate() - w * 7);
+          const end = new Date(start);
+          end.setDate(start.getDate() + 6);
+
+          let ans = 0;
+          let mas = 0;
+          let days = 0;
+
+          for (let i = 0; i < 7; i++) {
+            const cur = new Date(start);
+            cur.setDate(start.getDate() + i);
+            const k = formatDateKey(cur);
+            if (history[k]) {
+              const a = Number(history[k].answered) || 0;
+              const m = Number(history[k].mastered) || 0;
+              if (a > 0) days++;
+              ans += a;
+              mas += m;
+            }
+          }
+
+          const labelPrefix = w === 0 ? "今週 " : (w === 1 ? "先週 " : "");
+          const rangeText = `${start.getMonth() + 1}/${start.getDate()}〜${end.getMonth() + 1}/${end.getDate()}`;
+          rows.push(`
+            <div class="agg-row">
+              <span class="agg-period">${labelPrefix}${rangeText}（${days}日）</span>
+              <span class="agg-stats">${ans}問 ／ 定着+${mas}語</span>
+            </div>
+          `);
+        }
+
+        container.innerHTML = rows.join("");
+      } else {
+        // 月単位の集計（記録のある月＋直近6ヶ月）
+        const monthMap = {};
+        const now = new Date();
+        for (let m = 0; m < 6; m++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
+          const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+          monthMap[mk] = { ans: 0, mas: 0, days: 0 };
+        }
+
+        Object.entries(history).forEach(([dateKey, rec]) => {
+          const mk = dateKey.slice(0, 7);
+          if (!monthMap[mk]) monthMap[mk] = { ans: 0, mas: 0, days: 0 };
+          const a = Number(rec.answered) || 0;
+          const m = Number(rec.mastered) || 0;
+          if (a > 0) monthMap[mk].days++;
+          monthMap[mk].ans += a;
+          monthMap[mk].mas += m;
+        });
+
+        const sortedMonths = Object.keys(monthMap).sort().reverse();
+        container.innerHTML = sortedMonths.map(mk => {
+          const [y, m] = mk.split("-");
+          const st = monthMap[mk];
+          return `
+            <div class="agg-row">
+              <span class="agg-period">${y}年${Number(m)}月（${st.days}日）</span>
+              <span class="agg-stats">${st.ans}問 ／ 定着+${st.mas}語</span>
+            </div>
+          `;
+        }).join("");
+      }
     }
 
     function getActiveTimerGroup() {
@@ -1868,7 +2405,7 @@
       return 2;
     }
 
-    function normalizeWordRecord(w) {
+    function normalizeWordRecord(w, idx = 0) {
       const legacyLv = inferLegacySingleLevel(w);
       const levels = {
         enJa: w.levels && typeof w.levels.enJa === "number" ? w.levels.enJa : legacyLv,
@@ -1885,10 +2422,12 @@
         : extractPosFromMeaning(w.meaning);
       const isSample = Boolean(w.isSample) || String(w.id || "").startsWith("sample-");
       const number = normalizeNumberStr(w.number);
+      const csvOrder = typeof w.csvOrder === "number" ? w.csvOrder : idx;
 
       return {
         flagged: false,
         ...w,
+        csvOrder,
         number,
         isSample,
         pos,
@@ -1913,15 +2452,18 @@
 
     function init() {
       loadTimerPrefs();
+      migrateLegacyDailyToHistory();
+      getStudyStartDate();
+
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          words = JSON.parse(saved).map(normalizeWordRecord);
+          words = JSON.parse(saved).map((w, idx) => normalizeWordRecord(w, idx));
         } catch (e) {
-          words = SAMPLE_DATA.map(normalizeWordRecord);
+          words = SAMPLE_DATA.map((w, idx) => normalizeWordRecord(w, idx));
         }
       } else {
-        words = SAMPLE_DATA.map(normalizeWordRecord);
+        words = SAMPLE_DATA.map((w, idx) => normalizeWordRecord(w, idx));
         saveWords();
       }
 
@@ -1985,7 +2527,7 @@
     }
 
     function showView(viewName) {
-      ["home", "list", "quiz", "result", "settings"].forEach(v => {
+      ["home", "records", "list", "quiz", "result", "settings"].forEach(v => {
         document.getElementById("view-" + v).classList.add("hidden");
       });
       document.getElementById("view-" + viewName).classList.remove("hidden");
@@ -2000,6 +2542,7 @@
         updateHomeStats();
         renderResumeBanner();
       }
+      if (viewName === "records") renderRecordsView();
       if (viewName === "list") renderStudyList();
       if (viewName === "settings") {
         renderWordList();
@@ -2028,7 +2571,7 @@
 
     // 初期化処理
     function resetStudyDataOnly() {
-      const ok = confirm("【警告】学習データ（到達度・正誤履歴・要チェック・中断履歴・今日の記録）をすべて未回答状態に初期化します。よろしいですか？");
+      const ok = confirm("【確認】単語データ・学習開始日・カレンダー記録は残したまま、各単語の到達度・正誤履歴・要チェックフラグを未回答状態にリセットします。よろしいですか？");
       if (!ok) return;
 
       words = words.map(w => ({
@@ -2044,24 +2587,26 @@
           writing: { correct: 0, wrong: 0 }
         }
       }));
-      localStorage.removeItem(DAILY_STATS_KEY);
-      renderDailyBar();
       clearSavedSession();
       saveWords();
-      alert("学習データを初期化しました。");
+      alert("学習データを初期化しました（学習開始日とカレンダー記録は保持されています）。");
     }
 
     function resetAllData() {
-      const ok = confirm("【警告】登録した単語・デッキ・学習履歴・制限時間設定をすべて削除して初期状態に戻します。よろしいですか？");
+      const ok = confirm("【警告】登録した単語・デッキ・学習履歴・学習開始日・カレンダー記録・制限時間設定をすべて削除して初期状態に戻します。よろしいですか？");
       if (!ok) return;
 
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(TIMER_PREFS_KEY);
       localStorage.removeItem(SAVED_SESSION_KEY);
       localStorage.removeItem(DAILY_STATS_KEY);
+      localStorage.removeItem(STUDY_HISTORY_KEY);
+      localStorage.removeItem(STUDY_START_DATE_KEY);
+
       timerPrefs = { choice: 0, writing: 0 };
-      words = SAMPLE_DATA.map(normalizeWordRecord);
+      words = SAMPLE_DATA.map((w, idx) => normalizeWordRecord(w, idx));
       selectedMultiDecks = new Set(words.map(w => w.deck));
+      getStudyStartDate();
       saveWords();
       renderDailyBar();
       renderResumeBanner();
@@ -2212,7 +2757,6 @@
       }
 
       panel.classList.remove("hidden");
-      // 存在しないデッキを掃除
       selectedMultiDecks = new Set([...selectedMultiDecks].filter(d => individualDecks.includes(d)));
 
       const selectedWordsCount = words.filter(w => selectedMultiDecks.has(w.deck || "600点レベル")).length;
@@ -2364,7 +2908,7 @@
       populateListDeckDropdown();
       document.getElementById("list-deck-filter").value = ALL_DECK_VALUE;
       document.getElementById("list-level-filter").value = "all";
-      document.getElementById("list-sort-order").value = "num";
+      document.getElementById("list-sort-order").value = "default";
       showView("list");
       switchListTab(tab);
     }
@@ -2387,32 +2931,47 @@
       renderStudyList();
     }
 
-    function renderStudyListIndices(baseWords) {
-      // 1. 番号帯インデックス（100語刻み）
-      const nums = baseWords.map(w => parseFloat(w.number)).filter(n => !isNaN(n) && n > 0);
-      const maxNo = nums.length > 0 ? Math.max(...nums) : 0;
-      const rangeBuckets = [];
-      if (maxNo > 0) {
-        const bucketCount = Math.ceil(maxNo / 100);
+    function renderStudyListIndices(baseWords, selectedDeck) {
+      const rangeEl = document.getElementById("list-range-index");
+      if (selectedDeck === ALL_DECK_VALUE) {
+        // 「すべて」表示時はデッキごとの番号が重複するため、通し番号インデックスを表示
+        const total = baseWords.length;
+        const rangeBuckets = [];
+        const bucketCount = Math.ceil(total / 200);
         for (let i = 0; i < bucketCount; i++) {
-          const start = i * 100 + 1;
-          const end = (i + 1) * 100;
-          const hasAny = nums.some(n => n >= start && n <= end);
-          if (hasAny) {
-            rangeBuckets.push({ key: `${start}-${end}`, label: `${start}〜${end}` });
+          const start = i * 200 + 1;
+          const end = Math.min(total, (i + 1) * 200);
+          rangeBuckets.push({ key: `idx:${start}-${end}`, label: `${start}〜${end}件目` });
+        }
+        rangeEl.innerHTML = [
+          `<button type="button" class="idx-pill ${listRangeFilter === "all" ? "active" : ""}" onclick="setListRangeFilter('all')">全件</button>`,
+          ...rangeBuckets.map(b => `
+            <button type="button" class="idx-pill ${listRangeFilter === b.key ? "active" : ""}" onclick="setListRangeFilter('${b.key}')">${b.label}</button>
+          `)
+        ].join("");
+      } else {
+        const nums = baseWords.map(w => parseFloat(w.number)).filter(n => !isNaN(n) && n > 0);
+        const maxNo = nums.length > 0 ? Math.max(...nums) : 0;
+        const rangeBuckets = [];
+        if (maxNo > 0) {
+          const bucketCount = Math.ceil(maxNo / 100);
+          for (let i = 0; i < bucketCount; i++) {
+            const start = i * 100 + 1;
+            const end = (i + 1) * 100;
+            const hasAny = nums.some(n => n >= start && n <= end);
+            if (hasAny) {
+              rangeBuckets.push({ key: `${start}-${end}`, label: `${start}〜${end}` });
+            }
           }
         }
+        rangeEl.innerHTML = [
+          `<button type="button" class="idx-pill ${listRangeFilter === "all" ? "active" : ""}" onclick="setListRangeFilter('all')">全番号</button>`,
+          ...rangeBuckets.map(b => `
+            <button type="button" class="idx-pill ${listRangeFilter === b.key ? "active" : ""}" onclick="setListRangeFilter('${b.key}')">${b.label}</button>
+          `)
+        ].join("");
       }
 
-      const rangeEl = document.getElementById("list-range-index");
-      rangeEl.innerHTML = [
-        `<button type="button" class="idx-pill ${listRangeFilter === "all" ? "active" : ""}" onclick="setListRangeFilter('all')">全番号</button>`,
-        ...rangeBuckets.map(b => `
-          <button type="button" class="idx-pill ${listRangeFilter === b.key ? "active" : ""}" onclick="setListRangeFilter('${b.key}')">${b.label}</button>
-        `)
-      ].join("");
-
-      // 2. アルファベット頭文字インデックス（A〜Z）
       const presentLetters = new Set(
         baseWords
           .map(w => (w.word || "").trim().charAt(0).toUpperCase())
@@ -2446,18 +3005,25 @@
         baseList = baseList.filter(w => getWordLevelForMode(w, currentMode) === 1);
       }
 
-      renderStudyListIndices(baseList);
+      renderStudyListIndices(baseList, selectedDeck);
 
       let list = [...baseList];
 
       if (listRangeFilter !== "all") {
-        const [sStr, eStr] = listRangeFilter.split("-");
-        const s = Number(sStr);
-        const e = Number(eStr);
-        list = list.filter(w => {
-          const n = parseFloat(w.number);
-          return !isNaN(n) && n >= s && n <= e;
-        });
+        if (listRangeFilter.startsWith("idx:")) {
+          const [sStr, eStr] = listRangeFilter.slice(4).split("-");
+          const s = Number(sStr) - 1;
+          const e = Number(eStr);
+          list = list.slice(s, e);
+        } else {
+          const [sStr, eStr] = listRangeFilter.split("-");
+          const s = Number(sStr);
+          const e = Number(eStr);
+          list = list.filter(w => {
+            const n = parseFloat(w.number);
+            return !isNaN(n) && n >= s && n <= e;
+          });
+        }
       }
 
       if (listAlphaFilter !== "all") {
@@ -2487,10 +3053,17 @@
           const ra = priorityRank[getWordLevelForMode(a, currentMode)] ?? 3;
           const rb = priorityRank[getWordLevelForMode(b, currentMode)] ?? 3;
           if (ra !== rb) return ra - rb;
-          return compareWordNumbers(a, b);
+          return (a.csvOrder || 0) - (b.csvOrder || 0);
         });
-      } else {
+      } else if (sortOrder === "num") {
         list.sort(compareWordNumbers);
+      } else {
+        // 標準: 「すべて」はCSV取り込み順（1〜1000→補足607）、個別デッキは番号順
+        if (selectedDeck === ALL_DECK_VALUE) {
+          list.sort((a, b) => (a.csvOrder || 0) - (b.csvOrder || 0));
+        } else {
+          list.sort(compareWordNumbers);
+        }
       }
 
       return list;
@@ -2500,8 +3073,7 @@
       populateListDeckDropdown();
       const selectedDeck = document.getElementById("list-deck-filter").value || ALL_DECK_VALUE;
       const deckLabel = selectedDeck === ALL_DECK_VALUE ? "全単語" : selectedDeck;
-      const modeLabel = MODE_META[currentMode].short;
-      document.getElementById("list-deck-title").textContent = `📚 ${deckLabel}（${modeLabel}）`;
+      document.getElementById("list-deck-title").textContent = `📚 ${deckLabel}一覧`;
 
       const list = getFilteredStudyList();
       document.getElementById("list-count-label").textContent = `表示: ${list.length}語`;
@@ -2514,7 +3086,6 @@
       }
 
       container.innerHTML = list.map(w => {
-        const lv = getWordLevelForMode(w, currentMode);
         const posBadge = w.pos ? `<span class="pos-tag">${escapeHtml(w.pos)}</span>` : "";
         const exHtml = (w.exampleEn || w.exampleJa)
           ? `<div class="study-list-ex">
@@ -2530,7 +3101,6 @@
                 <div class="study-list-meta-line">
                   <span class="deck-tag">${escapeHtml(w.deck || "600点レベル")}</span>
                   <span style="font-size: 0.76rem; font-weight: 800; color: var(--gold-dark); white-space: nowrap;">#${escapeHtml(w.number || "-")}</span>
-                  ${renderLevelBadge(lv)}
                 </div>
                 <div class="study-list-word-line">
                   <span class="study-list-word">${escapeHtml(w.word)}</span>
@@ -2854,7 +3424,6 @@
       let dummies = [];
 
       if (isPolysemyDeck && direction === "en-ja") {
-        // 多義語の英→日では、同じ英単語の別義（別番号）を優先的にダミー選択肢へ入れる
         const sameWordOtherMeanings = [
           ...new Set(
             words
@@ -2888,7 +3457,6 @@
         const pickedOthers = needed > 0 ? shuffle(otherDeckMeanings).slice(0, needed) : [];
         dummies = [...pickedSame, ...pickedOthers];
       } else {
-        // 通常デッキでは同一英単語の別義がダミー選択肢に混ざらないよう除外
         const sameDeckCandidates = words.filter(
           w =>
             w.id !== targetWordObj.id &&
@@ -2971,7 +3539,7 @@
       const target = words.find(w => w.id === q.id);
 
       if (target) {
-        const norm = normalizeWordRecord(target);
+        const norm = normalizeWordRecord(target, target.csvOrder || 0);
         const prevLv = norm.levels[modeKey] || 0;
         updatedLevel = computeNextLevel(prevLv, isCorrect);
         if (prevLv < 4 && updatedLevel === 4) {
@@ -3176,8 +3744,10 @@
           words[idx] = { ...words[idx], isSample: false, deck, number, word, pos, meaning, exampleEn, exampleJa };
         }
       } else {
+        const maxOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1);
         words.push({
           id: "w-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          csvOrder: maxOrder + 1,
           isSample: false,
           deck,
           number,
@@ -3237,7 +3807,7 @@
 
     function renderWordList() {
       const query = document.getElementById("dev-search").value.trim().toLowerCase();
-      const sorted = [...words].sort(compareWordNumbers);
+      const sorted = [...words].sort((a, b) => (a.csvOrder || 0) - (b.csvOrder || 0));
       const filtered = sorted.filter(w =>
         (w.deck || "").toLowerCase().includes(query) ||
         String(w.number).toLowerCase().includes(query) ||
@@ -3370,6 +3940,7 @@
         if (word && meaning) {
           parsed.push({
             id: "w-" + Date.now() + "-" + idx + "-" + Math.random().toString(36).slice(2, 6),
+            csvOrder: parsed.length,
             isSample: false,
             deck,
             number,
@@ -3456,9 +4027,9 @@
       let added = 0;
       let overwritten = 0;
       let skipped = 0;
+      let baseOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1) + 1;
 
-      // 多義語（1.1 / 1.2）を別単語として保持するため、デッキ＋番号＋英単語の組み合わせで重複判定
-      incoming.forEach(item => {
+      incoming.forEach((item, idx) => {
         const existingIdx = words.findIndex(
           w =>
             (w.deck || "600点レベル") === item.deck &&
@@ -3473,6 +4044,7 @@
           } else if (dupMode === "overwrite") {
             words[existingIdx] = {
               ...words[existingIdx],
+              csvOrder: baseOrder + idx,
               isSample: false,
               deck: item.deck,
               number: item.number,
@@ -3486,6 +4058,7 @@
           }
         }
 
+        item.csvOrder = baseOrder + idx;
         words.push(item);
         added++;
       });
@@ -3502,13 +4075,89 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(words, null, 2)], { type: "application/json" });
+      const payload = {
+        version: 14,
+        exportedAt: new Date().toISOString(),
+        studyStartDate: getStudyStartDate(),
+        studyHistory: loadStudyHistory(),
+        words
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `my-vocab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `my-vocab-backup-${getTodayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function mergeImportedWords(incomingList) {
+      let mergedCount = 0;
+      let addedCount = 0;
+      let nextOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1) + 1;
+
+      incomingList.forEach(rawItem => {
+        const item = normalizeWordRecord(rawItem, nextOrder);
+        const existingIdx = words.findIndex(
+          w =>
+            (w.deck || "600点レベル") === (item.deck || "600点レベル") &&
+            String(w.number || "") === String(item.number || "") &&
+            w.word.trim().toLowerCase() === item.word.trim().toLowerCase()
+        );
+
+        if (existingIdx !== -1) {
+          const cur = normalizeWordRecord(words[existingIdx], words[existingIdx].csvOrder || 0);
+          words[existingIdx] = {
+            ...cur,
+            isSample: false,
+            pos: cur.pos || item.pos,
+            meaning: item.meaning || cur.meaning,
+            exampleEn: item.exampleEn || cur.exampleEn,
+            exampleJa: item.exampleJa || cur.exampleJa,
+            flagged: Boolean(cur.flagged) || Boolean(item.flagged),
+            levels: {
+              enJa: Math.max(cur.levels.enJa || 0, item.levels.enJa || 0),
+              jaEn: Math.max(cur.levels.jaEn || 0, item.levels.jaEn || 0),
+              writing: Math.max(cur.levels.writing || 0, item.levels.writing || 0)
+            },
+            stats: {
+              enJa: {
+                correct: Math.max((cur.stats.enJa && cur.stats.enJa.correct) || 0, (item.stats.enJa && item.stats.enJa.correct) || 0),
+                wrong: Math.max((cur.stats.enJa && cur.stats.enJa.wrong) || 0, (item.stats.enJa && item.stats.enJa.wrong) || 0)
+              },
+              jaEn: {
+                correct: Math.max((cur.stats.jaEn && cur.stats.jaEn.correct) || 0, (item.stats.jaEn && item.stats.jaEn.correct) || 0),
+                wrong: Math.max((cur.stats.jaEn && cur.stats.jaEn.wrong) || 0, (item.stats.jaEn && item.stats.jaEn.wrong) || 0)
+              },
+              writing: {
+                correct: Math.max((cur.stats.writing && cur.stats.writing.correct) || 0, (item.stats.writing && item.stats.writing.correct) || 0),
+                wrong: Math.max((cur.stats.writing && cur.stats.writing.wrong) || 0, (item.stats.writing && item.stats.writing.wrong) || 0)
+              }
+            }
+          };
+          mergedCount++;
+        } else {
+          item.csvOrder = nextOrder++;
+          words.push(item);
+          addedCount++;
+        }
+      });
+
+      return { mergedCount, addedCount };
+    }
+
+    function mergeStudyHistory(incomingHistory) {
+      if (!incomingHistory || typeof incomingHistory !== "object") return;
+      const current = loadStudyHistory();
+      Object.entries(incomingHistory).forEach(([dateKey, rec]) => {
+        if (!rec) return;
+        const cur = current[dateKey] || { answered: 0, mastered: 0 };
+        current[dateKey] = {
+          answered: Math.max(Number(cur.answered) || 0, Number(rec.answered) || 0),
+          mastered: Math.max(Number(cur.mastered) || 0, Number(rec.mastered) || 0)
+        };
+      });
+      saveStudyHistory(current);
     }
 
     function importJSON(event) {
@@ -3517,19 +4166,51 @@
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) throw new Error("Invalid format");
-          const normalized = imported.map(normalizeWordRecord);
-          if (confirm(`${normalized.length} 件のデータを読み込みます。現在のデータに上書きしますか？（キャンセルで追加結合）`)) {
-            words = normalized;
+          const parsed = JSON.parse(e.target.result);
+          const rawWords = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.words) ? parsed.words : null);
+          if (!rawWords) throw new Error("Invalid format");
+
+          const choice = prompt(
+            `${rawWords.length} 件のデータを読み込みます。取り込み方法の番号を入力してください：\n` +
+            `1: 高い方の到達度で統合（マージ・PC/スマホ引き継ぎ推奨）\n` +
+            `2: 現在のデータを完全に上書き\n` +
+            `3: 既存データの後ろにそのまま追加`,
+            "1"
+          );
+          if (!choice) return;
+
+          if (choice.trim() === "1") {
+            words = words.filter(w => !Boolean(w.isSample) && !String(w.id || "").startsWith("sample-"));
+            const res = mergeImportedWords(rawWords);
+            if (!Array.isArray(parsed)) {
+              if (parsed.studyHistory) mergeStudyHistory(parsed.studyHistory);
+              if (parsed.studyStartDate && parsed.studyStartDate < getStudyStartDate()) {
+                setStudyStartDate(parsed.studyStartDate);
+              }
+            }
+            alert(`統合完了：既存とマージ ${res.mergedCount} 語／新規追加 ${res.addedCount} 語`);
+          } else if (choice.trim() === "2") {
+            words = rawWords.map((w, idx) => normalizeWordRecord(w, idx));
+            if (!Array.isArray(parsed)) {
+              if (parsed.studyHistory) saveStudyHistory(parsed.studyHistory);
+              if (parsed.studyStartDate) setStudyStartDate(parsed.studyStartDate);
+            }
+            alert("データを上書き復元しました。");
+          } else if (choice.trim() === "3") {
+            const baseOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1) + 1;
+            const appended = rawWords.map((w, idx) => normalizeWordRecord(w, baseOrder + idx));
+            words = [...words, ...appended];
+            alert(`${appended.length} 語を追加しました。`);
           } else {
-            words = [...words, ...normalized];
+            alert("1〜3の番号を指定してください。");
+            return;
           }
+
           const allDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
           selectedMultiDecks = new Set(allDecks);
           clearSavedSession();
           saveWords();
-          alert("データの復元が完了しました。");
+          renderDailyBar();
           renderWordList();
         } catch (err) {
           alert("JSONファイルの読み込みに失敗しました。");
