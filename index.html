@@ -11,20 +11,26 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
     :root {
-      --bg-color: #faf9f6;
-      --card-bg: #ffffff;
-      --text-main: #1f2328;
-      --text-sub: #656d76;
+      --bg-color: #f6f4ef;
+      --bg-platinum: linear-gradient(160deg, #faf8f3 0%, #efece4 50%, #f7f4ec 100%);
+      --card-bg: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+      --platinum-surface: linear-gradient(135deg, #fdfcf9 0%, #f1efe9 55%, #e7e4dc 100%);
+      --platinum-border: #cfd3da;
+      --platinum-dark: #4b5563;
+      --text-main: #1c1f24;
+      --text-sub: #5c636e;
       --gold-primary: #c59b27;
-      --gold-light: #f3e5ab;
-      --gold-border: #d4af37;
-      --gold-dark: #8c6d1f;
+      --gold-bright: #e6c252;
+      --gold-light: linear-gradient(135deg, #fbf3d5 0%, #f1df9c 100%);
+      --gold-metallic: linear-gradient(135deg, #e5c158 0%, #c59b27 50%, #9f7918 100%);
+      --gold-border: #cfa534;
+      --gold-dark: #7c5c10;
       --success: #1a7f37;
       --success-bg: #dafbe1;
       --danger: #cf222e;
       --danger-bg: #ffebe9;
-      --border-subtle: #e5e0d5;
-      --shadow: 0 4px 14px rgba(197, 155, 39, 0.12);
+      --border-subtle: #dcd6c8;
+      --shadow: 0 6px 20px rgba(179, 139, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
       /* 定着度 5段階カラー（未回答・要復習・定着中・ほぼ定着・定着完了） */
       --lv0-bg: #f3f4f6;
@@ -57,16 +63,18 @@
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg-platinum);
       background-color: var(--bg-color);
       color: var(--text-main);
       line-height: 1.45;
+      min-height: 100vh;
     }
 
     /* Passcode Gate Overlay */
     .gate-overlay {
       position: fixed;
       inset: 0;
-      background: var(--bg-color);
+      background: var(--bg-platinum);
       z-index: 9999;
       display: flex;
       align-items: center;
@@ -86,9 +94,11 @@
     }
 
     .gate-title {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--gold-primary);
+      font-size: 1.35rem;
+      font-weight: 900;
+      background: var(--gold-metallic);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
     }
 
@@ -110,57 +120,108 @@
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 14px;
+      padding: 12px 14px 20px;
       display: flex;
       flex-direction: column;
     }
 
+    /* Header: スマホでもタイトルとかぶらない2段プレミアムバー */
     header {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px 12px;
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 2px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 14px;
-      gap: 6px;
+      gap: 8px;
     }
 
     .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       cursor: pointer;
       min-width: 0;
     }
 
+    .brand-emblem {
+      width: 10px;
+      height: 10px;
+      transform: rotate(45deg);
+      background: var(--gold-metallic);
+      border: 1px solid #fff6d6;
+      box-shadow: 0 0 6px rgba(212, 175, 55, 0.6);
+      flex-shrink: 0;
+    }
+
     .brand-title {
-      font-size: 1.24rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--gold-primary);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #d9b23b 0%, #9e7716 55%, #cfa534 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       white-space: nowrap;
     }
 
-    .brand-sub {
-      font-size: 0.64rem;
-      color: var(--text-sub);
-      font-weight: 700;
+    .brand-edition {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+      background: linear-gradient(135deg, #ffffff 0%, #eae7df 100%);
+      border: 1px solid var(--gold-border);
+      padding: 2px 7px;
+      border-radius: 999px;
       white-space: nowrap;
     }
 
     .header-actions {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 5px;
-      flex-shrink: 0;
+      width: 100%;
     }
 
-    .icon-btn {
-      background: var(--card-bg);
+    .nav-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f1eb 100%);
       border: 1.5px solid var(--gold-border);
       color: var(--text-main);
       border-radius: 9px;
-      padding: 5px 8px;
+      padding: 6px 3px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), inset 0 1px 0 #ffffff;
+    }
+
+    .nav-btn:active {
+      background: var(--gold-light);
+      transform: translateY(1px);
+    }
+
+    .icon-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f1eb 100%);
+      border: 1.5px solid var(--gold-border);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 5px 9px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -170,20 +231,22 @@
       gap: 3px;
       white-space: nowrap;
       line-height: 1.2;
+      box-shadow: inset 0 1px 0 #ffffff;
     }
 
     .gold-card {
       background: var(--card-bg);
       border: 2px solid var(--gold-border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 16px;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
+      position: relative;
     }
 
     .section-label {
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold-dark);
       letter-spacing: 0.03em;
       margin-bottom: 5px;
@@ -198,8 +261,8 @@
       height: 40px;
       padding: 7px 11px;
       border-radius: 10px;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--bg-color);
+      border: 1.5px solid var(--platinum-border);
+      background: #fbfaf7;
       color: var(--text-main);
       font-size: 0.9rem;
       font-family: inherit;
@@ -213,6 +276,7 @@
     select:focus, input:focus, textarea:focus {
       outline: none;
       border-color: var(--gold-primary);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18);
     }
 
     .row-2 {
@@ -241,8 +305,8 @@
     .toggle-btn {
       padding: 8px 3px;
       border-radius: 10px;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--bg-color);
+      border: 1.5px solid var(--platinum-border);
+      background: var(--platinum-surface);
       color: var(--text-sub);
       font-weight: 700;
       font-size: 0.78rem;
@@ -258,20 +322,22 @@
       border-color: var(--gold-border);
       background: var(--gold-light);
       color: var(--gold-dark);
+      box-shadow: 0 2px 6px rgba(197, 155, 39, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     .btn-primary {
       width: 100%;
       padding: 13px;
-      border: none;
+      border: 1px solid #f0d77c;
       border-radius: 12px;
-      background: linear-gradient(135deg, #d4af37, #b38b22);
+      background: var(--gold-metallic);
       color: #ffffff;
+      text-shadow: 0 1px 2px rgba(92, 66, 6, 0.45);
       font-size: 0.98rem;
       font-weight: 800;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(179, 139, 34, 0.3);
+      box-shadow: 0 4px 12px rgba(179, 139, 34, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       white-space: nowrap;
     }
 
@@ -284,14 +350,15 @@
       padding: 10px 8px;
       border: 1.5px solid var(--gold-border);
       border-radius: 10px;
-      background: var(--card-bg);
+      background: var(--platinum-surface);
       color: var(--gold-dark);
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: inset 0 1px 0 #ffffff;
     }
 
     .btn-danger-outline {
@@ -319,12 +386,12 @@
       white-space: nowrap;
     }
 
-    /* Daily Study Counter Bar (2 single-line rows) */
+    /* Daily Study Counter Bar */
     .daily-bar {
-      background: var(--card-bg);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 11px;
-      padding: 8px 12px;
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 9px 12px;
       margin-bottom: 12px;
       display: flex;
       flex-direction: column;
@@ -332,6 +399,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-sub);
+      box-shadow: 0 2px 8px rgba(197, 155, 39, 0.1), inset 0 1px 0 #ffffff;
     }
 
     .daily-bar-row {
@@ -351,7 +419,7 @@
 
     .daily-bar-val {
       color: var(--gold-dark);
-      font-weight: 800;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -369,8 +437,8 @@
 
     /* Multi-Deck Selector */
     .multi-deck-panel {
-      background: var(--bg-color);
-      border: 1.5px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--platinum-border);
       border-radius: 10px;
       padding: 8px 10px;
       margin-top: 8px;
@@ -412,8 +480,8 @@
       gap: 4px;
       padding: 4px 9px;
       border-radius: 999px;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--card-bg);
+      border: 1.5px solid var(--platinum-border);
+      background: #ffffff;
       color: var(--text-sub);
       font-size: 0.74rem;
       font-weight: 700;
@@ -469,9 +537,9 @@
 
     .btn-resume-go {
       padding: 9px 8px;
-      border: none;
+      border: 1px solid #f0d77c;
       border-radius: 10px;
-      background: linear-gradient(135deg, #d4af37, #b38b22);
+      background: var(--gold-metallic);
       color: #ffffff;
       font-size: 0.84rem;
       font-weight: 800;
@@ -483,7 +551,7 @@
       padding: 9px 8px;
       border: 1.5px solid var(--gold-border);
       border-radius: 10px;
-      background: var(--card-bg);
+      background: var(--platinum-surface);
       color: var(--gold-dark);
       font-size: 0.8rem;
       font-weight: 700;
@@ -491,20 +559,21 @@
       white-space: nowrap;
     }
 
-    /* Deck Progress Bar */
+    /* Deck Progress Bar (統一プラチナ＆ゴールドデザイン) */
     .deck-progress-box {
-      background: var(--bg-color);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8px 11px;
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 11px;
+      padding: 9px 11px;
       margin-bottom: 8px;
+      box-shadow: inset 0 1px 0 #ffffff;
     }
 
     .deck-progress-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 800;
       color: var(--gold-dark);
       margin-bottom: 5px;
@@ -522,11 +591,12 @@
 
     .deck-progress-track {
       width: 100%;
-      height: 7px;
-      background: #e5e7eb;
+      height: 8px;
+      background: #dfe2e8;
       border-radius: 999px;
       overflow: hidden;
       display: flex;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
     .dp-seg-4 { background: #10b981; height: 100%; transition: width 0.25s; }
@@ -534,7 +604,7 @@
     .dp-seg-2 { background: #eab308; height: 100%; transition: width 0.25s; }
     .dp-seg-1 { background: #ef4444; height: 100%; transition: width 0.25s; }
 
-    /* Level Badges (日本語ステータス5段階) */
+    /* Level Badges */
     .lv-badge {
       display: inline-flex;
       align-items: center;
@@ -623,9 +693,9 @@
       display: inline-block;
       font-size: 0.7rem;
       font-weight: 700;
-      color: var(--text-sub);
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
+      color: var(--platinum-dark);
+      background: var(--platinum-surface);
+      border: 1px solid var(--platinum-border);
       padding: 1px 6px;
       border-radius: 6px;
       white-space: nowrap;
@@ -671,8 +741,8 @@
 
     .elapsed-badge {
       font-variant-numeric: tabular-nums;
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1px solid var(--platinum-border);
       padding: 2px 7px;
       border-radius: 999px;
       font-size: 0.75rem;
@@ -694,7 +764,7 @@
     .progress-bar {
       width: 100%;
       height: 6px;
-      background: var(--border-subtle);
+      background: #dfe2e8;
       border-radius: 999px;
       overflow: hidden;
       margin-bottom: 12px;
@@ -702,7 +772,7 @@
 
     .progress-fill {
       height: 100%;
-      background: var(--gold-primary);
+      background: var(--gold-metallic);
       width: 0%;
       transition: width 0.25s ease;
     }
@@ -731,14 +801,14 @@
     .countdown-track {
       width: 100%;
       height: 8px;
-      background: var(--border-subtle);
+      background: #dfe2e8;
       border-radius: 999px;
       overflow: hidden;
     }
 
     .countdown-fill {
       height: 100%;
-      background: var(--gold-primary);
+      background: var(--gold-metallic);
       width: 100%;
       transition: width 0.1s linear, background-color 0.2s;
     }
@@ -780,8 +850,8 @@
     }
 
     .flag-btn {
-      background: var(--card-bg);
-      border: 1.5px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--platinum-border);
       color: var(--text-sub);
       border-radius: 9px;
       padding: 5px 10px;
@@ -802,7 +872,7 @@
     }
 
     .hint-btn {
-      background: var(--bg-color);
+      background: var(--platinum-surface);
       border: 1.5px solid var(--gold-border);
       color: var(--gold-dark);
       border-radius: 999px;
@@ -832,8 +902,8 @@
     }
 
     .sentence-box {
-      background: var(--bg-color);
-      border-left: 3px solid var(--gold-border);
+      background: var(--platinum-surface);
+      border-left: 3.5px solid var(--gold-border);
       padding: 11px 12px;
       border-radius: 8px;
       font-size: 0.93rem;
@@ -850,7 +920,7 @@
     }
 
     .spell-hint-box {
-      background: var(--bg-color);
+      background: var(--platinum-surface);
       border: 1.5px dashed var(--gold-border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -873,8 +943,8 @@
       align-items: center;
       gap: 3px;
       padding: 2px 7px;
-      background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      border: 1px solid var(--platinum-border);
       border-radius: 7px;
       white-space: nowrap;
     }
@@ -882,7 +952,7 @@
     .polysemy-group-box {
       margin-top: 10px;
       margin-bottom: 12px;
-      border-top: 1px dashed var(--border-subtle);
+      border-top: 1px dashed var(--platinum-border);
       padding-top: 10px;
     }
 
@@ -894,8 +964,8 @@
     }
 
     .polysemy-entry {
-      border: 1px solid var(--border-subtle);
-      background: var(--card-bg);
+      border: 1px solid var(--platinum-border);
+      background: #ffffff;
       border-radius: 9px;
       padding: 8px 10px;
       margin-bottom: 6px;
@@ -919,7 +989,7 @@
     .polysemy-current-tag {
       font-size: 0.68rem;
       font-weight: 800;
-      background: var(--gold-primary);
+      background: var(--gold-metallic);
       color: #ffffff;
       padding: 1px 6px;
       border-radius: 999px;
@@ -953,8 +1023,8 @@
       text-align: left;
       padding: 12px 14px;
       border-radius: 11px;
-      border: 1.5px solid var(--border-subtle);
-      background: var(--card-bg);
+      border: 1.5px solid var(--platinum-border);
+      background: linear-gradient(180deg, #ffffff 0%, #f6f5f0 100%);
       color: var(--text-main);
       font-size: 0.93rem;
       font-weight: 600;
@@ -978,7 +1048,7 @@
       padding: 13px;
       border-radius: 12px;
       border: 1.5px solid var(--gold-border);
-      background: var(--bg-color);
+      background: var(--platinum-surface);
     }
 
     .feedback-top {
@@ -1010,7 +1080,7 @@
     .result-wrong-section {
       margin-top: 16px;
       text-align: left;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--platinum-border);
       padding-top: 12px;
     }
 
@@ -1032,10 +1102,10 @@
     .dev-tab {
       padding: 8px 4px;
       font-size: 0.8rem;
-      font-weight: 700;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-color);
+      font-weight: 800;
+      border-radius: 9px;
+      border: 1.5px solid var(--platinum-border);
+      background: var(--platinum-surface);
       color: var(--text-sub);
       cursor: pointer;
       white-space: nowrap;
@@ -1047,12 +1117,13 @@
       background: var(--gold-light);
       border-color: var(--gold-border);
       color: var(--gold-dark);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
-    /* Index (索引) Bar in Study List */
+    /* Index Bar in Study List */
     .index-box {
-      background: var(--bg-color);
-      border: 1px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1px solid var(--platinum-border);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 10px;
@@ -1084,8 +1155,8 @@
     .idx-pill {
       padding: 3px 8px;
       border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--card-bg);
+      border: 1px solid var(--platinum-border);
+      background: #ffffff;
       color: var(--text-sub);
       font-size: 0.72rem;
       font-weight: 700;
@@ -1108,11 +1179,11 @@
 
     /* Word List Cards */
     .study-list-item {
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--platinum-border);
       border-radius: 10px;
       padding: 10px 11px;
       margin-bottom: 8px;
-      background: var(--bg-color);
+      background: #ffffff;
     }
 
     .study-list-header {
@@ -1160,11 +1231,11 @@
       color: var(--text-sub);
       margin-top: 6px;
       padding-top: 6px;
-      border-top: 1px dashed var(--border-subtle);
+      border-top: 1px dashed var(--platinum-border);
     }
 
     .word-item {
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--platinum-border);
       padding: 10px 0;
       display: flex;
       justify-content: space-between;
@@ -1174,7 +1245,7 @@
 
     .word-item:last-child { border-bottom: none; }
 
-    /* Record / Calendar View */
+    /* Record / Calendar & Stats View */
     .rec-summary-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -1183,12 +1254,13 @@
     }
 
     .rec-stat-card {
-      background: var(--bg-color);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 9px 8px;
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 11px;
+      padding: 10px 8px;
       text-align: center;
       min-width: 0;
+      box-shadow: inset 0 1px 0 #ffffff;
     }
 
     .rec-stat-card.wide {
@@ -1202,8 +1274,8 @@
     }
 
     .rec-stat-val {
-      font-size: clamp(0.88rem, 3.2vw, 1.05rem);
-      font-weight: 800;
+      font-size: clamp(0.9rem, 3.2vw, 1.08rem);
+      font-weight: 900;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
@@ -1211,8 +1283,8 @@
     }
 
     .start-date-bar {
-      background: var(--bg-color);
-      border: 1px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1px solid var(--gold-border);
       border-radius: 10px;
       padding: 8px 11px;
       margin-bottom: 12px;
@@ -1258,7 +1330,7 @@
     .cal-cell {
       min-height: 46px;
       border-radius: 8px;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--platinum-border);
       background: #ffffff;
       display: flex;
       flex-direction: column;
@@ -1297,7 +1369,7 @@
       font-weight: 800;
       line-height: 1.15;
       color: #6e5312;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border-radius: 4px;
       padding: 1px 2px;
       max-width: 100%;
@@ -1308,8 +1380,8 @@
     }
 
     .cal-detail-box {
-      background: var(--bg-color);
-      border: 1px solid var(--gold-border);
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--gold-border);
       border-radius: 10px;
       padding: 8px 11px;
       margin-top: 10px;
@@ -1323,8 +1395,8 @@
     }
 
     .agg-row {
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-color);
+      border: 1px solid var(--platinum-border);
+      background: var(--platinum-surface);
       border-radius: 9px;
       padding: 8px 11px;
       margin-bottom: 6px;
@@ -1343,7 +1415,7 @@
     }
 
     .agg-stats {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -1366,12 +1438,14 @@
       line-height: 1;
     }
 
+    /* 統一プラチナ＆ゴールド デッキ行（色分けなし） */
     .rec-deck-row {
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-color);
-      border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
+      border: 1.5px solid var(--gold-border);
+      background: var(--platinum-surface);
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      box-shadow: inset 0 1px 0 #ffffff;
     }
 
     .rec-deck-top {
@@ -1398,11 +1472,99 @@
       flex-shrink: 0;
     }
 
+    /* 統計・デッキ別 円グラフカード */
+    .pie-deck-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pie-deck-card {
+      background: var(--platinum-surface);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(197, 155, 39, 0.1), inset 0 1px 0 #ffffff;
+      min-width: 0;
+    }
+
+    .pie-deck-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-main);
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 6px;
+    }
+
+    .pie-svg-wrap {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .pie-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .pie-pct {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--gold-dark);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pie-sub-lbl {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .pie-deck-meta {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-light);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold-dark);
+      font-size: 0.73rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .hidden { display: none !important; }
 
     .preview-box {
-      background: var(--bg-color);
-      border: 1px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1px solid var(--platinum-border);
       border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 12px;
@@ -1421,8 +1583,8 @@
     }
 
     .init-box {
-      background: var(--bg-color);
-      border: 1px solid var(--border-subtle);
+      background: var(--platinum-surface);
+      border: 1px solid var(--platinum-border);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 12px;
@@ -1439,60 +1601,6 @@
       color: var(--text-sub);
       margin-bottom: 10px;
     }
-  
-    /* Achievement Tier Styles (60% Bronze, 80% Silver, 90% Gold, 100% Platinum) */
-    .tier-bronze {
-      background: linear-gradient(135deg, #fdf4ec, #f7dec8) !important;
-      border-color: #c27849 !important;
-    }
-    .tier-bronze .deck-progress-top,
-    .tier-bronze .rec-deck-val {
-      color: #8c4a20 !important;
-    }
-
-    .tier-silver {
-      background: linear-gradient(135deg, #f8fafc, #e2e8f0) !important;
-      border-color: #94a3b8 !important;
-    }
-    .tier-silver .deck-progress-top,
-    .tier-silver .rec-deck-val {
-      color: #334155 !important;
-    }
-
-    .tier-gold {
-      background: linear-gradient(135deg, #fefce8, #fef08a) !important;
-      border-color: #eab308 !important;
-    }
-    .tier-gold .deck-progress-top,
-    .tier-gold .rec-deck-val {
-      color: #854d0e !important;
-    }
-
-    .tier-platinum {
-      background: linear-gradient(135deg, #ecfeff, #e0e7ff) !important;
-      border-color: #6366f1 !important;
-      box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.25);
-    }
-    .tier-platinum .deck-progress-top,
-    .tier-platinum .rec-deck-val {
-      color: #3730a3 !important;
-    }
-
-    .streak-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fff7ed;
-      border: 1.5px solid #fb923c;
-      color: #c2410c;
-      font-size: 0.73rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
   </style>
 </head>
 <body>
@@ -1519,20 +1627,23 @@
 
   <div class="app-container" id="app-root">
     <header>
-      <div class="brand" onclick="showView('home')">
-        <span class="brand-title">My Vocab</span>
+      <div class="header-top-row">
+        <div class="brand" onclick="showView('home')">
+          <span class="brand-emblem"></span>
+          <span class="brand-title">My Vocab</span>
+        </div>
+        <span class="brand-edition">PLATINUM &amp; GOLD</span>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" onclick="openRecords()">📅 カレンダー</button>
-        <button class="icon-btn" onclick="openStatsView()">📈 統計</button>
-        <button class="icon-btn" onclick="openStudyList('all')">📚 一覧</button>
-        <button class="icon-btn" onclick="openSettings('import')">⚙️ 設定</button>
+        <button class="nav-btn" onclick="openRecords()">📅 カレンダー</button>
+        <button class="nav-btn" onclick="openStatsView()">📈 統計</button>
+        <button class="nav-btn" onclick="openStudyList('all')">📚 一覧</button>
+        <button class="nav-btn" onclick="openSettings('import')">⚙️ 設定</button>
       </div>
     </header>
 
     <!-- HOME VIEW -->
     <main id="view-home">
-      <!-- Daily Study Counter Bar (2 single-line rows with day-over-day diff) -->
       <div class="daily-bar" id="daily-bar">
         <div class="daily-bar-row">
           <span class="daily-bar-left">📅 今日の解答: <span class="daily-bar-val" id="daily-answered">0問</span></span>
@@ -1544,7 +1655,6 @@
         </div>
       </div>
 
-      <!-- Interrupted Session Resume Banner -->
       <div class="resume-card hidden" id="resume-card">
         <div class="resume-title">⏸ 中断したセッションがあります</div>
         <div class="resume-meta" id="resume-meta-text"></div>
@@ -1559,7 +1669,6 @@
           <label class="section-label">デッキ（パート・難易度）</label>
           <select id="home-deck"></select>
 
-          <!-- Multi-Deck Selection Panel -->
           <div class="multi-deck-panel hidden" id="multi-deck-panel">
             <div class="multi-deck-actions">
               <span id="multi-deck-count-label">選択中: 0デッキ</span>
@@ -1617,10 +1726,7 @@
           </div>
         </div>
 
-        <!-- Deck Progress Bar -->
         <div class="deck-progress-box" id="home-deck-progress"></div>
-
-        <!-- 5-Stage Mastery Grid -->
         <div class="mastery-grid" id="home-mastery-summary"></div>
 
         <button class="btn-primary" onclick="startQuiz()">学習を開始する</button>
@@ -1632,11 +1738,11 @@
       </div>
     </main>
 
-    <!-- RECORDS VIEW (学習記録・カレンダー・週/月集計) -->
+    <!-- RECORDS VIEW -->
     <main id="view-records" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
-          <span class="section-label" style="margin: 0;">📊 学習記録・カレンダー</span>
+          <span class="section-label" style="margin: 0;">📅 学習記録・カレンダー</span>
           <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
         </div>
 
@@ -1660,7 +1766,6 @@
           </div>
         </div>
 
-        <!-- Monthly Calendar -->
         <div class="cal-header">
           <button type="button" class="icon-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(-1)">◀</button>
           <span class="cal-month-title" id="cal-month-title">2026年12月</span>
@@ -1676,9 +1781,8 @@
           <span id="cal-detail-stats" style="color: var(--gold-dark);">解答 0問 ／ 新規定着 0語</span>
         </div>
 
-        <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
+        <hr style="border: none; border-top: 1px solid var(--platinum-border); margin: 14px 0;" />
 
-        <!-- Weekly / Monthly / Deck Progress Tabs -->
         <div class="dev-tabs" style="margin-bottom: 10px;">
           <button type="button" class="dev-tab active" id="agg-tab-week" onclick="switchRecordAggTab('week')">📅 週単位</button>
           <button type="button" class="dev-tab" id="agg-tab-month" onclick="switchRecordAggTab('month')">🗓 月単位</button>
@@ -1688,7 +1792,7 @@
       </div>
     </main>
 
-        <!-- STATS VIEW (統計: 通算 / デッキ別) -->
+    <!-- STATS VIEW (統計: 通算 / デッキ別円グラフ) -->
     <main id="view-stats" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
@@ -1720,12 +1824,17 @@
         </div>
 
         <div id="stats-panel-decks" class="hidden">
-          <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto;"></div>
+          <div class="mode-grid" style="margin-bottom: 10px;">
+            <button type="button" class="toggle-btn active" id="stats-deck-mode-enJa" onclick="setStatsDeckMode('enJa')">4択（英→日）</button>
+            <button type="button" class="toggle-btn" id="stats-deck-mode-jaEn" onclick="setStatsDeckMode('jaEn')">4択（日→英）</button>
+            <button type="button" class="toggle-btn" id="stats-deck-mode-writing" onclick="setStatsDeckMode('writing')">Writing</button>
+          </div>
+          <div id="stats-decks-list" class="pie-deck-grid" style="max-height: 380px; overflow-y: auto;"></div>
         </div>
       </div>
     </main>
 
-    <!-- STUDY LIST VIEW (全単語一覧 / 要チェック / 要復習 + 索引) -->
+    <!-- STUDY LIST VIEW -->
     <main id="view-list" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
@@ -1768,7 +1877,6 @@
           </div>
         </div>
 
-        <!-- 索引（インデックス）＆並び替え -->
         <div class="index-box">
           <div class="index-row">
             <select id="list-sort-order" onchange="renderStudyList()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 44%; flex-shrink: 0;">
@@ -1890,13 +1998,11 @@
           <button class="btn-secondary" onclick="showView('home')">タイトルへ戻る</button>
         </div>
 
-        <!-- 今回間違えた一覧 -->
         <div class="result-wrong-section hidden" id="result-wrong-section">
           <span class="section-label" style="margin-bottom: 8px;" id="result-wrong-title">📕 今回間違えた単語一覧</span>
           <div id="result-wrong-list" style="max-height: 300px; overflow-y: auto;"></div>
         </div>
 
-        <!-- 今回チェックを入れた一覧 -->
         <div class="result-wrong-section hidden" id="result-flagged-section">
           <span class="section-label" style="margin-bottom: 8px;" id="result-flagged-title">✓ 今回チェックを入れた単語一覧</span>
           <div id="result-flagged-list" style="max-height: 300px; overflow-y: auto;"></div>
@@ -1904,7 +2010,7 @@
       </div>
     </main>
 
-    <!-- SETTINGS VIEW (インポート / 初期化) -->
+    <!-- SETTINGS VIEW -->
     <main id="view-settings" class="hidden">
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -1917,7 +2023,6 @@
           <button class="dev-tab" id="settings-tab-init" onclick="switchSettingsSection('init')">🔄 初期化</button>
         </div>
 
-        <!-- SECTION 1: インポート -->
         <div id="settings-panel-import">
           <div class="sample-delete-notice" id="sample-delete-notice">
             ※ データ登録時、初期設定のサンプル単語は削除されます。
@@ -1972,7 +2077,7 @@
 
           <button class="btn-primary" onclick="importBulkWords()" style="margin-bottom: 18px;">一括登録を実行</button>
 
-          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
+          <hr style="border: none; border-top: 1px solid var(--platinum-border); margin: 14px 0;" />
 
           <label class="section-label">バックアップ書き出し・復元（JSON / 端末間引き継ぎ）</label>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
@@ -1983,7 +2088,7 @@
             </label>
           </div>
 
-          <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
+          <hr style="border: none; border-top: 1px solid var(--platinum-border); margin: 14px 0;" />
 
           <label class="section-label">単語の個別追加・編集・削除</label>
           <input type="hidden" id="edit-id" />
@@ -2029,7 +2134,6 @@
           <div id="dev-word-list" style="max-height: 280px; overflow-y: auto;"></div>
         </div>
 
-        <!-- SECTION 2: 初期化 -->
         <div id="settings-panel-init" class="hidden">
           <div class="init-box">
             <div class="init-title">学習データだけ初期化</div>
@@ -2113,7 +2217,6 @@
     const ALL_DECK_VALUE = "__ALL_DECKS__";
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
 
-    // 定着度レベル (0〜4) — 日本語ステータス統一
     const LEVEL_META = {
       0: { label: "未回答", short: "未回答", cls: "lv-0" },
       1: { label: "要復習", short: "要復習", cls: "lv-1" },
@@ -2257,6 +2360,7 @@
     let calSelectedDate = "";
     let recordAggMode = "week";
     let recDeckMode = "choice-en-ja";
+    let statsDeckMode = "enJa";
 
     let sessionQuestions = [];
     let currentIndex = 0;
@@ -2274,7 +2378,6 @@
     let countdownInterval = null;
     let countdownDeadline = 0;
 
-    // 日付ユーティリティ & 学習履歴（カレンダー用）・開始日管理
     function formatDateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
@@ -2410,7 +2513,6 @@
       }
     }
 
-    // 記録画面（カレンダー・週単位・月単位・学習開始日）
     function openRecords() {
       const now = new Date();
       calYear = now.getFullYear();
@@ -2661,9 +2763,8 @@
           const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
           const p1 = total > 0 ? (counts[1] / total) * 100 : 0;
 
-          const tierCls = getTierClass(pct);
           return `
-            <div class="rec-deck-row ${tierCls}">
+            <div class="rec-deck-row">
               <div class="rec-deck-top">
                 <span class="rec-deck-name">${escapeHtml(deckName)}</span>
                 <span class="rec-deck-val">${pct}%（${counts[4]}/${total}語）</span>
@@ -3259,7 +3360,7 @@
 
       const progressEl = document.getElementById("home-deck-progress");
       if (progressEl) {
-        progressEl.className = "deck-progress-box " + getTierClass(pct);
+        progressEl.className = "deck-progress-box";
         progressEl.innerHTML = `
           <div class="deck-progress-top">
             <span>定着完了率: ${pct}%（${mastered}/${total}語）</span>
@@ -4027,6 +4128,7 @@
       }
       saveStudyMeta();
       updateStreakBadges();
+
       let updatedLevel = 0;
       let newlyMastered = false;
       const modeKey = MODE_META[currentMode].key;
@@ -4664,7 +4766,7 @@
 
     function exportJSON() {
       const payload = {
-        version: 14,
+        version: 15,
         exportedAt: new Date().toISOString(),
         studyStartDate: getStudyStartDate(),
         studyHistory: loadStudyHistory(),
@@ -4840,7 +4942,6 @@
       }
     }
 
-    
     const STUDY_TIME_KEY = "my_vocab_active_study_sec_v1";
     const STREAK_KEY = "my_vocab_streak_v1";
 
@@ -4899,15 +5000,6 @@
       return `${fmtNum(h)}時間${m}分${s}秒`;
     }
 
-    function getTierClass(pct) {
-      const p = Number(pct) || 0;
-      if (p >= 100) return "tier-platinum";
-      if (p >= 90) return "tier-gold";
-      if (p >= 80) return "tier-silver";
-      if (p >= 60) return "tier-bronze";
-      return "";
-    }
-
     function updateStreakBadges() {
       const qBadge = document.getElementById("quiz-streak-badge");
       if (qBadge) qBadge.textContent = `🔥 ${fmtNum(currentCorrectStreak)}問連続`;
@@ -4929,6 +5021,47 @@
       document.getElementById("stats-panel-total").classList.toggle("hidden", !isTotal);
       document.getElementById("stats-panel-decks").classList.toggle("hidden", isTotal);
       renderStatsView();
+    }
+
+    function setStatsDeckMode(modeKey) {
+      statsDeckMode = modeKey;
+      ["enJa", "jaEn", "writing"].forEach(k => {
+        const btn = document.getElementById("stats-deck-mode-" + k);
+        if (btn) btn.classList.toggle("active", k === modeKey);
+      });
+      renderStatsView();
+    }
+
+    function buildDonutPieSvg(pct, uid) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const r = 34;
+      const c = 2 * Math.PI * r;
+      const offset = c * (1 - clamped / 100);
+      const gradId = `goldGrad_${uid}`;
+      return `
+        <svg width="86" height="86" viewBox="0 0 86 86">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f3d678" />
+              <stop offset="50%" stop-color="#c59b27" />
+              <stop offset="100%" stop-color="#9a7214" />
+            </linearGradient>
+          </defs>
+          <circle cx="43" cy="43" r="${r}" fill="none" stroke="#dfe2e8" stroke-width="10" />
+          <circle
+            cx="43"
+            cy="43"
+            r="${r}"
+            fill="none"
+            stroke="url(#${gradId})"
+            stroke-width="10"
+            stroke-linecap="round"
+            stroke-dasharray="${c.toFixed(2)}"
+            stroke-dashoffset="${offset.toFixed(2)}"
+            transform="rotate(-90 43 43)"
+          />
+        </svg>
+      `;
     }
 
     function renderStatsView() {
@@ -4976,33 +5109,34 @@
 
       const decksListEl = document.getElementById("stats-decks-list");
       const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
-      decksListEl.innerHTML = individualDecks.map(deckName => {
+      decksListEl.innerHTML = individualDecks.map((deckName, idx) => {
         const items = words.filter(w => (w.deck || "600点レベル") === deckName);
         let dC = 0;
         let dW = 0;
         let dMastered = 0;
         items.forEach(w => {
           const norm = normalizeWordRecord(w);
-          let hasLv4 = false;
-          ["enJa", "jaEn", "writing"].forEach(mk => {
-            if ((norm.levels[mk] || 0) === 4) hasLv4 = true;
-            const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
-            dC += Number(st.correct) || 0;
-            dW += Number(st.wrong) || 0;
-          });
-          if (hasLv4) dMastered++;
+          if ((norm.levels[statsDeckMode] || 0) === 4) dMastered++;
+          const st = (norm.stats && norm.stats[statsDeckMode]) || { correct: 0, wrong: 0 };
+          dC += Number(st.correct) || 0;
+          dW += Number(st.wrong) || 0;
         });
         const dAtt = dC + dW;
         const dAcc = dAtt > 0 ? Math.round((dC / dAtt) * 100) : 0;
-        const tierCls = getTierClass(dAcc);
+
         return `
-          <div class="rec-deck-row ${tierCls}">
-            <div class="rec-deck-top">
-              <span class="rec-deck-name">${escapeHtml(deckName)}</span>
-              <span class="rec-deck-val">正答率 ${dAcc}%（${fmtNum(dC)}/${fmtNum(dAtt)}問・定着${fmtNum(dMastered)}語）</span>
+          <div class="pie-deck-card">
+            <div class="pie-deck-title">${escapeHtml(deckName)}</div>
+            <div class="pie-svg-wrap">
+              ${buildDonutPieSvg(dAcc, `${statsDeckMode}_${idx}`)}
+              <div class="pie-center-text">
+                <span class="pie-pct">${dAcc}%</span>
+                <span class="pie-sub-lbl">正答率</span>
+              </div>
             </div>
-            <div class="deck-progress-track">
-              <div class="dp-seg-4" style="width: ${Math.min(100, dAcc)}%;"></div>
+            <div class="pie-deck-meta">
+              ${fmtNum(dC)}/${fmtNum(dAtt)}問正解<br/>
+              定着 ${fmtNum(dMastered)}/${fmtNum(items.length)}語
             </div>
           </div>
         `;
