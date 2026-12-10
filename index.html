@@ -85,7 +85,6 @@
       --lv4-bd: #1e5c48;
     }
 
-
     body.dark-mode .cal-detail-box,
     body.dark-mode .cal-pie-card,
     body.dark-mode .cal-log-item,
@@ -587,17 +586,19 @@
 
     .btn-secondary {
       width: 100%;
-      padding: 10px 8px;
+      max-width: 100%;
+      min-width: 0;
+      padding: 10px 10px;
       border: 1.5px solid var(--gold-border);
       border-radius: 10px;
       background: var(--card-bg);
       color: var(--gold-dark);
-      font-size: 0.85rem;
+      font-size: clamp(0.78rem, 3.2vw, 0.85rem);
       font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .btn-danger-outline {
@@ -677,6 +678,12 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
+    .expire-warn-card {
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
     .expire-warn-card.compact {
       background: var(--card-bg);
       border-color: var(--border-subtle);
@@ -685,7 +692,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     body.dark-mode .expire-warn-card.compact {
@@ -701,7 +709,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     body.dark-mode .expire-warn-card.completed {
@@ -713,6 +722,9 @@
       font-size: 0.7rem;
       font-weight: 800;
       color: var(--success);
+      min-width: 0;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .expire-warn-title {
@@ -730,13 +742,13 @@
     }
 
     .expire-warn-compact-text {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--text-sub);
+      flex: 1 1 180px;
       min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .expire-warn-btn {
@@ -1771,12 +1783,13 @@
     }
 
     .rec-stat-val {
-      font-size: clamp(0.88rem, 3.2vw, 1.05rem);
+      font-size: clamp(0.82rem, 3vw, 1.02rem);
       font-weight: 800;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
-      word-break: keep-all;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .start-date-bar {
@@ -1880,15 +1893,24 @@
       background: var(--bg-color);
       border: 1px solid var(--gold-border);
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 8px 10px;
       margin-top: 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-detail-box > div {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .cal-more-btn {
@@ -1911,6 +1933,9 @@
       font-size: 0.74rem;
       font-weight: 600;
       color: var(--text-main);
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .cal-detail-section-title {
@@ -1944,20 +1969,29 @@
       margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .cal-log-item > div:first-child {
+      flex: 1 1 160px;
+      min-width: 0;
     }
 
     .cal-log-word {
       font-weight: 800;
       font-size: 0.82rem;
       color: var(--text-main);
+      overflow-wrap: anywhere;
     }
 
     .cal-log-meaning {
       font-size: 0.72rem;
       color: var(--text-sub);
       margin-top: 1px;
+      overflow-wrap: anywhere;
     }
 
     .cal-log-meta {
@@ -1977,28 +2011,36 @@
 
     .cal-pie-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 6px;
+    }
+
+    @media (max-width: 420px) {
+      .cal-pie-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     .cal-pie-card {
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      padding: 6px 7px;
+      padding: 7px 8px;
       min-width: 0;
+      overflow: hidden;
     }
 
     .cal-pie-title {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--text-main);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      overflow-wrap: anywhere;
     }
 
     .cal-pie-empty {
-      font-size: 0.69rem;
+      font-size: 0.7rem;
       color: var(--text-sub);
       padding: 8px 0;
       text-align: center;
@@ -2007,7 +2049,7 @@
     .cal-pie-body {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
 
@@ -2018,20 +2060,22 @@
     }
 
     .cal-pie-legend {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
 
     .cal-pie-legend-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 4px;
-      font-size: 0.66rem;
-      line-height: 1.2;
+      font-size: 0.68rem;
+      line-height: 1.25;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
     .cal-pie-dot {
@@ -2042,17 +2086,16 @@
     }
 
     .cal-pie-lbl {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       font-weight: 700;
       color: var(--text-main);
+      overflow-wrap: anywhere;
     }
 
     .cal-pie-val {
       white-space: nowrap;
+      flex-shrink: 0;
       font-weight: 700;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
@@ -3470,8 +3513,8 @@
     }
 
     function getYesterdayKey() {
-      const d = new Date();
-      d.setDate(d.getDate() - 1);
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
       return formatDateKey(d);
     }
 
@@ -3669,11 +3712,12 @@
     }
 
     function formatDiffText(todayVal, yesterdayRecord, fieldKey, unit = "") {
-      if (!yesterdayRecord) {
+      if (!yesterdayRecord || typeof yesterdayRecord !== "object") {
         return { text: "(前日比: -)", html: "(前日比: -)", cls: "" };
       }
-      const prevVal = Number(yesterdayRecord[fieldKey]) || 0;
-      const diff = todayVal - prevVal;
+      const curNum = Math.round(Number(todayVal) || 0);
+      const prevVal = Math.round(Number(yesterdayRecord[fieldKey]) || 0);
+      const diff = curNum - prevVal;
       const compactVal = formatSignedCompactMetric(diff, unit);
       const exactVal = formatSignedExactMetric(diff, unit);
       const cls = diff > 0 ? "plus" : (diff < 0 ? "minus" : "");
@@ -3910,8 +3954,8 @@
 
       const detailKey = calSelectedDate || getTodayKey();
       const detailRec = history[detailKey] || { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0 };
-      const prevDateObj = new Date(detailKey + "T00:00:00");
-      prevDateObj.setDate(prevDateObj.getDate() - 1);
+      const [dy, dm, dd] = detailKey.split("-").map(Number);
+      const prevDateObj = new Date(dy, (dm || 1) - 1, (dd || 1) - 1);
       const prevDetailKey = formatDateKey(prevDateObj);
       const prevDetailRec = history[prevDetailKey] || null;
 
@@ -4141,12 +4185,42 @@
       saveCalReviewStats(st);
     }
 
+    function pruneOldCalReviewLapKeys(mapObj) {
+      if (!mapObj || typeof mapObj !== "object") return {};
+      const cutoff = getRetentionCutoffDateKey();
+      const cleaned = {};
+      Object.entries(mapObj).forEach(([k, v]) => {
+        const datePrefix = String(k).slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(datePrefix) && datePrefix < cutoff) return;
+        cleaned[k] = v;
+      });
+      return cleaned;
+    }
+
+    function resolveCalClearedPairSet(rawList, candidates) {
+      const rawDone = new Set(Array.isArray(rawList) ? rawList : []);
+      const allKeys = new Set(candidates.map(c => c.pairKey));
+      const doneSet = new Set();
+      rawDone.forEach(entry => {
+        if (allKeys.has(entry)) {
+          doneSet.add(entry);
+        } else {
+          candidates.forEach(c => {
+            if (c.wordObj.id === entry) doneSet.add(c.pairKey);
+          });
+        }
+      });
+      return doneSet;
+    }
+
     function loadCalReviewLapMap() {
       try {
         const raw = localStorage.getItem(CAL_REVIEW_LAP_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") return parsed;
+          if (parsed && typeof parsed === "object") {
+            return pruneOldCalReviewLapKeys(parsed);
+          }
         }
       } catch (e) {}
       return {};
@@ -4154,7 +4228,8 @@
 
     function saveCalReviewLapMap(mapObj) {
       try {
-        localStorage.setItem(CAL_REVIEW_LAP_KEY, JSON.stringify(mapObj));
+        const cleaned = pruneOldCalReviewLapKeys(mapObj);
+        localStorage.setItem(CAL_REVIEW_LAP_KEY, JSON.stringify(cleaned));
       } catch (e) {}
     }
 
@@ -4244,20 +4319,7 @@
       }
 
       const lapMap = loadCalReviewLapMap();
-      const rawDone = new Set(Array.isArray(lapMap[scopeKey]) ? lapMap[scopeKey] : []);
-      const allKeys = new Set(candidates.map(c => c.pairKey));
-
-      // Keep only valid cleared pairKeys for this date & scope (do NOT auto-reset on read!)
-      const doneSet = new Set();
-      rawDone.forEach(entry => {
-        if (allKeys.has(entry)) {
-          doneSet.add(entry);
-        } else {
-          candidates.forEach(c => {
-            if (c.wordObj.id === entry) doneSet.add(c.pairKey);
-          });
-        }
-      });
+      const doneSet = resolveCalClearedPairSet(lapMap[scopeKey], candidates);
 
       const remaining = candidates.filter(c => !doneSet.has(c.pairKey));
       const completedCount = doneSet.size;
