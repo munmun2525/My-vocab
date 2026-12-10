@@ -1,4 +1,4 @@
-const CACHE_NAME = "kin-vocab-cache-v50.0";
+const CACHE_NAME = "kin-vocab-cache-v51.0";
 const ASSETS = [
   "./",
   "./index.html",

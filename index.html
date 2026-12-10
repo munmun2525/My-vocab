@@ -1296,8 +1296,14 @@
       margin-top: 3px;
       font-size: 0.72rem;
       font-weight: 700;
-      opacity: 0.85;
+      color: var(--text-sub);
       line-height: 1.3;
+    }
+
+    .choice-btn.correct .choice-sub-note,
+    .choice-btn.wrong .choice-sub-note {
+      color: inherit;
+      opacity: 0.85;
     }
 
     .feedback-box {
@@ -2133,6 +2139,8 @@
               <option value="default">並び: 標準</option>
               <option value="alpha">並び: A→Z順</option>
               <option value="weak">並び: 苦手順</option>
+              <option value="acc-asc">並び: 正答率低い順</option>
+              <option value="attempts-desc">並び: 解答数多い順</option>
             </select>
             <div class="index-strip" id="list-range-index"></div>
           </div>
@@ -4794,10 +4802,27 @@
       const priorityRank = { 1: 0, 2: 1, 3: 2, 0: 3, 4: 4 };
       if (listMode === "any") {
         return Math.min(
-          ...["choice-en-ja", "choice-ja-en", "spell"].map(m => priorityRank[getWordLevelForMode(w, m)] ?? 3)
+          ...["choice-en-ja", "choice-ja-en", "listening", "spell"].map(m => priorityRank[getWordLevelForMode(w, m)] ?? 3)
         );
       }
       return priorityRank[getWordLevelForMode(w, listMode)] ?? 3;
+    }
+
+    function getModeStatsForList(w, listMode) {
+      const norm = normalizeWordRecord(w);
+      const modeKeys = listMode === "any"
+        ? ["enJa", "jaEn", "listening", "writing"]
+        : [MODE_META[listMode] ? MODE_META[listMode].key : "enJa"];
+      let correct = 0;
+      let wrong = 0;
+      modeKeys.forEach(mk => {
+        const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
+        correct += Number(st.correct) || 0;
+        wrong += Number(st.wrong) || 0;
+      });
+      const total = correct + wrong;
+      const rate = total > 0 ? correct / total : null;
+      return { correct, wrong, total, rate };
     }
 
     function getFilteredStudyList() {
@@ -4866,6 +4891,24 @@
           const ra = getWeakRankForList(a, listMode);
           const rb = getWeakRankForList(b, listMode);
           if (ra !== rb) return ra - rb;
+          return (a.csvOrder || 0) - (b.csvOrder || 0);
+        });
+      } else if (sortOrder === "acc-asc") {
+        list.sort((a, b) => {
+          const sa = getModeStatsForList(a, listMode);
+          const sb = getModeStatsForList(b, listMode);
+          if (sa.total === 0 && sb.total === 0) return (a.csvOrder || 0) - (b.csvOrder || 0);
+          if (sa.total === 0) return 1;
+          if (sb.total === 0) return -1;
+          if (sa.rate !== sb.rate) return sa.rate - sb.rate;
+          if (sa.wrong !== sb.wrong) return sb.wrong - sa.wrong;
+          return (a.csvOrder || 0) - (b.csvOrder || 0);
+        });
+      } else if (sortOrder === "attempts-desc") {
+        list.sort((a, b) => {
+          const sa = getModeStatsForList(a, listMode);
+          const sb = getModeStatsForList(b, listMode);
+          if (sa.total !== sb.total) return sb.total - sa.total;
           return (a.csvOrder || 0) - (b.csvOrder || 0);
         });
       } else if (sortOrder === "num") {
@@ -6298,6 +6341,8 @@
               saveStudyMeta();
             }
             words = rawWords.map((w, idx) => normalizeWordRecord(w, idx));
+            localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+            updateBackupReminderUI();
             alert("データを上書き復元しました。");
           } else if (choice.trim() === "2") {
             words = words.filter(w => !Boolean(w.isSample) && !String(w.id || "").startsWith("sample-"));
@@ -6321,11 +6366,15 @@
               }
               saveStudyMeta();
             }
+            localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+            updateBackupReminderUI();
             alert(`統合完了：既存とマージ ${res.mergedCount} 語／新規追加 ${res.addedCount} 語`);
           } else if (choice.trim() === "3") {
             const baseOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1) + 1;
             const appended = rawWords.map((w, idx) => normalizeWordRecord(w, baseOrder + idx));
             words = [...words, ...appended];
+            localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+            updateBackupReminderUI();
             alert(`${appended.length} 語を追加しました。`);
           } else {
             alert("1〜3の番号を指定してください。");
