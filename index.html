@@ -49,20 +49,20 @@
     }
 
     body.dark-mode {
-      --bg-color: #0f1115;
-      --card-bg: #171a21;
-      --text-main: #eef1f5;
-      --text-sub: #9aa3b2;
-      --gold-primary: #d4af37;
-      --gold-light: #2b2412;
-      --gold-border: #8c6d1f;
-      --gold-dark: #f3d26b;
-      --success: #34d399;
-      --success-bg: #102a22;
-      --danger: #f87171;
-      --danger-bg: #2b1417;
-      --border-subtle: #282d38;
-      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --bg-color: #0d0f14;
+      --card-bg: #161922;
+      --text-main: #f3f5f8;
+      --text-sub: #b0b8c5;
+      --gold-primary: #e0b83d;
+      --gold-light: #2a2210;
+      --gold-border: #a17d24;
+      --gold-dark: #f7dc7c;
+      --success: #4ade80;
+      --success-bg: #112b20;
+      --danger: #fb7185;
+      --danger-bg: #2d141b;
+      --border-subtle: #323846;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 
       --lv0-bg: #222631;
       --lv0-fg: #9aa3b2;
@@ -83,6 +83,26 @@
       --lv4-bg: #102a22;
       --lv4-fg: #34d399;
       --lv4-bd: #1e5c48;
+    }
+
+
+    body.dark-mode .cal-detail-box,
+    body.dark-mode .cal-pie-card,
+    body.dark-mode .cal-log-item,
+    body.dark-mode .cal-mini-chip {
+      border-color: #363d4d;
+    }
+
+    body.dark-mode .btn-secondary {
+      background: #1d222e;
+      color: #f3f5f8;
+      border-color: #3a4254;
+    }
+
+    body.dark-mode .dev-tab.active {
+      background: var(--gold-primary);
+      color: #111318;
+      border-color: var(--gold-primary);
     }
 
     .theme-toggle-btn {
@@ -3740,9 +3760,100 @@
       renderCalendar();
     }
 
+    function getCurrentCalWrongGrouped(dateKey, modeTab) {
+      const history = loadStudyHistory();
+      const rec = history[dateKey];
+      const normalizedLogs = normalizeCalWrongLogs(rec);
+      const modeScopedLogs = modeTab === "all"
+        ? normalizedLogs
+        : normalizedLogs.filter(item => item.mode === modeTab);
+
+      const groupedMap = new Map();
+      modeScopedLogs.forEach(item => {
+        const key = `${item.id || item.word || ""}`;
+        if (!groupedMap.has(key)) {
+          groupedMap.set(key, {
+            id: item.id,
+            word: item.word,
+            meaning: item.meaning,
+            deck: item.deck,
+            modes: new Set(),
+            ngCount: 0,
+            liveWord: item.liveWord
+          });
+        }
+        const g = groupedMap.get(key);
+        g.ngCount += item.ngCount;
+        if (item.mode) g.modes.add(item.mode);
+      });
+
+      return Array.from(groupedMap.values())
+        .sort((a, b) => b.ngCount - a.ngCount);
+    }
+
+    function renderCalLogItemHtml(g) {
+      const modeOrderForTag = ["choice-en-ja", "choice-ja-en", "listening", "spell"];
+      const liveWord = (g.id && words.find(w => w.id === g.id)) || g.liveWord || null;
+      const isFlagged = Boolean(liveWord && liveWord.flagged);
+      const sortedModes = modeOrderForTag.filter(m => g.modes && g.modes.has(m));
+      const mLabel = sortedModes.length > 0
+        ? sortedModes.map(m => (MODE_META[m] && MODE_META[m].short) || m).join("・")
+        : "";
+
+      return `
+        <div class="cal-log-item">
+          <div style="min-width: 0;">
+            <div class="cal-log-word">
+              ${escapeHtml(g.word)}
+              <span class="cal-log-subtag">[${escapeHtml(mLabel)}${g.deck ? "・" + escapeHtml(g.deck) : ""}]</span>
+            </div>
+            <div class="cal-log-meaning">${escapeHtml(g.meaning)}</div>
+          </div>
+          <div class="cal-log-right">
+            <div class="cal-log-meta"><span class="cal-log-ng">× ${fmtNum(g.ngCount)}回</span></div>
+            <div class="cal-log-actions">
+              <button type="button" class="speak-btn" style="padding: 2px 6px; font-size: 0.68rem;" onclick="speakEnglishText(${JSON.stringify(g.word).replace(/"/g, "&quot;")})">🔊</button>
+              ${liveWord ? `<button type="button" class="flag-btn ${isFlagged ? "flagged" : ""}" style="padding: 2px 6px; font-size: 0.68rem;" onclick="toggleCalLogFlag('${liveWord.id}', this)"><span class="chk-box">✓</span><span>${isFlagged ? "チェック中" : "チェック"}</span></button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function showMoreCalDetailLogs() {
-      calDetailDisplayLimit += 50;
-      renderCalendar();
+      const dateKey = calSelectedDate || getTodayKey();
+      const wrongGrouped = getCurrentCalWrongGrouped(dateKey, calDetailModeTab);
+      const prevLimit = calDetailDisplayLimit;
+      const nextLimit = Math.min(prevLimit + 50, wrongGrouped.length);
+      calDetailDisplayLimit = nextLimit;
+
+      const listEl = document.getElementById("cal-log-list");
+      const moreWrapEl = document.getElementById("cal-log-more-wrap");
+      if (!listEl) {
+        renderCalendar();
+        return;
+      }
+
+      const sliceToAppend = wrongGrouped.slice(prevLimit, nextLimit);
+      if (sliceToAppend.length > 0) {
+        const scrollContainer = listEl.parentElement;
+        const prevScrollTop = scrollContainer ? scrollContainer.scrollTop : 0;
+        const prevWindowY = window.scrollY;
+        listEl.insertAdjacentHTML("beforeend", sliceToAppend.map(renderCalLogItemHtml).join(""));
+        if (scrollContainer) scrollContainer.scrollTop = prevScrollTop;
+        window.scrollTo(window.scrollX, prevWindowY);
+      }
+
+      if (moreWrapEl) {
+        if (nextLimit < wrongGrouped.length) {
+          moreWrapEl.innerHTML = `
+            <div class="list-more-caption">${fmtNum(nextLimit)} / ${fmtNum(wrongGrouped.length)} 語を表示中</div>
+            <button type="button" class="btn-secondary" style="width: auto; padding: 5px 14px; font-size: 0.73rem;" onclick="showMoreCalDetailLogs()">さらに表示</button>
+          `;
+        } else {
+          moreWrapEl.innerHTML = `<div class="list-more-caption">全 ${fmtNum(wrongGrouped.length)} 語を表示中</div>`;
+        }
+      }
     }
 
     function setCalDetailLogFilter(flt) {
@@ -3792,31 +3903,117 @@
         });
     }
 
-    function startReviewFromCalDate(dateKey, modeTab) {
-      const history = loadStudyHistory();
-      const rec = history[dateKey];
-      const normalized = normalizeCalWrongLogs(rec);
-      const filtered = normalized.filter(item => {
-        if (modeTab && modeTab !== "all" && item.mode !== modeTab) return false;
-        return true;
-      });
-      if (filtered.length === 0) return;
+    const CAL_REVIEW_LAP_KEY = "penglish_cal_review_lap_v1";
+    const CAL_REVIEW_BATCH_SIZE = 20;
 
-      const uniqueIds = [...new Set(filtered.map(i => i.id).filter(Boolean))];
-      let pool = words.filter(w => uniqueIds.includes(w.id));
-      if (pool.length === 0) {
-        const wordSet = new Set(filtered.map(i => (i.word || "").toLowerCase()));
-        pool = words.filter(w => wordSet.has((w.word || "").toLowerCase()));
+    function loadCalReviewLapMap() {
+      try {
+        const raw = localStorage.getItem(CAL_REVIEW_LAP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveCalReviewLapMap(mapObj) {
+      try {
+        localStorage.setItem(CAL_REVIEW_LAP_KEY, JSON.stringify(mapObj));
+      } catch (e) {}
+    }
+
+    function resolveReviewWordsFromGrouped(groupedList) {
+      const byId = new Map();
+      const byWord = new Map();
+      words.forEach(w => {
+        if (w.id) byId.set(w.id, w);
+        if (w.word) byWord.set(String(w.word).toLowerCase(), w);
+      });
+
+      const seenWordIds = new Set();
+      const resolved = [];
+      groupedList.forEach(g => {
+        const wObj = (g.id && byId.get(g.id))
+          || g.liveWord
+          || (g.word && byWord.get(String(g.word).toLowerCase()))
+          || null;
+        if (!wObj || seenWordIds.has(wObj.id)) return;
+        seenWordIds.add(wObj.id);
+        resolved.push({ wordObj: wObj, ngCount: Number(g.ngCount) || 1 });
+      });
+      return resolved;
+    }
+
+    function getCalReviewBatchPlan(dateKey, modeTab) {
+      const grouped = getCurrentCalWrongGrouped(dateKey, modeTab);
+      const candidates = resolveReviewWordsFromGrouped(grouped);
+      const totalCount = candidates.length;
+      if (totalCount === 0) {
+        return { totalCount: 0, remainingCount: 0, batchWords: [], scopeKey: `${dateKey}__${modeTab || "all"}`, isNewLap: false };
       }
-      if (pool.length === 0) {
+
+      const scopeKey = `${dateKey}__${modeTab || "all"}`;
+      const lapMap = loadCalReviewLapMap();
+      let doneSet = new Set(Array.isArray(lapMap[scopeKey]) ? lapMap[scopeKey] : []);
+      const allIds = candidates.map(c => c.wordObj.id);
+      doneSet = new Set([...doneSet].filter(id => allIds.includes(id)));
+
+      let isNewLap = false;
+      let remaining = candidates.filter(c => !doneSet.has(c.wordObj.id));
+      if (remaining.length === 0) {
+        doneSet = new Set();
+        remaining = candidates;
+        isNewLap = true;
+      }
+
+      // Prioritize higher mistake counts with light shuffle within same mistake count
+      const byNg = new Map();
+      remaining.forEach(item => {
+        const k = item.ngCount;
+        if (!byNg.has(k)) byNg.set(k, []);
+        byNg.get(k).push(item.wordObj);
+      });
+      const orderedPool = [];
+      Array.from(byNg.keys())
+        .sort((a, b) => b - a)
+        .forEach(k => {
+          orderedPool.push(...shuffle(byNg.get(k)));
+        });
+
+      const batchWords = orderedPool.slice(0, CAL_REVIEW_BATCH_SIZE);
+      return {
+        totalCount,
+        remainingCount: remaining.length,
+        batchWords,
+        scopeKey,
+        isNewLap
+      };
+    }
+
+    function startReviewFromCalDate(dateKey, modeTab) {
+      const plan = getCalReviewBatchPlan(dateKey, modeTab);
+      if (plan.totalCount === 0) return;
+      if (plan.batchWords.length === 0) {
         alert("復習対象の単語データが現在の単語帳に見つかりませんでした。");
         return;
       }
 
+      const lapMap = loadCalReviewLapMap();
+      const nextDone = new Set(Array.isArray(lapMap[plan.scopeKey]) ? lapMap[plan.scopeKey] : []);
+      if (plan.isNewLap) {
+        nextDone.clear();
+      }
+      plan.batchWords.forEach(w => {
+        if (w && w.id) nextDone.add(w.id);
+      });
+      lapMap[plan.scopeKey] = Array.from(nextDone);
+      saveCalReviewLapMap(lapMap);
+
       if (modeTab && modeTab !== "all" && MODE_META[modeTab]) {
         setMode(modeTab);
       }
-      startQuiz(shuffle(pool), { type: "custom", ids: pool.map(w => w.id) });
+      startQuiz(shuffle(plan.batchWords), { type: "custom", ids: plan.batchWords.map(w => w.id) });
     }
 
     function buildPieChartHtml(title, entries, palette) {
@@ -3947,81 +4144,38 @@
         ? normalizedLogs
         : normalizedLogs.filter(item => item.mode === calDetailModeTab);
 
-      // Group by word across all modes when viewing "all", or within selected mode
-      const groupedMap = new Map();
-      modeScopedLogs.forEach(item => {
-        const key = `${item.id || item.word || ""}`;
-        if (!groupedMap.has(key)) {
-          groupedMap.set(key, {
-            id: item.id,
-            word: item.word,
-            meaning: item.meaning,
-            deck: item.deck,
-            modes: new Set(),
-            ngCount: 0,
-            liveWord: item.liveWord
-          });
-        }
-        const g = groupedMap.get(key);
-        g.ngCount += item.ngCount;
-        if (item.mode) g.modes.add(item.mode);
-      });
-
-      const wrongGrouped = Array.from(groupedMap.values())
-        .sort((a, b) => b.ngCount - a.ngCount);
-
-      const totalWrongAttempts = wrongGrouped.reduce((sum, g) => sum + g.ngCount, 0);
+      const wrongGrouped = getCurrentCalWrongGrouped(dateKey, calDetailModeTab);
       const visibleGrouped = wrongGrouped.slice(0, calDetailDisplayLimit);
       const hasMoreLogs = visibleGrouped.length < wrongGrouped.length;
 
       const isExpired = isDateOlderThan30Days(dateKey) && wrongGrouped.length === 0;
 
-      const modeOrderForTag = ["choice-en-ja", "choice-ja-en", "listening", "spell"];
-
       const logRowsHtml = visibleGrouped.length > 0
-        ? visibleGrouped.map(g => {
-            const liveWord = g.liveWord;
-            const isFlagged = Boolean(liveWord && liveWord.flagged);
-            const sortedModes = modeOrderForTag.filter(m => g.modes.has(m));
-            const mLabel = sortedModes.length > 0
-              ? sortedModes.map(m => (MODE_META[m] && MODE_META[m].short) || m).join("・")
-              : "";
-
-            return `
-              <div class="cal-log-item">
-                <div style="min-width: 0;">
-                  <div class="cal-log-word">
-                    ${escapeHtml(g.word)}
-                    <span class="cal-log-subtag">[${escapeHtml(mLabel)}${g.deck ? "・" + escapeHtml(g.deck) : ""}]</span>
-                  </div>
-                  <div class="cal-log-meaning">${escapeHtml(g.meaning)}</div>
-                </div>
-                <div class="cal-log-right">
-                  <div class="cal-log-meta"><span class="cal-log-ng">× ${fmtNum(g.ngCount)}回</span></div>
-                  <div class="cal-log-actions">
-                    <button type="button" class="speak-btn" style="padding: 2px 6px; font-size: 0.68rem;" onclick="speakEnglishText(${JSON.stringify(g.word).replace(/"/g, "&quot;")})">🔊</button>
-                    ${liveWord ? `<button type="button" class="flag-btn ${isFlagged ? "flagged" : ""}" style="padding: 2px 6px; font-size: 0.68rem;" onclick="toggleCalLogFlag('${liveWord.id}', this)"><span class="chk-box">✓</span><span>${isFlagged ? "チェック中" : "チェック"}</span></button>` : ""}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("")
+        ? visibleGrouped.map(renderCalLogItemHtml).join("")
         : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 6px 0;">${
             isExpired
               ? "間違えた単語ログは直近30日分のみ保持しています（円グラフの学習内訳は全期間保持されます）"
               : "この日の間違いログはありません"
           }</div>`;
 
-      const moreLogsHtml = hasMoreLogs
-        ? `<div class="list-more-wrap" style="margin-top: 6px;">
-             <div class="list-more-caption">${fmtNum(visibleGrouped.length)} / ${fmtNum(wrongGrouped.length)} 語を表示中</div>
-             <button type="button" class="btn-secondary" style="width: auto; padding: 5px 14px; font-size: 0.73rem;" onclick="showMoreCalDetailLogs()">さらに表示</button>
-           </div>`
+      const moreLogsHtml = wrongGrouped.length > 0
+        ? `<div class="list-more-wrap" id="cal-log-more-wrap" style="margin-top: 6px;">${
+            hasMoreLogs
+              ? `<div class="list-more-caption">${fmtNum(visibleGrouped.length)} / ${fmtNum(wrongGrouped.length)} 語を表示中</div>
+                 <button type="button" class="btn-secondary" style="width: auto; padding: 5px 14px; font-size: 0.73rem;" onclick="showMoreCalDetailLogs()">さらに表示</button>`
+              : `<div class="list-more-caption">全 ${fmtNum(wrongGrouped.length)} 語を表示中</div>`
+          }</div>`
         : "";
 
-      const retryBtnHtml = wrongGrouped.length > 0
-        ? `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違い（${fmtNum(wrongGrouped.length)}語 / 計${fmtNum(totalWrongAttempts)}回）を復習する</button>`
-        : "";
+      const reviewPlan = getCalReviewBatchPlan(dateKey, calDetailModeTab);
+      let retryBtnHtml = "";
+      if (reviewPlan.totalCount > 0) {
+        const nextNum = reviewPlan.batchWords.length;
+        const statusNote = reviewPlan.isNewLap
+          ? `1周完了・2周目へ（全${fmtNum(reviewPlan.totalCount)}語から${fmtNum(nextNum)}問）`
+          : `未出題${fmtNum(reviewPlan.remainingCount)}語から${fmtNum(nextNum)}問（全${fmtNum(reviewPlan.totalCount)}語）`;
+        retryBtnHtml = `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違いを復習（${statusNote}）</button>`;
+      }
 
       panel.innerHTML = `
         <div class="cal-detail-section-title">学習内訳グラフ</div>
@@ -4031,7 +4185,7 @@
         <div class="cal-mode-tabs">${modeTabsHtml}</div>
 
         <div class="cal-detail-section-title">間違えた単語（${escapeHtml(dateKey.replace(/-/g, "/"))}・${fmtNum(wrongGrouped.length)}語）</div>
-        <div style="max-height: 230px; overflow-y: auto;">${logRowsHtml}${moreLogsHtml}</div>
+        <div style="max-height: 230px; overflow-y: auto;"><div id="cal-log-list">${logRowsHtml}</div>${moreLogsHtml}</div>
         ${retryBtnHtml}
       `;
     }
