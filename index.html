@@ -1680,6 +1680,90 @@
       flex-wrap: wrap;
     }
 
+    .cal-more-btn {
+      margin-top: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-dark);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      width: auto;
+      align-self: flex-start;
+    }
+
+    .cal-detail-panel {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .cal-detail-section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin: 8px 0 4px;
+    }
+
+    .cal-mini-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cal-mini-chip {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cal-log-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-log-word {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .cal-log-meaning {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+      margin-top: 1px;
+    }
+
+    .cal-log-meta {
+      text-align: right;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cal-log-ng {
+      color: var(--danger);
+    }
+
+    .cal-log-ok {
+      color: var(--success);
+    }
+
     .agg-row {
       border: 1px solid var(--border-subtle);
       background: var(--bg-color);
@@ -2050,8 +2134,10 @@
               <span id="cal-detail-date">-</span>
               <span id="cal-detail-time" style="font-size: 0.74rem; color: var(--gold-dark); font-variant-numeric: tabular-nums;">⏱ 勉強時間: 0分0秒</span>
             </div>
-            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: 0.78rem;">解答 0問 ／ 新規定着 0語</div>
+            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: 0.78rem;">解答 0問（正 0 / 誤 0）</div>
             <div id="cal-detail-breakdown" style="font-size: 0.72rem; color: var(--text-sub); font-weight: 700;">内訳: -</div>
+            <button type="button" class="cal-more-btn" id="cal-detail-more-btn" onclick="toggleCalendarDetailPanel()">🔍 詳しく見る</button>
+            <div class="cal-detail-panel hidden" id="cal-detail-panel"></div>
           </div>
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
@@ -2728,6 +2814,8 @@
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
     let calSelectedDate = "";
+    let calDetailExpanded = false;
+    let calDetailLogTab = "wrong";
     let recordMainTab = "calendar";
     let recordAggMode = "week";
     let statsSubTab = "total";
@@ -3087,26 +3175,55 @@
       } catch (e) {}
     }
 
-    function incrementDailyStats(newlyMastered, isCorrect = true, newLevel = 0) {
+    function incrementDailyStats(newlyMastered, isCorrect = true, newLevel = 0, wordObj = null) {
       const today = getTodayKey();
       getStudyStartDate();
       const history = loadStudyHistory();
       if (!history[today]) {
-        history[today] = { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0 };
+        history[today] = {
+          answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0,
+          byMode: {}, byDeck: {}, logs: []
+        };
       }
-      history[today].answered = (Number(history[today].answered) || 0) + 1;
+      const rec = history[today];
+      rec.answered = (Number(rec.answered) || 0) + 1;
       if (isCorrect) {
-        history[today].correct = (Number(history[today].correct) || 0) + 1;
+        rec.correct = (Number(rec.correct) || 0) + 1;
       } else {
-        history[today].wrong = (Number(history[today].wrong) || 0) + 1;
+        rec.wrong = (Number(rec.wrong) || 0) + 1;
       }
       if (newlyMastered) {
-        history[today].mastered = (Number(history[today].mastered) || 0) + 1;
+        rec.mastered = (Number(rec.mastered) || 0) + 1;
       } else if (isCorrect && newLevel === 3) {
-        history[today].lv3 = (Number(history[today].lv3) || 0) + 1;
+        rec.lv3 = (Number(rec.lv3) || 0) + 1;
       } else if (isCorrect && newLevel === 2) {
-        history[today].lv2 = (Number(history[today].lv2) || 0) + 1;
+        rec.lv2 = (Number(rec.lv2) || 0) + 1;
       }
+
+      if (!rec.byMode || typeof rec.byMode !== "object") rec.byMode = {};
+      rec.byMode[currentMode] = (Number(rec.byMode[currentMode]) || 0) + 1;
+
+      const deckLabel = (wordObj && wordObj.deck) ? wordObj.deck : "600点レベル";
+      if (!rec.byDeck || typeof rec.byDeck !== "object") rec.byDeck = {};
+      rec.byDeck[deckLabel] = (Number(rec.byDeck[deckLabel]) || 0) + 1;
+
+      if (!Array.isArray(rec.logs)) rec.logs = [];
+      if (wordObj) {
+        rec.logs.push({
+          id: wordObj.id || "",
+          word: wordObj.word || "",
+          meaning: wordObj.meaning || "",
+          deck: deckLabel,
+          mode: currentMode,
+          ok: Boolean(isCorrect),
+          mastered: Boolean(newlyMastered),
+          lv: Number(newLevel) || 0
+        });
+        if (rec.logs.length > 400) {
+          rec.logs = rec.logs.slice(-400);
+        }
+      }
+
       saveStudyHistory(history);
       renderDailyBar();
     }
@@ -3360,15 +3477,96 @@
       const wrgHtml = renderTogglableMetricHtml(formatCompactMetric(wrgCnt, ""), fmtNum(wrgCnt));
       const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(masCnt, "語"), `${fmtNum(masCnt)}語`);
 
+      const accRate = ansCnt > 0 ? `${Math.round((corCnt / ansCnt) * 1000) / 10}%` : "-";
+
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
       document.getElementById("cal-detail-time").textContent = `⏱ 勉強時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").innerHTML =
-        `解答 ${ansMainHtml}（正解 ${corHtml} / 不正解 ${wrgHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
+        `解答 ${ansMainHtml}（正 ${corHtml} / 誤 ${wrgHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
 
       document.getElementById("cal-detail-breakdown").innerHTML =
         ansCnt > 0
-          ? `新規定着: 定着完了 +${masMainHtml} <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
+          ? `新規定着: 定着完了 +${masMainHtml}（正答率 ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
           : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
+
+      renderCalendarDetailPanel(detailKey, detailRec);
+    }
+
+    function toggleCalendarDetailPanel() {
+      calDetailExpanded = !calDetailExpanded;
+      renderCalendar();
+    }
+
+    function setCalDetailLogTab(tab) {
+      calDetailLogTab = tab;
+      renderCalendar();
+    }
+
+    function renderCalendarDetailPanel(dateKey, rec) {
+      const btn = document.getElementById("cal-detail-more-btn");
+      const panel = document.getElementById("cal-detail-panel");
+      if (!btn || !panel) return;
+      btn.textContent = calDetailExpanded ? "▲ 詳しく見るを閉じる" : "🔍 詳しく見る";
+      panel.classList.toggle("hidden", !calDetailExpanded);
+      if (!calDetailExpanded) return;
+
+      const byMode = (rec && rec.byMode) || {};
+      const modeEntries = Object.entries(byMode).filter(([, c]) => (Number(c) || 0) > 0);
+      const modeHtml = modeEntries.length > 0
+        ? modeEntries.map(([mKey, cnt]) => {
+            const label = (MODE_META[mKey] && MODE_META[mKey].short) || mKey;
+            return `<span class="cal-mini-chip">${escapeHtml(label)}: ${fmtNum(cnt)}問</span>`;
+          }).join("")
+        : `<span style="color: var(--text-sub); font-size: 0.71rem;">形式別内訳は今後の学習分から記録されます</span>`;
+
+      const byDeck = (rec && rec.byDeck) || {};
+      const deckEntries = Object.entries(byDeck).filter(([, c]) => (Number(c) || 0) > 0);
+      const deckHtml = deckEntries.length > 0
+        ? deckEntries.map(([dName, cnt]) => `<span class="cal-mini-chip">${escapeHtml(dName)}: ${fmtNum(cnt)}問</span>`).join("")
+        : `<span style="color: var(--text-sub); font-size: 0.71rem;">デッキ別内訳は今後の学習分から記録されます</span>`;
+
+      const logs = Array.isArray(rec && rec.logs) ? rec.logs : [];
+      const wrongLogs = logs.filter(item => !item.ok);
+      const masteredLogs = logs.filter(item => item.mastered);
+
+      let activeLogs = logs;
+      if (calDetailLogTab === "wrong") activeLogs = wrongLogs;
+      else if (calDetailLogTab === "mastered") activeLogs = masteredLogs;
+
+      const logRowsHtml = activeLogs.length > 0
+        ? activeLogs.slice().reverse().slice(0, 80).map(item => {
+            const mLabel = (MODE_META[item.mode] && MODE_META[item.mode].short) || item.mode || "";
+            const statusText = item.mastered
+              ? `<span class="cal-log-ok">✨ 定着完了</span>`
+              : (item.ok ? `<span class="cal-log-ok">○ 正解</span>` : `<span class="cal-log-ng">× 不正解</span>`);
+            return `
+              <div class="cal-log-item">
+                <div style="min-width: 0;">
+                  <div class="cal-log-word">${escapeHtml(item.word || "-")} <span style="font-size:0.68rem;color:var(--text-sub);">[${escapeHtml(item.deck || "")}]</span></div>
+                  <div class="cal-log-meaning">${escapeHtml(item.meaning || "")}</div>
+                </div>
+                <div class="cal-log-meta">
+                  <div>${statusText}</div>
+                  <div style="color:var(--text-sub);">${escapeHtml(mLabel)}</div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 4px 0;">該当する単語ログはありません</div>`;
+
+      panel.innerHTML = `
+        <div class="cal-detail-section-title">形式別内訳</div>
+        <div class="cal-mini-chips">${modeHtml}</div>
+        <div class="cal-detail-section-title">デッキ別内訳</div>
+        <div class="cal-mini-chips">${deckHtml}</div>
+        <div class="cal-detail-section-title">単語ログ（${escapeHtml(dateKey.replace(/-/g, "/"))}）</div>
+        <div class="row-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:6px;">
+          <button type="button" class="dev-tab ${calDetailLogTab === "wrong" ? "active" : ""}" style="padding:4px 6px; font-size:0.7rem;" onclick="setCalDetailLogTab('wrong')">× 間違い (${wrongLogs.length})</button>
+          <button type="button" class="dev-tab ${calDetailLogTab === "mastered" ? "active" : ""}" style="padding:4px 6px; font-size:0.7rem;" onclick="setCalDetailLogTab('mastered')">✨ 定着 (${masteredLogs.length})</button>
+          <button type="button" class="dev-tab ${calDetailLogTab === "all" ? "active" : ""}" style="padding:4px 6px; font-size:0.7rem;" onclick="setCalDetailLogTab('all')">すべて (${logs.length})</button>
+        </div>
+        <div style="max-height: 190px; overflow-y: auto;">${logRowsHtml}</div>
+      `;
     }
 
     function getMondayOfDate(d) {
@@ -5843,7 +6041,7 @@
         saveWords();
       }
 
-      incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel);
+      incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
 
       if (isCorrect) {
         sessionScore++;
