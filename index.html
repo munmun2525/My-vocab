@@ -2134,7 +2134,7 @@
         </div>
 
         <div class="form-group" style="margin-bottom: 8px;">
-          <input type="text" id="list-search" placeholder="全単語から検索（番号・単語・品詞・意味）..." oninput="renderStudyList()" />
+          <input type="text" id="list-search" placeholder="全単語から検索（番号・単語・品詞・意味）..." oninput="resetListLimitAndRender()" />
         </div>
 
         <div class="form-group" style="margin-bottom: 8px;">
@@ -2143,7 +2143,7 @@
 
         <div class="row-2 form-group" id="list-mode-level-row" style="margin-bottom: 8px;">
           <div id="list-mode-filter-wrap">
-            <select id="list-mode-filter" onchange="renderStudyList()">
+            <select id="list-mode-filter" onchange="resetListLimitAndRender()">
               <option value="any">形式: 全形式（いずれか）</option>
               <option value="choice-en-ja">形式: 4択（英→日）</option>
               <option value="choice-ja-en">形式: 4択（日→英）</option>
@@ -2152,7 +2152,7 @@
             </select>
           </div>
           <div id="list-level-filter-wrap">
-            <select id="list-level-filter" onchange="renderStudyList()">
+            <select id="list-level-filter" onchange="resetListLimitAndRender()">
               <option value="all">状態: すべて</option>
               <option value="0">未回答</option>
               <option value="1">要復習（不正解）</option>
@@ -2165,17 +2165,12 @@
 
         <div class="index-box">
           <div class="index-row">
-            <select id="list-sort-order" onchange="onListFilterOrLimitChange()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 34%; flex-shrink: 0;">
+            <select id="list-sort-order" onchange="resetListLimitAndRender()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 44%; flex-shrink: 0;">
               <option value="default">並び: 標準</option>
               <option value="alpha">並び: A→Z順</option>
               <option value="weak">並び: 苦手順</option>
               <option value="acc-asc">並び: 正答率低い順</option>
               <option value="attempts-desc">並び: 解答数多い順</option>
-            </select>
-            <select id="list-page-size" onchange="onListFilterOrLimitChange()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 26%; flex-shrink: 0;">
-              <option value="50">50件</option>
-              <option value="100">100件</option>
-              <option value="all">全件</option>
             </select>
             <div class="index-strip" id="list-range-index"></div>
           </div>
@@ -4723,6 +4718,7 @@
 
     function onListDeckFilterChange() {
       listRangeFilter = "all";
+      listDisplayLimit = 50;
       renderStudyList();
     }
 
@@ -4731,8 +4727,6 @@
       listRangeFilter = "all";
       listAlphaFilter = "all";
       listDisplayLimit = 50;
-      const pageSel = document.getElementById("list-page-size");
-      if (pageSel) pageSel.value = "50";
       document.getElementById("list-search").value = "";
       populateListDeckDropdown();
       document.getElementById("list-deck-filter").value = ALL_DECK_VALUE;
@@ -4745,33 +4739,46 @@
       switchListTab(tab);
     }
 
-    function onListFilterOrLimitChange() {
-      const pageSel = document.getElementById("list-page-size");
-      if (pageSel) {
-        listDisplayLimit = pageSel.value === "all" ? Infinity : (Number(pageSel.value) || 50);
-      }
+    function resetListLimitAndRender() {
+      listDisplayLimit = 50;
       renderStudyList();
     }
 
     function showMoreStudyList() {
-      const pageSel = document.getElementById("list-page-size");
-      const step = pageSel && pageSel.value === "100" ? 100 : 50;
-      const cur = Number.isFinite(listDisplayLimit) ? listDisplayLimit : 50;
-      listDisplayLimit = cur + step;
+      listDisplayLimit += 50;
       renderStudyList();
     }
 
-    function toggleStudyListExample(id) {
+    function toggleStudyListExample(id, btnEl) {
+      const cardEl = btnEl ? btnEl.closest(".study-list-item") : null;
       if (expandedListExampleIds.has(id)) {
         expandedListExampleIds.delete(id);
+        if (cardEl && btnEl) {
+          btnEl.textContent = "▼ 例文を表示";
+          const exBox = cardEl.querySelector(".study-list-ex");
+          if (exBox) exBox.remove();
+          return;
+        }
       } else {
         expandedListExampleIds.add(id);
+        const w = words.find(item => item.id === id);
+        if (cardEl && btnEl && w && (w.exampleEn || w.exampleJa)) {
+          btnEl.textContent = "▲ 例文を閉じる";
+          const div = document.createElement("div");
+          div.className = "study-list-ex";
+          div.innerHTML =
+            (w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : "") +
+            (w.exampleJa ? `<div>${escapeHtml(w.exampleJa)}</div>` : "");
+          cardEl.appendChild(div);
+          return;
+        }
       }
       renderStudyList();
     }
 
     function switchListTab(tab) {
       currentListTab = tab;
+      listDisplayLimit = 50;
       ["all", "flagged", "wrong"].forEach(t => {
         document.getElementById("list-tab-" + t).classList.toggle("active", t === tab);
       });
@@ -4792,11 +4799,13 @@
 
     function setListRangeFilter(val) {
       listRangeFilter = listRangeFilter === val ? "all" : val;
+      listDisplayLimit = 50;
       renderStudyList();
     }
 
     function setListAlphaFilter(val) {
       listAlphaFilter = listAlphaFilter === val ? "all" : val;
+      listDisplayLimit = 50;
       renderStudyList();
     }
 
@@ -4996,7 +5005,7 @@
       document.getElementById("list-deck-title").textContent = `📚 ${deckLabel}一覧`;
 
       const list = getFilteredStudyList();
-      document.getElementById("list-count-label").textContent = `表示: ${list.length}語`;
+      document.getElementById("list-count-label").textContent = `該当: ${fmtNum(list.length)}語`;
       document.getElementById("list-quiz-btn").disabled = list.length === 0;
 
       const listModeSel = document.getElementById("list-mode-filter");
@@ -5047,12 +5056,12 @@
         const isExOpen = expandedListExampleIds.has(w.id);
         const exHtml = hasEx
           ? (isExOpen
-              ? `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}')">▲ 例文を閉じる</button>
+              ? `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}', this)">▲ 例文を閉じる</button>
                  <div class="study-list-ex">
                    ${w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : ""}
                    ${w.exampleJa ? `<div>${escapeHtml(w.exampleJa)}</div>` : ""}
                  </div>`
-              : `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}')">▼ 例文を表示</button>`)
+              : `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}', this)">▼ 例文を表示</button>`)
           : "";
 
         return `
@@ -5101,7 +5110,7 @@
     function flagAllInCurrentList() {
       const list = getFilteredStudyList().filter(w => !Boolean(w.flagged));
       if (list.length === 0) return;
-      if (!confirm(`現在表示中の未チェック ${list.length} 語にまとめてチェックを入れますか？`)) return;
+      if (!confirm(`絞り込み結果全体の未チェック ${fmtNum(list.length)} 語にまとめてチェックを入れますか？`)) return;
       const targetIds = new Set(list.map(w => w.id));
       words.forEach(w => {
         if (targetIds.has(w.id)) w.flagged = true;
@@ -5113,7 +5122,7 @@
     function unflagAllInCurrentList() {
       const list = getFilteredStudyList().filter(w => Boolean(w.flagged));
       if (list.length === 0) return;
-      if (!confirm(`現在表示中の ${list.length} 語のチェックを一括解除しますか？`)) return;
+      if (!confirm(`絞り込み結果全体の ${fmtNum(list.length)} 語のチェックを一括解除しますか？`)) return;
       const targetIds = new Set(list.map(w => w.id));
       words.forEach(w => {
         if (targetIds.has(w.id)) w.flagged = false;
