@@ -150,8 +150,8 @@
 
     .header-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
       width: 100%;
     }
 
@@ -160,8 +160,8 @@
       border: 1.5px solid var(--gold-border);
       color: var(--text-main);
       border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 0.78rem;
+      padding: 6px 6px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -170,6 +170,53 @@
       gap: 3px;
       white-space: nowrap;
       line-height: 1.2;
+      position: relative;
+    }
+
+    .header-tabs .icon-btn.nav-active {
+      background: var(--gold-light);
+      border-color: var(--gold-primary);
+      color: var(--gold-dark);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(197, 155, 39, 0.22);
+    }
+
+    .nav-badge-dot {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 1.5px solid #ffffff;
+    }
+
+    .list-quiz-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .list-quiz-mode-sel {
+      height: 30px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      width: auto;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold-border);
+      background: var(--card-bg);
+      color: var(--gold-dark);
     }
 
     .gold-card {
@@ -1601,10 +1648,11 @@
           <span class="brand-title">My Vocab</span>
         </div>
       </div>
-      <div class="header-tabs">
-        <button class="icon-btn" onclick="openRecords()">📊 記録</button>
-        <button class="icon-btn" onclick="openStudyList('all')">📚 一覧</button>
-        <button class="icon-btn" onclick="openSettings('import')">⚙️ 設定</button>
+      <div class="header-tabs" id="main-header-tabs">
+        <button class="icon-btn nav-active" id="nav-tab-home" onclick="showView('home')">🏠 ホーム</button>
+        <button class="icon-btn" id="nav-tab-records" onclick="openRecords()">📊 記録</button>
+        <button class="icon-btn" id="nav-tab-list" onclick="openStudyList('all')">📚 一覧</button>
+        <button class="icon-btn" id="nav-tab-settings" onclick="openSettings('import')">⚙️ 設定<span class="nav-badge-dot hidden" id="nav-backup-dot">!</span></button>
       </div>
     </header>
 
@@ -1713,7 +1761,6 @@
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
           <span class="section-label" style="margin: 0;">📊 記録</span>
-          <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
         </div>
 
         <div class="settings-menu-tabs" style="margin-bottom: 12px;">
@@ -1823,7 +1870,6 @@
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
           <span class="section-label" style="margin: 0;" id="list-deck-title">📚 全単語一覧</span>
-          <button class="icon-btn" style="font-size: 0.78rem; flex-shrink: 0;" onclick="showView('home')">戻る</button>
         </div>
 
         <div class="dev-tabs">
@@ -1877,12 +1923,17 @@
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap;">
           <span style="font-size: 0.78rem; color: var(--text-sub); font-weight: 700; white-space: nowrap;" id="list-count-label">0件</span>
-          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <div class="list-quiz-bar">
             <button type="button" class="btn-danger hidden" style="font-size: 0.74rem; padding: 4px 9px;" id="list-unflag-all-btn" onclick="unflagAllInCurrentList()">
               チェックを一括解除
             </button>
-            <button type="button" class="icon-btn" style="font-size: 0.78rem; padding: 4px 10px;" id="list-quiz-btn" onclick="startQuizFromList()">
-              ▶ このリストで出題
+            <select id="list-quiz-mode-select" class="list-quiz-mode-sel" aria-label="出題形式">
+              <option value="choice-en-ja">4択（英→日）</option>
+              <option value="choice-ja-en">4択（日→英）</option>
+              <option value="spell">Writing</option>
+            </select>
+            <button type="button" class="icon-btn" style="font-size: 0.76rem; padding: 5px 9px;" id="list-quiz-btn" onclick="startQuizFromList()">
+              ▶ 出題
             </button>
           </div>
         </div>
@@ -2006,7 +2057,6 @@
       <div class="gold-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <span class="section-label" style="margin: 0;">⚙️ 設定</span>
-          <button class="icon-btn" style="font-size: 0.78rem;" onclick="showView('home')">戻る</button>
         </div>
 
         <div class="settings-menu-tabs">
@@ -2071,6 +2121,7 @@
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
 
           <label class="section-label">バックアップ書き出し・復元（JSON / 端末間引き継ぎ）</label>
+          <div id="backup-reminder-box" class="sample-delete-notice hidden" style="margin-bottom: 8px;"></div>
           <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
             <button class="btn-secondary" onclick="exportJSON()">📤 JSONバックアップを書き出す</button>
             <label class="btn-secondary" style="text-align: center; display: block;">
@@ -2240,6 +2291,8 @@
     const STUDY_TIME_KEY = "my_vocab_active_study_sec_v1";
     const STREAK_KEY = "my_vocab_streak_v1";
     const LAP_DATA_KEY = "my_vocab_lap_data_v1";
+    const LAST_BACKUP_KEY = "my_vocab_last_backup_ts_v1";
+    const BACKUP_REMINDER_DAYS = 7;
     const ALL_DECK_VALUE = "__ALL_DECKS__";
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
 
@@ -2532,6 +2585,50 @@
       const m = Math.floor((sAll % 3600) / 60);
       const s = sAll % 60;
       return `${fmtNum(h)}時間${m}分${s}秒`;
+    }
+
+    function formatCompactStudyDuration(totalSec) {
+      const sAll = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sAll / 3600);
+      const m = Math.floor((sAll % 3600) / 60);
+      if (h > 0) return `${fmtNum(h)}時間${m}分`;
+      return `${m}分`;
+    }
+
+    function updateBackupReminderUI() {
+      const dotEl = document.getElementById("nav-backup-dot");
+      const boxEl = document.getElementById("backup-reminder-box");
+      const nonSampleCount = words.filter(w => !Boolean(w.isSample) && !String(w.id || "").startsWith("sample-")).length;
+      if (nonSampleCount === 0) {
+        if (dotEl) dotEl.classList.add("hidden");
+        if (boxEl) boxEl.classList.add("hidden");
+        return;
+      }
+
+      const lastTs = Number(localStorage.getItem(LAST_BACKUP_KEY)) || 0;
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      if (!lastTs) {
+        if (dotEl) dotEl.classList.remove("hidden");
+        if (boxEl) {
+          boxEl.textContent = "💡 まだJSONバックアップが作成されていません。データ保護のため書き出しをおすすめします。";
+          boxEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      const elapsedDays = Math.floor((now - lastTs) / dayMs);
+      if (elapsedDays >= BACKUP_REMINDER_DAYS) {
+        if (dotEl) dotEl.classList.remove("hidden");
+        if (boxEl) {
+          boxEl.textContent = `💡 前回のJSONバックアップから ${elapsedDays}日 経過しています。定期的な書き出しをおすすめします。`;
+          boxEl.classList.remove("hidden");
+        }
+      } else {
+        if (dotEl) dotEl.classList.add("hidden");
+        if (boxEl) boxEl.classList.add("hidden");
+      }
     }
 
     /* 達成率（定着完了率） */
@@ -2942,6 +3039,7 @@
 
           let ans = 0;
           let mas = 0;
+          let sec = 0;
           let days = 0;
 
           for (let i = 0; i < 7; i++) {
@@ -2951,9 +3049,11 @@
             if (history[k]) {
               const a = Number(history[k].answered) || 0;
               const m = Number(history[k].mastered) || 0;
+              const s = Number(history[k].seconds) || 0;
               if (a > 0) days++;
               ans += a;
               mas += m;
+              sec += s;
             }
           }
 
@@ -2962,7 +3062,7 @@
           rows.push(`
             <div class="agg-row">
               <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(days)}日）</span>
-              <span class="agg-stats">${fmtNum(ans)}問 ／ 定着+${fmtNum(mas)}語</span>
+              <span class="agg-stats">${fmtNum(ans)}問 ／ 定着+${fmtNum(mas)}語 ／ ⏱ ${formatCompactStudyDuration(sec)}</span>
             </div>
           `);
         }
@@ -2974,17 +3074,19 @@
         for (let m = 0; m < 6; m++) {
           const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
           const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-          monthMap[mk] = { ans: 0, mas: 0, days: 0 };
+          monthMap[mk] = { ans: 0, mas: 0, sec: 0, days: 0 };
         }
 
         Object.entries(history).forEach(([dateKey, rec]) => {
           const mk = dateKey.slice(0, 7);
-          if (!monthMap[mk]) monthMap[mk] = { ans: 0, mas: 0, days: 0 };
+          if (!monthMap[mk]) monthMap[mk] = { ans: 0, mas: 0, sec: 0, days: 0 };
           const a = Number(rec.answered) || 0;
           const m = Number(rec.mastered) || 0;
+          const s = Number(rec.seconds) || 0;
           if (a > 0) monthMap[mk].days++;
           monthMap[mk].ans += a;
           monthMap[mk].mas += m;
+          monthMap[mk].sec += s;
         });
 
         const sortedMonths = Object.keys(monthMap).sort().reverse();
@@ -2994,7 +3096,7 @@
           return `
             <div class="agg-row">
               <span class="agg-period">${y}年${Number(m)}月（${fmtNum(st.days)}日）</span>
-              <span class="agg-stats">${fmtNum(st.ans)}問 ／ 定着+${fmtNum(st.mas)}語</span>
+              <span class="agg-stats">${fmtNum(st.ans)}問 ／ 定着+${fmtNum(st.mas)}語 ／ ⏱ ${formatCompactStudyDuration(st.sec)}</span>
             </div>
           `;
         }).join("");
@@ -3505,6 +3607,7 @@
       renderResumeBanner();
       updateBulkPreview();
       updateSampleNotice();
+      updateBackupReminderUI();
       registerSW();
     }
 
@@ -3512,6 +3615,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
       updateHomeStats();
       updateSampleNotice();
+      updateBackupReminderUI();
     }
 
     function renderTimerControls() {
@@ -3555,11 +3659,24 @@
       }).join("");
     }
 
+    function updateHeaderNavActive(viewName) {
+      const tabsWrap = document.getElementById("main-header-tabs");
+      if (tabsWrap) {
+        const hideTabs = viewName === "quiz" || viewName === "result";
+        tabsWrap.classList.toggle("hidden", hideTabs);
+      }
+      ["home", "records", "list", "settings"].forEach(tab => {
+        const btn = document.getElementById("nav-tab-" + tab);
+        if (btn) btn.classList.toggle("nav-active", tab === viewName);
+      });
+    }
+
     function showView(viewName) {
       ["home", "records", "list", "quiz", "result", "settings"].forEach(v => {
         document.getElementById("view-" + v).classList.add("hidden");
       });
       document.getElementById("view-" + viewName).classList.remove("hidden");
+      updateHeaderNavActive(viewName);
 
       if (viewName !== "quiz") {
         commitActiveQuestionTiming();
@@ -3817,6 +3934,7 @@
       localStorage.removeItem(STUDY_TIME_KEY);
       localStorage.removeItem(STREAK_KEY);
       localStorage.removeItem(LAP_DATA_KEY);
+      localStorage.removeItem(LAST_BACKUP_KEY);
 
       activeStudySeconds = 0;
       currentCorrectStreak = 0;
@@ -4157,6 +4275,8 @@
       document.getElementById("list-mode-filter").value = "any";
       document.getElementById("list-level-filter").value = "all";
       document.getElementById("list-sort-order").value = "default";
+      const listModeSel = document.getElementById("list-quiz-mode-select");
+      if (listModeSel) listModeSel.value = currentMode;
       showView("list");
       switchListTab(tab);
     }
@@ -4424,6 +4544,10 @@
     function startQuizFromList() {
       const list = getFilteredStudyList();
       if (list.length === 0) return;
+      const listModeSel = document.getElementById("list-quiz-mode-select");
+      if (listModeSel && listModeSel.value) {
+        setMode(listModeSel.value);
+      }
       startQuiz(shuffle(list), { type: "custom", ids: list.map(w => w.id) });
     }
 
@@ -5559,6 +5683,7 @@
       document.getElementById("csv-file-status").textContent = "UTF-8 / Shift-JIS 対応・1行目ヘッダー自動スキップ・枝番(1.1等)対応";
       updateBulkPreview();
       alert(`完了：新規 ${added} 語／上書き ${overwritten} 語／スキップ ${skipped} 語`);
+      showView("home");
     }
 
     function exportJSON() {
@@ -5579,6 +5704,8 @@
       a.download = `my-vocab-backup-${getTodayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+      updateBackupReminderUI();
     }
 
     function mergeImportedWords(incomingList) {
@@ -5736,6 +5863,7 @@
           saveWords();
           renderDailyBar();
           renderWordList();
+          showView("home");
         } catch (err) {
           alert("JSONファイルの読み込みに失敗しました。");
         }
