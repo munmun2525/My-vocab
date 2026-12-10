@@ -3947,24 +3947,24 @@
         ? normalizedLogs
         : normalizedLogs.filter(item => item.mode === calDetailModeTab);
 
-      // Group by word (and mode when viewing "all")
+      // Group by word across all modes when viewing "all", or within selected mode
       const groupedMap = new Map();
       modeScopedLogs.forEach(item => {
-        const key = calDetailModeTab === "all"
-          ? `${item.id || item.word || ""}__${item.mode || ""}`
-          : `${item.id || item.word || ""}`;
+        const key = `${item.id || item.word || ""}`;
         if (!groupedMap.has(key)) {
           groupedMap.set(key, {
             id: item.id,
             word: item.word,
             meaning: item.meaning,
             deck: item.deck,
-            mode: item.mode,
+            modes: new Set(),
             ngCount: 0,
             liveWord: item.liveWord
           });
         }
-        groupedMap.get(key).ngCount += item.ngCount;
+        const g = groupedMap.get(key);
+        g.ngCount += item.ngCount;
+        if (item.mode) g.modes.add(item.mode);
       });
 
       const wrongGrouped = Array.from(groupedMap.values())
@@ -3976,11 +3976,16 @@
 
       const isExpired = isDateOlderThan30Days(dateKey) && wrongGrouped.length === 0;
 
+      const modeOrderForTag = ["choice-en-ja", "choice-ja-en", "listening", "spell"];
+
       const logRowsHtml = visibleGrouped.length > 0
         ? visibleGrouped.map(g => {
             const liveWord = g.liveWord;
             const isFlagged = Boolean(liveWord && liveWord.flagged);
-            const mLabel = (MODE_META[g.mode] && MODE_META[g.mode].short) || g.mode || "";
+            const sortedModes = modeOrderForTag.filter(m => g.modes.has(m));
+            const mLabel = sortedModes.length > 0
+              ? sortedModes.map(m => (MODE_META[m] && MODE_META[m].short) || m).join("・")
+              : "";
 
             return `
               <div class="cal-log-item">
