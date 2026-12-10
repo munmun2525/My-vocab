@@ -6178,14 +6178,35 @@
 
           const choice = prompt(
             `${rawWords.length} 件のデータを読み込みます。取り込み方法の番号を入力してください：\n` +
-            `1: 高い方の到達度で統合（マージ・PC/スマホ引き継ぎ推奨）\n` +
-            `2: 現在のデータを完全に上書き\n` +
+            `1: 現在のデータを完全に上書き（バックアップ復元・引き継ぎ推奨）\n` +
+            `2: 高い方の到達度で統合（マージ）\n` +
             `3: 既存データの後ろにそのまま追加`,
             "1"
           );
           if (!choice) return;
 
           if (choice.trim() === "1") {
+            if (!Array.isArray(parsed)) {
+              if (parsed.lapState) {
+                lapState = {
+                  laps: parsed.lapState.laps || {},
+                  masteredInLap: parsed.lapState.masteredInLap || {}
+                };
+                saveLapState();
+              }
+              if (parsed.studyHistory) saveStudyHistory(parsed.studyHistory);
+              if (parsed.studyStartDate) setStudyStartDate(parsed.studyStartDate);
+              if (typeof parsed.studySeconds === "number") activeStudySeconds = parsed.studySeconds;
+              if (parsed.streak) {
+                currentCorrectStreak = Number(parsed.streak.current) || 0;
+                bestCorrectStreak = Number(parsed.streak.best) || 0;
+                isBreakingRecord = Boolean(parsed.streak.breaking);
+              }
+              saveStudyMeta();
+            }
+            words = rawWords.map((w, idx) => normalizeWordRecord(w, idx));
+            alert("データを上書き復元しました。");
+          } else if (choice.trim() === "2") {
             words = words.filter(w => !Boolean(w.isSample) && !String(w.id || "").startsWith("sample-"));
             const res = mergeImportedWords(rawWords);
             if (!Array.isArray(parsed)) {
@@ -6208,27 +6229,6 @@
               saveStudyMeta();
             }
             alert(`統合完了：既存とマージ ${res.mergedCount} 語／新規追加 ${res.addedCount} 語`);
-          } else if (choice.trim() === "2") {
-            if (!Array.isArray(parsed)) {
-              if (parsed.lapState) {
-                lapState = {
-                  laps: parsed.lapState.laps || {},
-                  masteredInLap: parsed.lapState.masteredInLap || {}
-                };
-                saveLapState();
-              }
-              if (parsed.studyHistory) saveStudyHistory(parsed.studyHistory);
-              if (parsed.studyStartDate) setStudyStartDate(parsed.studyStartDate);
-              if (typeof parsed.studySeconds === "number") activeStudySeconds = parsed.studySeconds;
-              if (parsed.streak) {
-                currentCorrectStreak = Number(parsed.streak.current) || 0;
-                bestCorrectStreak = Number(parsed.streak.best) || 0;
-                isBreakingRecord = Boolean(parsed.streak.breaking);
-              }
-              saveStudyMeta();
-            }
-            words = rawWords.map((w, idx) => normalizeWordRecord(w, idx));
-            alert("データを上書き復元しました。");
           } else if (choice.trim() === "3") {
             const baseOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1) + 1;
             const appended = rawWords.map((w, idx) => normalizeWordRecord(w, baseOrder + idx));
