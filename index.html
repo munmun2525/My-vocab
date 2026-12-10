@@ -2513,6 +2513,10 @@
                 <div class="rec-stat-val" id="stats-streak-val">0問 / 0問</div>
                 <div style="margin-top: 4px;"><span class="record-breaking-badge hidden" id="stats-record-badge">✦ 記録更新中 ✦</span></div>
               </div>
+              <div class="rec-stat-card wide" id="stats-cal-review-card">
+                <div class="rec-stat-label">📕 カレンダー間違い復習 累計（通常学習・一覧復習とは別枠）</div>
+                <div class="rec-stat-val" id="stats-cal-review-val">解答 0問 / 正解クリア 0問（正答率 0.0%）</div>
+              </div>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
               <select id="stats-total-lap-select" onchange="onStatsTotalLapChange()">
@@ -3748,7 +3752,7 @@
       const dispDate = expiringKey.replace(/-/g, "/");
 
       card.classList.remove("hidden");
-      if (plan.lapCompleted) {
+      if (plan.doneEver || plan.lapCompleted) {
         card.classList.remove("compact");
         card.classList.add("completed");
         card.innerHTML = `
@@ -4101,7 +4105,40 @@
     }
 
     const CAL_REVIEW_LAP_KEY = "penglish_cal_review_lap_v1";
+    const CAL_REVIEW_STATS_KEY = "penglish_cal_review_stats_v1";
     const CAL_REVIEW_BATCH_SIZE = 20;
+
+    function loadCalReviewStats() {
+      try {
+        const raw = localStorage.getItem(CAL_REVIEW_STATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              answered: Number(parsed.answered) || 0,
+              correct: Number(parsed.correct) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { answered: 0, correct: 0 };
+    }
+
+    function saveCalReviewStats(statsObj) {
+      try {
+        localStorage.setItem(CAL_REVIEW_STATS_KEY, JSON.stringify({
+          answered: Number(statsObj && statsObj.answered) || 0,
+          correct: Number(statsObj && statsObj.correct) || 0
+        }));
+      } catch (e) {}
+    }
+
+    function incrementCalReviewStats(isCorrect) {
+      const st = loadCalReviewStats();
+      st.answered += 1;
+      if (isCorrect) st.correct += 1;
+      saveCalReviewStats(st);
+    }
 
     function loadCalReviewLapMap() {
       try {
@@ -4173,6 +4210,17 @@
         cur.add(pairKey);
         lapMap[k] = Array.from(cur);
       });
+
+      // Check if all items for `${dateKey}__all` have now been cleared at least once
+      const allCandidates = getCalReviewCandidates(dateKey, "all");
+      if (allCandidates.length > 0) {
+        const allDoneSet = new Set(Array.isArray(lapMap[`${dateKey}__all`]) ? lapMap[`${dateKey}__all`] : []);
+        const allCleared = allCandidates.every(c => allDoneSet.has(c.pairKey));
+        if (allCleared) {
+          lapMap[`${dateKey}__doneEver`] = true;
+        }
+      }
+
       saveCalReviewLapMap(lapMap);
     }
 
@@ -4186,6 +4234,7 @@
           completedCount: 0,
           remainingCount: 0,
           lapCompleted: false,
+          doneEver: false,
           batchItems: [],
           batchWords: [],
           scopeKey,
@@ -4212,6 +4261,7 @@
       const remaining = candidates.filter(c => !doneSet.has(c.pairKey));
       const completedCount = doneSet.size;
       const lapCompleted = (remaining.length === 0 && totalCount > 0);
+      const doneEver = Boolean(lapMap[`${dateKey}__doneEver`]) || (lapCompleted && (!modeTab || modeTab === "all"));
       const isNewLap = lapCompleted;
 
       // When 1 lap is completely cleared, calendar button still allows starting a fresh next lap (all candidates)
@@ -4243,6 +4293,7 @@
         completedCount,
         remainingCount: remaining.length,
         lapCompleted,
+        doneEver,
         batchItems,
         batchWords,
         scopeKey,
@@ -4791,6 +4842,15 @@
       const totalAttempts = totalC + totalW;
       const accPct = totalAttempts > 0 ? ((totalC / totalAttempts) * 100).toFixed(1) : "0.0";
       document.getElementById("stats-accuracy-rate").textContent = `${accPct}%`;
+
+      const calRevSt = loadCalReviewStats();
+      const calRevTotal = Number(calRevSt.answered) || 0;
+      const calRevOk = Number(calRevSt.correct) || 0;
+      const calRevAcc = calRevTotal > 0 ? ((calRevOk / calRevTotal) * 100).toFixed(1) : "0.0";
+      const calRevEl = document.getElementById("stats-cal-review-val");
+      if (calRevEl) {
+        calRevEl.textContent = `解答 ${fmtNum(calRevTotal)}問 / 正解クリア ${fmtNum(calRevOk)}問（正答率 ${calRevAcc}%）`;
+      }
       document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
       updateStreakBadges();
 
@@ -7015,15 +7075,21 @@
         saveWords();
       }
 
-      if (isCorrect && !isTimeUp) {
-        const revDateKey = (q && q.calReviewDateKey) || (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
-        const revScopeKey = (q && q.calReviewScopeKey) || (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
-        if (revDateKey && q && q.id) {
-          markCalReviewQuestionCleared(revDateKey, revScopeKey, q.id, qMode);
-        }
+      const revDateKey = (q && q.calReviewDateKey) || (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
+      const revScopeKey = (q && q.calReviewScopeKey) || (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
+      const isCalDateReview = Boolean(revDateKey);
+      const isPastDateCalReview = Boolean(revDateKey && revDateKey !== getTodayKey());
+
+      if (isCalDateReview) {
+        incrementCalReviewStats(Boolean(isCorrect && !isTimeUp));
       }
 
-      incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
+      if (isCorrect && !isTimeUp && revDateKey && q && q.id) {
+        markCalReviewQuestionCleared(revDateKey, revScopeKey, q.id, qMode);
+      }
+
+      const effectiveNewlyMastered = isPastDateCalReview ? false : newlyMastered;
+      incrementDailyStats(effectiveNewlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
 
       if (isCorrect) {
         sessionScore++;
@@ -7631,6 +7697,8 @@
         studyHistory: loadStudyHistory(),
         studySeconds: activeStudySeconds,
         streak: { current: currentCorrectStreak, best: bestCorrectStreak, breaking: isBreakingRecord },
+        calReviewStats: loadCalReviewStats(),
+        calReviewLapMap: loadCalReviewLapMap(),
         lapState,
         words
       };
@@ -7756,6 +7824,12 @@
                 currentCorrectStreak = Number(parsed.streak.current) || 0;
                 bestCorrectStreak = Number(parsed.streak.best) || 0;
                 isBreakingRecord = Boolean(parsed.streak.breaking);
+              }
+              if (parsed.calReviewStats) {
+                saveCalReviewStats(parsed.calReviewStats);
+              }
+              if (parsed.calReviewLapMap && typeof parsed.calReviewLapMap === "object") {
+                saveCalReviewLapMap(parsed.calReviewLapMap);
               }
               saveStudyMeta();
             }
