@@ -1507,7 +1507,7 @@
       margin-bottom: 10px;
     }
 
-    /* 周回バッジ＆100%達成時専用（3点リーダ風の特別リセットボタン） */
+    /* 周回バッジ＆100%達成時専用 */
     .lap-badge {
       display: inline-flex;
       align-items: center;
@@ -1537,7 +1537,7 @@
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    /* 記録更新中バッジ（とげとげ・スターバースト風の輪郭） */
+    /* 記録更新中バッジ */
     .record-breaking-badge {
       display: inline-flex;
       align-items: center;
@@ -1952,7 +1952,7 @@
           <div style="font-size: 0.9rem; margin-bottom: 4px;" id="feedback-en"></div>
           <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 10px;" id="feedback-ja"></div>
           <div class="polysemy-group-box hidden" id="feedback-polysemy-box"></div>
-          <button class="btn-primary" onclick="nextQuestion()">次の問題へ</button>
+          <button class="btn-primary" id="next-question-btn" onclick="nextQuestion()">次の問題へ</button>
         </div>
       </div>
     </main>
@@ -1969,7 +1969,7 @@
           <button class="btn-primary" id="retry-same-cond-btn" onclick="retrySameCondition()">🔄 同じ条件でもう一度</button>
           <button class="btn-secondary" id="retry-weak-btn" onclick="retryWrongOnly()">📕 間違えた問題だけ復習する</button>
           <button class="btn-secondary hidden" id="retry-flagged-btn" onclick="retrySessionFlaggedOnly()">✓ 今回チェックした問題だけ復習する</button>
-          <button class="btn-secondary" onclick="showView('home')">戻る</button>
+          <button class="btn-secondary" id="result-back-btn" onclick="showView('home')">戻る</button>
         </div>
 
         <div class="result-wrong-section hidden" id="result-wrong-section">
@@ -3306,7 +3306,6 @@
         saveWords();
       }
 
-      // すでにLv.4になっている単語を現在周回の定着済みリストに同期
       words.forEach(w => {
         const deckName = w.deck || "600点レベル";
         ["enJa", "jaEn", "writing"].forEach(mk => {
@@ -3467,7 +3466,6 @@
       const modeKeys = getTargetModeKeys(modeVal);
       const hasSaved = Boolean(getSavedSession());
 
-      // 周回数表示と100%達成判定
       const laps = modeKeys.map(mk => getLapCount(deckName, mk));
       const minLap = laps.length > 0 ? Math.min(...laps) : 1;
       if (lapBadgeEl) {
@@ -4449,7 +4447,6 @@
       document.getElementById("quiz-deck-tag").textContent = q.deck || "600点レベル";
       document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(lv);
       document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
-      // 新しい問題に切り替わったタイミングでバーを進める
       document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
       document.getElementById("quiz-feedback").classList.add("hidden");
       updateStreakBadges();
@@ -4639,6 +4636,23 @@
 
     // PCキーボード操作: 4択は 1〜4 で選択、解答後は Enter で次の問題へ
     document.addEventListener("keydown", e => {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      const isFormField = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+
+      const resultView = document.getElementById("view-result");
+      if (resultView && !resultView.classList.contains("hidden") && !e.isComposing && !isFormField) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          retrySameCondition();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          showView("home");
+          return;
+        }
+      }
+
       const quizView = document.getElementById("view-quiz");
       if (!quizView || quizView.classList.contains("hidden")) return;
       if (e.isComposing) return;
@@ -4655,28 +4669,9 @@
         return;
       }
 
-      if (isAnswered && e.key === "Enter") {
-        const activeTag = document.activeElement && document.activeElement.tagName;
-        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+      if (isAnswered && e.key === "Enter" && !isFormField) {
         e.preventDefault();
         nextQuestion();
-      }
-    });
-
-      document.addEventListener("keydown", e => {
-      const resultView = document.getElementById("view-result");
-      if (!resultView || resultView.classList.contains("hidden")) return;
-      if (e.isComposing) return;
-
-      const activeTag = document.activeElement && document.activeElement.tagName;
-      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
-
-      if (e.key === "Enter") {
-        e.preventDefault();
-        retrySameCondition();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        showView("home");
       }
     });
 
@@ -4807,6 +4802,12 @@
       } else {
         polyBox.classList.add("hidden");
         polyBox.innerHTML = "";
+      }
+
+      const nextBtnEl = document.getElementById("next-question-btn");
+      if (nextBtnEl) {
+        const isLastQuestion = currentIndex >= sessionQuestions.length - 1;
+        nextBtnEl.textContent = isLastQuestion ? "結果を表示" : "次の問題へ";
       }
 
       document.getElementById("quiz-feedback").classList.remove("hidden");
