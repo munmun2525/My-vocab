@@ -478,6 +478,45 @@
       transform: scale(0.98);
     }
 
+    .listening-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .listening-skip-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--text-sub);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .listening-skip-btn:active {
+      transform: scale(0.98);
+    }
+
+    .quiz-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      white-space: nowrap;
+    }
+
     .list-mastery-strip {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -621,6 +660,58 @@
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    .expire-warn-card {
+      background: #fff5f5;
+      border: 1.5px solid #f29b9b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(207, 34, 46, 0.08);
+    }
+
+    body.dark-mode .expire-warn-card {
+      background: #2a1418;
+      border-color: #9e3a46;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .expire-warn-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #b42318;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.dark-mode .expire-warn-title {
+      color: #fca5a5;
+    }
+
+    .expire-warn-desc {
+      font-size: 0.72rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .expire-warn-btn {
+      background: #cf222e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      width: 100%;
+    }
+
+    body.dark-mode .expire-warn-btn {
+      background: #e11d48;
+      color: #ffffff;
     }
 
     .daily-diff {
@@ -2205,6 +2296,8 @@
         </div>
       </div>
 
+      <div class="expire-warn-card hidden" id="expire-warn-card"></div>
+
       <div class="resume-card hidden" id="resume-card">
         <div class="resume-title">⏸ 中断したセッションがあります</div>
         <div class="resume-meta" id="resume-meta-text"></div>
@@ -2503,6 +2596,7 @@
           <div class="quiz-meta-left">
             <span class="no-badge" id="quiz-no">No.001</span>
             <span class="deck-tag" id="quiz-deck-tag">600点レベル</span>
+            <span class="quiz-mode-pill" id="quiz-mode-pill">4択英→日</span>
             <span id="quiz-lv-badge"></span>
           </div>
           <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
@@ -2552,9 +2646,14 @@
 
         <div class="listening-box hidden" id="listening-box">
           <div class="listening-sub">🎧 単語の音声を聞いて、正しい日本語の意味を選択してください</div>
-          <button type="button" class="listening-replay-btn" id="listening-replay-btn" onclick="replayListeningWord()">
-            🔊 もう一度聞く
-          </button>
+          <div class="listening-btn-row">
+            <button type="button" class="listening-replay-btn" id="listening-replay-btn" onclick="replayListeningWord()">
+              🔊 もう一度聞く
+            </button>
+            <button type="button" class="listening-skip-btn" id="listening-skip-btn" onclick="skipListeningQuestion()">
+              ⏭ スキップ
+            </button>
+          </div>
         </div>
 
         <div class="sentence-box hidden" id="quiz-sentence"></div>
@@ -3438,8 +3537,9 @@
         rec.lv2 = (Number(rec.lv2) || 0) + 1;
       }
 
+      const activeMode = getQuestionMode(wordObj);
       if (!rec.byMode || typeof rec.byMode !== "object") rec.byMode = {};
-      rec.byMode[currentMode] = (Number(rec.byMode[currentMode]) || 0) + 1;
+      rec.byMode[activeMode] = (Number(rec.byMode[activeMode]) || 0) + 1;
 
       const deckLabel = (wordObj && wordObj.deck) ? wordObj.deck : "600点レベル";
       if (!rec.byDeck || typeof rec.byDeck !== "object") rec.byDeck = {};
@@ -3450,12 +3550,12 @@
         if (!Array.isArray(rec.logs)) rec.logs = [];
         const wId = wordObj.id || wordObj.word || "";
         const existing = rec.logs.find(entry =>
-          (entry.id || entry.word || "") === wId && (entry.m || entry.mode || "") === currentMode
+          (entry.id || entry.word || "") === wId && (entry.m || entry.mode || "") === activeMode
         );
         if (existing) {
           existing.c = (Number(existing.c) || 1) + 1;
           existing.id = wId;
-          existing.m = currentMode;
+          existing.m = activeMode;
           delete existing.word;
           delete existing.deck;
           delete existing.mode;
@@ -3463,7 +3563,7 @@
         } else {
           rec.logs.push({
             id: wId,
-            m: currentMode,
+            m: activeMode,
             c: 1
           });
         }
@@ -3571,6 +3671,40 @@
         masDiffEl.className = "daily-diff " + d.cls;
       }
       updateStreakBadges();
+      renderExpiringTomorrowBanner();
+    }
+
+    function getExpiringTomorrowDateKey() {
+      const now = new Date();
+      // Logs older than `cutoff` (today - 30 days) are deleted;
+      // therefore `today - 30 days` itself is on its final day today and expires tomorrow.
+      const expiringDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      return formatDateKey(expiringDay);
+    }
+
+    function renderExpiringTomorrowBanner() {
+      const card = document.getElementById("expire-warn-card");
+      if (!card) return;
+
+      const expiringKey = getExpiringTomorrowDateKey();
+      const wrongGrouped = getCurrentCalWrongGrouped(expiringKey, "all");
+      if (!wrongGrouped || wrongGrouped.length === 0) {
+        card.classList.add("hidden");
+        card.innerHTML = "";
+        return;
+      }
+
+      const plan = getCalReviewBatchPlan(expiringKey, "all");
+      const batchCount = plan.batchWords.length;
+      const dispDate = expiringKey.replace(/-/g, "/");
+      const totalMisses = wrongGrouped.reduce((acc, g) => acc + (Number(g.ngCount) || 0), 0);
+
+      card.classList.remove("hidden");
+      card.innerHTML = `
+        <div class="expire-warn-title">⚠️ ${escapeHtml(dispDate)} の間違いログは明日消えます</div>
+        <div class="expire-warn-desc">30日保持の期限が迫っています（対象 ${fmtNum(wrongGrouped.length)}語 / 計${fmtNum(totalMisses)}回ミス）。消える前に復習しておきませんか？</div>
+        <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all')">📕 ${escapeHtml(dispDate)} の間違いを復習する（${fmtNum(batchCount)}問）</button>
+      `;
     }
 
     function resetCalendarDetailState() {
@@ -3923,7 +4057,14 @@
       } catch (e) {}
     }
 
-    function resolveReviewWordsFromGrouped(groupedList) {
+    function getCalReviewCandidates(dateKey, modeTab) {
+      const history = loadStudyHistory();
+      const rec = history[dateKey];
+      const normalizedLogs = normalizeCalWrongLogs(rec);
+      const scopedLogs = (!modeTab || modeTab === "all")
+        ? normalizedLogs
+        : normalizedLogs.filter(item => item.mode === modeTab);
+
       const byId = new Map();
       const byWord = new Map();
       words.forEach(w => {
@@ -3931,36 +4072,56 @@
         if (w.word) byWord.set(String(w.word).toLowerCase(), w);
       });
 
-      const seenWordIds = new Set();
-      const resolved = [];
-      groupedList.forEach(g => {
-        const wObj = (g.id && byId.get(g.id))
-          || g.liveWord
-          || (g.word && byWord.get(String(g.word).toLowerCase()))
+      // Aggregate by (wordId + mode) so if the same word was missed in 2 modes, both are preserved!
+      const pairMap = new Map();
+      scopedLogs.forEach(item => {
+        const wObj = (item.id && byId.get(item.id))
+          || item.liveWord
+          || (item.word && byWord.get(String(item.word).toLowerCase()))
           || null;
-        if (!wObj || seenWordIds.has(wObj.id)) return;
-        seenWordIds.add(wObj.id);
-        resolved.push({ wordObj: wObj, ngCount: Number(g.ngCount) || 1 });
+        if (!wObj) return;
+        const mKey = MODE_META[item.mode] ? item.mode : "choice-en-ja";
+        const pairKey = `${wObj.id}__${mKey}`;
+        if (!pairMap.has(pairKey)) {
+          pairMap.set(pairKey, {
+            pairKey,
+            wordObj: wObj,
+            questionMode: mKey,
+            ngCount: 0
+          });
+        }
+        pairMap.get(pairKey).ngCount += Number(item.ngCount) || 1;
       });
-      return resolved;
+
+      return Array.from(pairMap.values());
     }
 
     function getCalReviewBatchPlan(dateKey, modeTab) {
-      const grouped = getCurrentCalWrongGrouped(dateKey, modeTab);
-      const candidates = resolveReviewWordsFromGrouped(grouped);
+      const candidates = getCalReviewCandidates(dateKey, modeTab);
       const totalCount = candidates.length;
       if (totalCount === 0) {
-        return { totalCount: 0, remainingCount: 0, batchWords: [], scopeKey: `${dateKey}__${modeTab || "all"}`, isNewLap: false };
+        return { totalCount: 0, remainingCount: 0, batchItems: [], batchWords: [], scopeKey: `${dateKey}__${modeTab || "all"}`, isNewLap: false };
       }
 
       const scopeKey = `${dateKey}__${modeTab || "all"}`;
       const lapMap = loadCalReviewLapMap();
       let doneSet = new Set(Array.isArray(lapMap[scopeKey]) ? lapMap[scopeKey] : []);
-      const allIds = candidates.map(c => c.wordObj.id);
-      doneSet = new Set([...doneSet].filter(id => allIds.includes(id)));
+      const allKeys = new Set(candidates.map(c => c.pairKey));
+      // Backward compatibility: if old lapMap stored bare wordId, treat as matching any pair for that wordId
+      const validDone = new Set();
+      doneSet.forEach(entry => {
+        if (allKeys.has(entry)) {
+          validDone.add(entry);
+        } else {
+          candidates.forEach(c => {
+            if (c.wordObj.id === entry) validDone.add(c.pairKey);
+          });
+        }
+      });
+      doneSet = validDone;
 
       let isNewLap = false;
-      let remaining = candidates.filter(c => !doneSet.has(c.wordObj.id));
+      let remaining = candidates.filter(c => !doneSet.has(c.pairKey));
       if (remaining.length === 0) {
         doneSet = new Set();
         remaining = candidates;
@@ -3972,7 +4133,7 @@
       remaining.forEach(item => {
         const k = item.ngCount;
         if (!byNg.has(k)) byNg.set(k, []);
-        byNg.get(k).push(item.wordObj);
+        byNg.get(k).push(item);
       });
       const orderedPool = [];
       Array.from(byNg.keys())
@@ -3981,10 +4142,15 @@
           orderedPool.push(...shuffle(byNg.get(k)));
         });
 
-      const batchWords = orderedPool.slice(0, CAL_REVIEW_BATCH_SIZE);
+      const batchItems = orderedPool.slice(0, CAL_REVIEW_BATCH_SIZE);
+      const batchWords = batchItems.map(item => ({
+        ...item.wordObj,
+        questionMode: item.questionMode
+      }));
       return {
         totalCount,
         remainingCount: remaining.length,
+        batchItems,
         batchWords,
         scopeKey,
         isNewLap
@@ -4004,8 +4170,8 @@
       if (plan.isNewLap) {
         nextDone.clear();
       }
-      plan.batchWords.forEach(w => {
-        if (w && w.id) nextDone.add(w.id);
+      plan.batchItems.forEach(item => {
+        if (item && item.pairKey) nextDone.add(item.pairKey);
       });
       lapMap[plan.scopeKey] = Array.from(nextDone);
       saveCalReviewLapMap(lapMap);
@@ -4013,7 +4179,11 @@
       if (modeTab && modeTab !== "all" && MODE_META[modeTab]) {
         setMode(modeTab);
       }
-      startQuiz(shuffle(plan.batchWords), { type: "custom", ids: plan.batchWords.map(w => w.id) });
+      const customEntries = shuffle(plan.batchWords).map(w => ({
+        id: w.id,
+        questionMode: w.questionMode
+      }));
+      startQuiz(shuffle(plan.batchWords), { type: "custom", entries: customEntries, ids: plan.batchWords.map(w => w.id) });
     }
 
     function buildPieChartHtml(title, entries, palette) {
@@ -4171,9 +4341,10 @@
       let retryBtnHtml = "";
       if (reviewPlan.totalCount > 0) {
         const nextNum = reviewPlan.batchWords.length;
+        const unitLabel = calDetailModeTab === "all" ? "問" : "語";
         const statusNote = reviewPlan.isNewLap
-          ? `1周完了・2周目へ（全${fmtNum(reviewPlan.totalCount)}語から${fmtNum(nextNum)}問）`
-          : `未出題${fmtNum(reviewPlan.remainingCount)}語から${fmtNum(nextNum)}問（全${fmtNum(reviewPlan.totalCount)}語）`;
+          ? `1周完了・2周目へ（全${fmtNum(reviewPlan.totalCount)}${unitLabel}から${fmtNum(nextNum)}問）`
+          : `未出題${fmtNum(reviewPlan.remainingCount)}${unitLabel}から${fmtNum(nextNum)}問（全${fmtNum(reviewPlan.totalCount)}${unitLabel}）`;
         retryBtnHtml = `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違いを復習（${statusNote}）</button>`;
       }
 
@@ -4664,18 +4835,51 @@
       }).join("");
     }
 
-    function getActiveTimerGroup() {
-      return MODE_META[currentMode].timerGroup;
+    function getQuestionMode(q) {
+      if (q && q.questionMode && MODE_META[q.questionMode]) return q.questionMode;
+      return currentMode;
     }
 
-    function getActiveTimeLimit() {
-      const grp = getActiveTimerGroup();
+    function isMixedModeSession() {
+      if (!Array.isArray(sessionQuestions) || sessionQuestions.length === 0) return false;
+      const modes = new Set(sessionQuestions.map(q => getQuestionMode(q)));
+      return modes.size > 1;
+    }
+
+    function skipListeningQuestion() {
+      if (isAnswered) return;
+      const q = sessionQuestions[currentIndex];
+      if (!q || getQuestionMode(q) !== "listening") return;
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      stopQuestionCountdown();
+      commitActiveQuestionTiming();
+      // Move skipped listening question to the end of the current session queue so it isn't lost,
+      // or if it's the last question, advance cleanly without counting as wrong.
+      if (currentIndex < sessionQuestions.length - 1) {
+        const [skipped] = sessionQuestions.splice(currentIndex, 1);
+        sessionQuestions.push(skipped);
+        saveCurrentSessionState();
+        renderQuestion();
+      } else {
+        nextQuestion();
+      }
+    }
+
+    function getActiveTimerGroup(modeOverride = null) {
+      const m = (modeOverride && MODE_META[modeOverride]) ? modeOverride : currentMode;
+      return MODE_META[m].timerGroup;
+    }
+
+    function getActiveTimeLimit(modeOverride = null) {
+      const grp = getActiveTimerGroup(modeOverride);
       return Number(timerPrefs[grp]) || 0;
     }
 
-    function getActiveTimeLimitLabel() {
-      const grp = getActiveTimerGroup();
-      const sec = getActiveTimeLimit();
+    function getActiveTimeLimitLabel(modeOverride = null) {
+      const grp = getActiveTimerGroup(modeOverride);
+      const sec = getActiveTimeLimit(modeOverride);
       if (sec <= 0) return "なし";
       const preset = TIMER_PRESETS[grp].find(p => p.sec === sec);
       return preset ? `${preset.title}（${preset.sub}）` : `${sec}秒`;
@@ -4710,9 +4914,11 @@
       const payload = {
         mode: currentMode,
         questionIds: sessionQuestions.map(q => q.id),
+        questionModes: sessionQuestions.map(q => getQuestionMode(q)),
         currentIndex: nextIdx,
         sessionScore,
         wrongIds: sessionWrongWords.map(w => w.id),
+        wrongModes: sessionWrongWords.map(w => getQuestionMode(w)),
         elapsedSeconds,
         savedAt: Date.now()
       };
@@ -4726,7 +4932,12 @@
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.questionIds) || parsed.questionIds.length === 0) return null;
         const validQuestions = parsed.questionIds
-          .map(id => words.find(w => w.id === id))
+          .map((id, i) => {
+            const base = words.find(w => w.id === id);
+            if (!base) return null;
+            const qm = Array.isArray(parsed.questionModes) ? parsed.questionModes[i] : null;
+            return qm && MODE_META[qm] ? { ...base, questionMode: qm } : base;
+          })
           .filter(Boolean);
         if (validQuestions.length === 0 || parsed.currentIndex >= validQuestions.length) {
           clearSavedSession();
@@ -4777,7 +4988,12 @@
       currentIndex = saved.currentIndex;
       sessionScore = saved.sessionScore || 0;
       sessionWrongWords = (saved.wrongIds || [])
-        .map(id => words.find(w => w.id === id))
+        .map((id, i) => {
+          const base = words.find(w => w.id === id);
+          if (!base) return null;
+          const qm = Array.isArray(saved.wrongModes) ? saved.wrongModes[i] : null;
+          return qm && MODE_META[qm] ? { ...base, questionMode: qm } : base;
+        })
         .filter(Boolean);
       elapsedSeconds = saved.elapsedSeconds || 0;
 
@@ -5360,8 +5576,10 @@
 
     function startQuestionCountdown() {
       stopQuestionCountdown();
+      const q = sessionQuestions[currentIndex];
+      const qMode = getQuestionMode(q);
       const wrap = document.getElementById("countdown-wrap");
-      const timeLimit = getActiveTimeLimit();
+      const timeLimit = getActiveTimeLimit(qMode);
       if (!timeLimit || timeLimit <= 0) {
         wrap.classList.add("hidden");
         return;
@@ -5376,7 +5594,7 @@
       header.classList.remove("urgent");
       fill.classList.remove("urgent");
       fill.style.width = "100%";
-      modeLabel.textContent = `⏱ ${getActiveTimeLimitLabel()}`;
+      modeLabel.textContent = `⏱ ${getActiveTimeLimitLabel(qMode)}`;
       secLabel.textContent = `残り ${timeLimit.toFixed(1)} 秒`;
 
       const totalMs = timeLimit * 1000;
@@ -5417,9 +5635,10 @@
       if (isAnswered) return;
       isAnswered = true;
       const q = sessionQuestions[currentIndex];
+      const qMode = getQuestionMode(q);
 
-      if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en" || currentMode === "listening") {
-        const correctAnswer = (currentMode === "choice-en-ja" || currentMode === "listening") ? q.meaning : q.word;
+      if (qMode === "choice-en-ja" || qMode === "choice-ja-en" || qMode === "listening") {
+        const correctAnswer = (qMode === "choice-en-ja" || qMode === "listening") ? q.meaning : q.word;
         revealChoiceDetails(correctAnswer);
       } else {
         const input = document.getElementById("spell-input");
@@ -6236,9 +6455,10 @@
 
     function triggerHint() {
       const q = sessionQuestions[currentIndex];
+      const qMode = getQuestionMode(q);
       const hintBtn = document.getElementById("quiz-hint-btn");
 
-      if (currentMode === "spell" || currentMode === "listening" || currentMode === "choice-ja-en") {
+      if (qMode === "spell" || qMode === "listening" || qMode === "choice-ja-en") {
         const totalChars = countAlphaChars(q.word);
         if (spellHintCount < totalChars) {
           spellHintCount++;
@@ -6275,13 +6495,18 @@
       choiceHintShown = false;
 
       const q = sessionQuestions[currentIndex];
+      const qMode = getQuestionMode(q);
       const liveItem = words.find(w => w.id === q.id) || q;
-      const lv = getWordLevelForMode(liveItem, currentMode);
+      const lv = getWordLevelForMode(liveItem, qMode);
 
       const isPolysemyDeck = (q.deck || "").includes("多義語");
       const parentNo = isPolysemyDeck && q.number ? String(q.number).split(".")[0] : (q.number || "-");
       document.getElementById("quiz-no").textContent = isPolysemyDeck ? `多義語 #${parentNo}` : `No.${q.number || "-"}`;
       document.getElementById("quiz-deck-tag").textContent = q.deck || "600点レベル";
+      const modePill = document.getElementById("quiz-mode-pill");
+      if (modePill) {
+        modePill.textContent = (MODE_META[qMode] && MODE_META[qMode].short) || qMode;
+      }
       document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(lv);
       document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
       document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
@@ -6301,7 +6526,7 @@
 
       const resolvedPromptPos = q.pos || extractPosFromMeaning(q.meaning);
 
-      if (currentMode === "listening") {
+      if (qMode === "listening") {
         if (promptWrapEl) promptWrapEl.classList.add("hidden");
         if (listeningBox) listeningBox.classList.remove("hidden");
         sentenceEl.classList.add("hidden");
@@ -6313,17 +6538,18 @@
         document.getElementById("area-spell").classList.add("hidden");
         renderChoiceOptions(q, "en-ja");
         setTimeout(() => {
-          if (!isAnswered && currentMode === "listening") {
+          const curQ = sessionQuestions[currentIndex];
+          if (!isAnswered && curQ && getQuestionMode(curQ) === "listening") {
             replayListeningWord();
           }
         }, 120);
-      } else if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en") {
+      } else if (qMode === "choice-en-ja" || qMode === "choice-ja-en") {
         if (promptWrapEl) promptWrapEl.classList.remove("hidden");
         if (listeningBox) listeningBox.classList.add("hidden");
         document.getElementById("area-choice").classList.remove("hidden");
         document.getElementById("area-spell").classList.add("hidden");
 
-        if (currentMode === "choice-en-ja") {
+        if (qMode === "choice-en-ja") {
           document.getElementById("quiz-prompt").textContent = q.word;
           if (promptPosEl) promptPosEl.classList.add("hidden");
           if (promptSpeakBtn) promptSpeakBtn.classList.remove("hidden");
@@ -6590,7 +6816,8 @@
       if (!quizView || quizView.classList.contains("hidden")) return;
       if (e.isComposing) return;
 
-      if (!isAnswered && (currentMode === "choice-en-ja" || currentMode === "choice-ja-en" || currentMode === "listening")) {
+      const activeQMode = getQuestionMode(sessionQuestions[currentIndex]);
+      if (!isAnswered && (activeQMode === "choice-en-ja" || activeQMode === "choice-ja-en" || activeQMode === "listening")) {
         if (e.key >= "1" && e.key <= "4") {
           const idx = Number(e.key) - 1;
           const buttons = document.querySelectorAll("#area-choice .choice-btn");
@@ -6635,7 +6862,8 @@
 
       let updatedLevel = 0;
       let newlyMastered = false;
-      const modeKey = MODE_META[currentMode].key;
+      const qMode = getQuestionMode(q);
+      const modeKey = MODE_META[qMode].key;
       const target = words.find(w => w.id === q.id);
 
       if (target) {
@@ -6788,7 +7016,7 @@
 
       const retrySameBtn = document.getElementById("retry-same-cond-btn");
       if (retrySameBtn) {
-        const modeLabel = MODE_META[currentMode].label;
+        const modeLabel = isMixedModeSession() ? "間違えた形式ミックス" : MODE_META[currentMode].label;
         retrySameBtn.textContent = `🔄 同じ条件でもう一度（${modeLabel}）`;
       }
 
@@ -6919,13 +7147,28 @@
     }
 
     function retrySameCondition() {
-      if (lastQuizSource && lastQuizSource.type === "custom" && Array.isArray(lastQuizSource.ids)) {
-        const pool = lastQuizSource.ids
-          .map(id => words.find(w => w.id === id))
-          .filter(Boolean);
-        if (pool.length > 0) {
-          startQuiz(shuffle(pool), lastQuizSource);
-          return;
+      if (lastQuizSource && lastQuizSource.type === "custom") {
+        if (Array.isArray(lastQuizSource.entries) && lastQuizSource.entries.length > 0) {
+          const pool = lastQuizSource.entries
+            .map(ent => {
+              const base = words.find(w => w.id === ent.id);
+              if (!base) return null;
+              return ent.questionMode ? { ...base, questionMode: ent.questionMode } : base;
+            })
+            .filter(Boolean);
+          if (pool.length > 0) {
+            startQuiz(shuffle(pool), lastQuizSource);
+            return;
+          }
+        }
+        if (Array.isArray(lastQuizSource.ids)) {
+          const pool = lastQuizSource.ids
+            .map(id => words.find(w => w.id === id))
+            .filter(Boolean);
+          if (pool.length > 0) {
+            startQuiz(shuffle(pool), lastQuizSource);
+            return;
+          }
         }
       }
       startQuiz(null, { type: "home" });
@@ -6933,9 +7176,17 @@
 
     function retryWrongOnly() {
       const liveWrong = sessionWrongWords
-        .map(item => words.find(w => w.id === item.id) || item)
+        .map(item => {
+          const base = words.find(w => w.id === item.id) || item;
+          if (!base) return null;
+          return item.questionMode ? { ...base, questionMode: item.questionMode } : base;
+        })
         .filter(Boolean);
-      startQuiz(shuffle(liveWrong), { type: "custom", ids: liveWrong.map(w => w.id) });
+      const customEntries = liveWrong.map(w => ({
+        id: w.id,
+        questionMode: getQuestionMode(w)
+      }));
+      startQuiz(shuffle(liveWrong), { type: "custom", entries: customEntries, ids: liveWrong.map(w => w.id) });
     }
 
     function retrySessionFlaggedOnly() {
