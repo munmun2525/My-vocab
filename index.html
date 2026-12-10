@@ -1872,8 +1872,8 @@
               <label class="section-label" id="time-limit-section-label">制限時間（4択用・1問あたり）</label>
               <div class="timer-grid" id="timer-grid"></div>
             </div>
-            <div class="form-group">
-              <label class="section-label">音声再生速度（固定）</label>
+            <div class="form-group hidden" id="speed-setting-group">
+              <label class="section-label">Listening再生速度（基準）</label>
               <div class="timer-grid" id="speed-grid"></div>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
@@ -2478,9 +2478,9 @@
     const SPEECH_RATE_KEY = "my_vocab_speech_rate_v1";
     const BACKUP_REMINDER_DAYS = 7;
     const SPEECH_SPEED_PRESETS = [
-      { rate: 0.75, label: "0.75x" },
-      { rate: 1.0, label: "1.0x" },
-      { rate: 1.25, label: "1.25x" }
+      { rate: 0.75, label: "🐢 0.75x" },
+      { rate: 1.0, label: "🐧 1.0x" },
+      { rate: 1.25, label: "🐇 1.25x" }
     ];
     const ALL_DECK_VALUE = "__ALL_DECKS__";
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
@@ -2621,7 +2621,8 @@
     let words = [];
     let currentMode = "choice-en-ja";
     let timerPrefs = { choice: 0, writing: 0 };
-    let speechRate = 1.0;
+    let baseListeningRate = 1.0;
+    let currentQuestionListeningRate = 1.0;
     let selectedMultiDecks = new Set();
     let currentListTab = "all";
     let resultListTab = "all";
@@ -3820,36 +3821,50 @@
       updateBackupReminderUI();
     }
 
+    function getSpeedPresetLabel(rateVal) {
+      const found = SPEECH_SPEED_PRESETS.find(p => p.rate === Number(rateVal));
+      return found ? found.label : "🐧 1.0x";
+    }
+
     function loadSpeechRate() {
       try {
         const raw = Number(localStorage.getItem(SPEECH_RATE_KEY));
         if ([0.75, 1.0, 1.25].includes(raw)) {
-          speechRate = raw;
+          baseListeningRate = raw;
         } else {
-          speechRate = 1.0;
+          baseListeningRate = 1.0;
         }
       } catch (e) {
-        speechRate = 1.0;
+        baseListeningRate = 1.0;
       }
+      currentQuestionListeningRate = baseListeningRate;
     }
 
-    function setSpeechRate(rate, replayCurrent = false) {
+    function setBaseListeningRate(rate) {
       if (![0.75, 1.0, 1.25].includes(Number(rate))) return;
-      speechRate = Number(rate);
-      localStorage.setItem(SPEECH_RATE_KEY, String(speechRate));
+      baseListeningRate = Number(rate);
+      currentQuestionListeningRate = baseListeningRate;
+      localStorage.setItem(SPEECH_RATE_KEY, String(baseListeningRate));
       renderSpeedControls();
-      renderListeningSpeedChips();
       updateHomeFoldSummary();
-      if (replayCurrent && currentMode === "listening") {
-        replayListeningWord();
-      }
+    }
+
+    function selectQuestionListeningRate(rate) {
+      if (![0.75, 1.0, 1.25].includes(Number(rate))) return;
+      currentQuestionListeningRate = Number(rate);
+      renderListeningSpeedChips();
     }
 
     function renderSpeedControls() {
+      const grpEl = document.getElementById("speed-setting-group");
       const gridEl = document.getElementById("speed-grid");
+      const isListening = currentMode === "listening";
+      if (grpEl) {
+        grpEl.classList.toggle("hidden", !isListening);
+      }
       if (!gridEl) return;
       gridEl.innerHTML = SPEECH_SPEED_PRESETS.map(p => `
-        <button type="button" class="toggle-btn ${p.rate === speechRate ? "active" : ""}" onclick="setSpeechRate(${p.rate}, false)">
+        <button type="button" class="toggle-btn ${p.rate === baseListeningRate ? "active" : ""}" onclick="setBaseListeningRate(${p.rate})">
           ${escapeHtml(p.label)}
         </button>
       `).join("") + `<div class="toggle-btn" style="visibility:hidden;"></div>`;
@@ -3859,7 +3874,7 @@
       const rowEl = document.getElementById("listening-speed-row");
       if (!rowEl) return;
       rowEl.innerHTML = SPEECH_SPEED_PRESETS.map(p => `
-        <button type="button" class="speed-chip ${p.rate === speechRate ? "active" : ""}" onclick="setSpeechRate(${p.rate}, true)">
+        <button type="button" class="speed-chip ${p.rate === currentQuestionListeningRate ? "active" : ""}" onclick="selectQuestionListeningRate(${p.rate})">
           ${escapeHtml(p.label)}
         </button>
       `).join("");
@@ -3876,7 +3891,7 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = "en-US";
-        utter.rate = customRate != null ? Number(customRate) : speechRate;
+        utter.rate = customRate != null ? Number(customRate) : 1.0;
         const voices = window.speechSynthesis.getVoices();
         const enVoice = voices.find(v => /en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
         if (enVoice) utter.voice = enVoice;
@@ -3887,7 +3902,7 @@
     function replayListeningWord() {
       const q = sessionQuestions[currentIndex];
       if (q && q.word) {
-        speakEnglishText(q.word, speechRate);
+        speakEnglishText(q.word, currentQuestionListeningRate);
       }
     }
 
@@ -3910,14 +3925,17 @@
       const sumEl = document.getElementById("home-fold-summary");
       if (!sumEl) return;
       const tlLabel = getActiveTimeLimitLabel();
-      const spLabel = `${speechRate}x`;
       const sVal = (document.getElementById("range-start") && document.getElementById("range-start").value || "").trim();
       const eVal = (document.getElementById("range-end") && document.getElementById("range-end").value || "").trim();
       let rangeStr = "全範囲";
       if (sVal && eVal) rangeStr = `No.${sVal}〜${eVal}`;
       else if (sVal) rangeStr = `No.${sVal}〜`;
       else if (eVal) rangeStr = `〜No.${eVal}`;
-      sumEl.textContent = `速度: ${spLabel} ／ 時間: ${tlLabel} ／ ${rangeStr}`;
+      if (currentMode === "listening") {
+        sumEl.textContent = `速度: ${getSpeedPresetLabel(baseListeningRate)} ／ 時間: ${tlLabel} ／ ${rangeStr}`;
+      } else {
+        sumEl.textContent = `制限時間: ${tlLabel} ／ ${rangeStr}`;
+      }
     }
 
     function renderTimerControls() {
@@ -5103,6 +5121,7 @@
       const resolvedPromptPos = q.pos || extractPosFromMeaning(q.meaning);
 
       if (currentMode === "listening") {
+        currentQuestionListeningRate = baseListeningRate;
         if (promptWrapEl) promptWrapEl.classList.add("hidden");
         if (listeningBox) listeningBox.classList.remove("hidden");
         sentenceEl.classList.add("hidden");
