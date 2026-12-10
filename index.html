@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#c59b27" />
-  <title>My Vocab</title>
+  <title>Penglish</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -1291,6 +1291,15 @@
       color: var(--danger);
     }
 
+    .choice-sub-note {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+      line-height: 1.3;
+    }
+
     .feedback-box {
       margin-top: 14px;
       padding: 13px;
@@ -1822,7 +1831,7 @@
   <!-- PASSCODE GATE -->
   <div id="passcode-gate" class="gate-overlay hidden">
     <div class="gate-card">
-      <div class="gate-title">My Vocab</div>
+      <div class="gate-title">Penglish</div>
       <div class="gate-desc">合言葉を入力してください</div>
       <div class="form-group" style="margin-bottom: 10px;">
         <input
@@ -1844,7 +1853,7 @@
     <header>
       <div class="header-top">
         <div class="brand" onclick="showView('home')">
-          <span class="brand-title">My Vocab</span>
+          <span class="brand-title">Penglish</span>
         </div>
       </div>
       <div class="header-tabs" id="main-header-tabs">
@@ -3221,14 +3230,17 @@
 
       const detailKey = calSelectedDate || getTodayKey();
       const detailRec = history[detailKey] || { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0 };
+      const prevDateObj = new Date(detailKey + "T00:00:00");
+      prevDateObj.setDate(prevDateObj.getDate() - 1);
+      const prevDetailKey = formatDateKey(prevDateObj);
+      const prevDetailRec = history[prevDetailKey] || null;
+
       const startSuffix = detailKey === startDateStr ? "（🚩開始日）" : "";
       const ansCnt = Number(detailRec.answered) || 0;
       const masCnt = Number(detailRec.mastered) || 0;
       const secCnt = Number(detailRec.seconds) || 0;
       const corCnt = Number(detailRec.correct) || 0;
       const wrgCnt = Number(detailRec.wrong) || 0;
-      const lv3Cnt = Number(detailRec.lv3) || 0;
-      const lv2Cnt = Number(detailRec.lv2) || 0;
 
       const dayM = Math.floor(secCnt / 60);
       const dayS = secCnt % 60;
@@ -3236,13 +3248,18 @@
       const remM = dayM % 60;
       const timeStr = dayH > 0 ? `${fmtNum(dayH)}時間${remM}分${dayS}秒` : `${dayM}分${dayS}秒`;
 
+      const ansDiff = formatDiffText(ansCnt, prevDetailRec, "answered");
+      const masDiff = formatDiffText(masCnt, prevDetailRec, "mastered");
+
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
       document.getElementById("cal-detail-time").textContent = `⏱ 勉強時間: ${timeStr}`;
-      document.getElementById("cal-detail-stats").textContent =
-        `解答 ${fmtNum(ansCnt)}問（正解 ${fmtNum(corCnt)} / 不正解 ${fmtNum(wrgCnt)}）`;
+      document.getElementById("cal-detail-stats").innerHTML =
+        `解答 ${fmtNum(ansCnt)}問（正解 ${fmtNum(corCnt)} / 不正解 ${fmtNum(wrgCnt)}） <span class="daily-diff ${ansDiff.cls}">${escapeHtml(ansDiff.text)}</span>`;
 
-      document.getElementById("cal-detail-breakdown").textContent =
-        ansCnt > 0 ? `新規定着: 定着完了 +${fmtNum(masCnt)}語` : "新規定着: この日の学習記録はありません";
+      document.getElementById("cal-detail-breakdown").innerHTML =
+        ansCnt > 0
+          ? `新規定着: 定着完了 +${fmtNum(masCnt)}語 <span class="daily-diff ${masDiff.cls}">${escapeHtml(masDiff.text)}</span>`
+          : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${escapeHtml(masDiff.text)}</span>`;
     }
 
     function getMondayOfDate(d) {
@@ -4440,10 +4457,7 @@
 
       if (currentMode === "choice-en-ja" || currentMode === "choice-ja-en" || currentMode === "listening") {
         const correctAnswer = (currentMode === "choice-en-ja" || currentMode === "listening") ? q.meaning : q.word;
-        const buttons = document.querySelectorAll(".choice-btn");
-        buttons.forEach(b => {
-          if (b.textContent.trim() === correctAnswer) b.classList.add("correct");
-        });
+        revealChoiceDetails(correctAnswer);
       } else {
         const input = document.getElementById("spell-input");
         input.disabled = true;
@@ -5159,7 +5173,7 @@
       const q = sessionQuestions[currentIndex];
       const hintBtn = document.getElementById("quiz-hint-btn");
 
-      if (currentMode === "spell" || currentMode === "listening") {
+      if (currentMode === "spell" || currentMode === "listening" || currentMode === "choice-ja-en") {
         const totalChars = countAlphaChars(q.word);
         if (spellHintCount < totalChars) {
           spellHintCount++;
@@ -5174,26 +5188,12 @@
         } else {
           hintBtn.textContent = `💡 ヒント (${spellHintCount}/${totalChars})`;
         }
-      } else if (currentMode === "choice-en-ja") {
+      } else {
         if (choiceHintShown) return;
         choiceHintShown = true;
         const sentenceEl = document.getElementById("quiz-sentence");
         if (q.exampleEn) {
           sentenceEl.innerHTML = highlightTargetWord(q.exampleEn, q.word);
-          sentenceEl.classList.remove("hidden");
-        } else if (q.exampleJa) {
-          sentenceEl.textContent = `ヒント: ${q.exampleJa}`;
-          sentenceEl.classList.remove("hidden");
-        }
-        hintBtn.disabled = true;
-        hintBtn.textContent = "💡 表示中";
-      } else {
-        if (choiceHintShown) return;
-        choiceHintShown = true;
-        const sentenceEl = document.getElementById("quiz-sentence");
-        const blankHtml = makeBlankSentence(q.exampleEn, q.word);
-        if (blankHtml) {
-          sentenceEl.innerHTML = blankHtml;
           sentenceEl.classList.remove("hidden");
         } else if (q.exampleJa) {
           sentenceEl.textContent = `ヒント: ${q.exampleJa}`;
@@ -5280,8 +5280,7 @@
         } else {
           sentenceEl.classList.add("hidden");
           sentenceEl.innerHTML = "";
-          const hasHint = Boolean(q.exampleEn || q.exampleJa);
-          hintBtn.classList.toggle("hidden", !hasHint);
+          hintBtn.classList.remove("hidden");
           hintBtn.disabled = false;
           hintBtn.textContent = "💡 ヒント";
 
@@ -5336,6 +5335,32 @@
       startQuestionCountdown();
     }
 
+    function buildChoiceSubNote(item, direction) {
+      if (!item) return "";
+      if (direction === "en-ja") {
+        const posStr = item.pos ? ` (${item.pos})` : "";
+        return `${item.word}${posStr}`;
+      }
+      return item.meaning || "";
+    }
+
+    function revealChoiceDetails(correctAnswer) {
+      const buttons = document.querySelectorAll(".choice-btn");
+      buttons.forEach(b => {
+        const optVal = b.dataset.opt || b.textContent.trim();
+        if (optVal === correctAnswer) {
+          b.classList.add("correct");
+        }
+        const subText = b.dataset.sub || "";
+        if (subText && !b.querySelector(".choice-sub-note")) {
+          const span = document.createElement("span");
+          span.className = "choice-sub-note";
+          span.textContent = subText;
+          b.appendChild(span);
+        }
+      });
+    }
+
     function renderChoiceOptions(targetWordObj, direction) {
       const container = document.getElementById("area-choice");
       const selectedDeck = targetWordObj.deck || "600点レベル";
@@ -5344,41 +5369,47 @@
       const getLabel = item => (direction === "en-ja" ? item.meaning : item.word);
       const correctAnswer = getLabel(targetWordObj);
 
-      let dummies = [];
+      const labelToSubMap = new Map();
+      labelToSubMap.set(correctAnswer, buildChoiceSubNote(targetWordObj, direction));
+
+      let dummyItems = [];
 
       if (isPolysemyDeck && direction === "en-ja") {
-        const sameWordOtherMeanings = [
-          ...new Set(
-            words
-              .filter(
-                w =>
-                  w.id !== targetWordObj.id &&
-                  (w.deck || "") === selectedDeck &&
-                  (w.word || "").trim().toLowerCase() === targetWordLower
-              )
-              .map(getLabel)
-              .filter(val => val && val !== correctAnswer)
-          )
-        ];
+        const seen = new Set([correctAnswer]);
+        const sameWordItems = [];
+        words.forEach(w => {
+          if (
+            w.id !== targetWordObj.id &&
+            (w.deck || "") === selectedDeck &&
+            (w.word || "").trim().toLowerCase() === targetWordLower
+          ) {
+            const lbl = getLabel(w);
+            if (lbl && !seen.has(lbl)) {
+              seen.add(lbl);
+              sameWordItems.push(w);
+            }
+          }
+        });
 
-        const otherDeckMeanings = [
-          ...new Set(
-            words
-              .filter(
-                w =>
-                  w.id !== targetWordObj.id &&
-                  (w.deck || "") === selectedDeck &&
-                  (w.word || "").trim().toLowerCase() !== targetWordLower
-              )
-              .map(getLabel)
-              .filter(val => val && val !== correctAnswer && !sameWordOtherMeanings.includes(val))
-          )
-        ];
+        const otherDeckItems = [];
+        words.forEach(w => {
+          if (
+            w.id !== targetWordObj.id &&
+            (w.deck || "") === selectedDeck &&
+            (w.word || "").trim().toLowerCase() !== targetWordLower
+          ) {
+            const lbl = getLabel(w);
+            if (lbl && !seen.has(lbl)) {
+              seen.add(lbl);
+              otherDeckItems.push(w);
+            }
+          }
+        });
 
-        const pickedSame = shuffle(sameWordOtherMeanings).slice(0, 3);
+        const pickedSame = shuffle(sameWordItems).slice(0, 3);
         const needed = 3 - pickedSame.length;
-        const pickedOthers = needed > 0 ? shuffle(otherDeckMeanings).slice(0, needed) : [];
-        dummies = [...pickedSame, ...pickedOthers];
+        const pickedOthers = needed > 0 ? shuffle(otherDeckItems).slice(0, needed) : [];
+        dummyItems = [...pickedSame, ...pickedOthers];
       } else {
         const sameDeckCandidates = words.filter(
           w =>
@@ -5392,20 +5423,42 @@
             (w.word || "").trim().toLowerCase() !== targetWordLower
         );
         const pool = sameDeckCandidates.length >= 3 ? sameDeckCandidates : fallbackCandidates;
-        const candidates = [...new Set(pool.map(getLabel).filter(val => val && val !== correctAnswer))];
-        dummies = shuffle(candidates).slice(0, 3);
+        const seen = new Set([correctAnswer]);
+        const uniquePool = [];
+        pool.forEach(w => {
+          const lbl = getLabel(w);
+          if (lbl && !seen.has(lbl)) {
+            seen.add(lbl);
+            uniquePool.push(w);
+          }
+        });
+        dummyItems = shuffle(uniquePool).slice(0, 3);
       }
 
+      dummyItems.forEach(item => {
+        const lbl = getLabel(item);
+        if (lbl) labelToSubMap.set(lbl, buildChoiceSubNote(item, direction));
+      });
+
+      const dummies = dummyItems.map(item => getLabel(item));
       while (dummies.length < 3) {
         dummies.push(`（選択肢不足 ${dummies.length + 1}）`);
       }
 
       const options = shuffle([correctAnswer, ...dummies]);
-      container.innerHTML = options.map(opt => `
-        <button class="choice-btn" onclick="selectChoice(this, ${JSON.stringify(opt).replace(/"/g, "&quot;")}, ${JSON.stringify(correctAnswer).replace(/"/g, "&quot;")})">
-          ${escapeHtml(opt)}
-        </button>
-      `).join("");
+      container.innerHTML = options.map(opt => {
+        const sub = labelToSubMap.get(opt) || "";
+        return `
+          <button
+            class="choice-btn"
+            data-opt="${escapeHtml(opt)}"
+            data-sub="${escapeHtml(sub)}"
+            onclick="selectChoice(this, ${JSON.stringify(opt).replace(/"/g, "&quot;")}, ${JSON.stringify(correctAnswer).replace(/"/g, "&quot;")})"
+          >
+            ${escapeHtml(opt)}
+          </button>
+        `;
+      }).join("");
     }
 
     function selectChoice(btnEl, selectedAnswer, correctAnswer) {
@@ -5416,10 +5469,7 @@
       const q = sessionQuestions[currentIndex];
       const isCorrect = selectedAnswer === correctAnswer;
 
-      const buttons = document.querySelectorAll(".choice-btn");
-      buttons.forEach(b => {
-        if (b.textContent.trim() === correctAnswer) b.classList.add("correct");
-      });
+      revealChoiceDetails(correctAnswer);
       if (!isCorrect) btnEl.classList.add("wrong");
 
       recordResult(q, isCorrect, false);
@@ -6126,7 +6176,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `my-vocab-backup-${getTodayKey()}.json`;
+      a.download = `penglish-backup-${getTodayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
