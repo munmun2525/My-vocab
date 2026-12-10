@@ -754,6 +754,37 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .total-mode-card {
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-color);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+
+    .total-mode-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .total-mode-label {
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .total-mode-ach {
+      color: var(--gold-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     #stats-decks-list {
@@ -1974,19 +2005,15 @@
                 <div class="rec-stat-val" id="stats-total-study-time">0時間0分0秒</div>
               </div>
               <div class="rec-stat-card">
-                <div class="rec-stat-label">累計解答数</div>
-                <div class="rec-stat-val" id="rec-total-answered">0問</div>
-              </div>
-              <div class="rec-stat-card">
-                <div class="rec-stat-label">累計新規定着</div>
-                <div class="rec-stat-val" id="rec-total-mastered">0語</div>
+                <div class="rec-stat-label">学習日数 / 連続学習</div>
+                <div class="rec-stat-val" id="stats-days-streak">0日 / 0日</div>
               </div>
               <div class="rec-stat-card">
                 <div class="rec-stat-label">これまでの正答率</div>
                 <div class="rec-stat-val" id="stats-accuracy-rate">0.0%</div>
               </div>
-              <div class="rec-stat-card" id="stats-streak-card">
-                <div class="rec-stat-label">現在の連続正解 / 最高</div>
+              <div class="rec-stat-card wide" id="stats-streak-card">
+                <div class="rec-stat-label">現在の連続正解 / 最高記録</div>
                 <div class="rec-stat-val" id="stats-streak-val">0問 / 0問</div>
                 <div style="margin-top: 4px;"><span class="record-breaking-badge hidden" id="stats-record-badge">✦ 記録更新中 ✦</span></div>
               </div>
@@ -3359,31 +3386,30 @@
       const history = loadStudyHistory();
       const streakDays = computeStudyStreak(history);
       let activeDays = 0;
-      let totalAnswered = 0;
-      let totalMastered = 0;
 
       Object.values(history).forEach(rec => {
         const a = Number(rec.answered) || 0;
-        const m = Number(rec.mastered) || 0;
         if (a > 0) activeDays++;
-        totalAnswered += a;
-        totalMastered += m;
       });
 
-      document.getElementById("rec-total-answered").textContent = `${fmtNum(totalAnswered)}問`;
-      document.getElementById("rec-total-mastered").textContent = `${fmtNum(totalMastered)}語`;
+      const daysStreakEl = document.getElementById("stats-days-streak");
+      if (daysStreakEl) {
+        daysStreakEl.textContent = `${fmtNum(activeDays)}日 / ${fmtNum(streakDays)}日`;
+      }
 
+      const totalWordsCount = words.length;
       let totalC = 0;
       let totalW = 0;
       const modeTotals = {
-        enJa: { c: 0, w: 0, label: "4択（英→日）" },
-        jaEn: { c: 0, w: 0, label: "4択（日→英）" },
-        listening: { c: 0, w: 0, label: "Listening" },
-        writing: { c: 0, w: 0, label: "Writing" }
+        enJa: { c: 0, w: 0, label: "4択（英→日）", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 },
+        jaEn: { c: 0, w: 0, label: "4択（日→英）", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 },
+        listening: { c: 0, w: 0, label: "Listening", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 },
+        writing: { c: 0, w: 0, label: "Writing", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 }
       };
 
       words.forEach(w => {
         const norm = normalizeWordRecord(w);
+        const deckName = norm.deck || "600点レベル";
         ["enJa", "jaEn", "listening", "writing"].forEach(mk => {
           const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
           const c = Number(st.correct) || 0;
@@ -3392,6 +3418,14 @@
           totalW += wr;
           modeTotals[mk].c += c;
           modeTotals[mk].w += wr;
+
+          const lv = (norm.levels && typeof norm.levels[mk] === "number") ? norm.levels[mk] : 0;
+          modeTotals[mk].counts[lv] = (modeTotals[mk].counts[lv] || 0) + 1;
+
+          const curLap = getLapCount(deckName, mk);
+          if (lv === 4 || curLap > 1) {
+            modeTotals[mk].everMastered += 1;
+          }
         });
       });
 
@@ -3402,20 +3436,38 @@
       updateStreakBadges();
 
       const breakdownEl = document.getElementById("stats-mode-breakdown");
-      breakdownEl.innerHTML = [
-        `<div class="agg-row"><span class="agg-period">学習日数 / 連続学習</span><span class="agg-stats">${fmtNum(activeDays)}日 / ${fmtNum(streakDays)}日</span></div>`,
-        ...["enJa", "jaEn", "listening", "writing"].map(mk => {
-          const m = modeTotals[mk];
-          const att = m.c + m.w;
-          const rate = att > 0 ? ((m.c / att) * 100).toFixed(1) : "0.0";
-          return `
-            <div class="agg-row">
-              <span class="agg-period">${m.label}</span>
-              <span class="agg-stats">正答率 ${rate}%（${fmtNum(m.c)}/${fmtNum(att)}問）</span>
+      breakdownEl.innerHTML = ["enJa", "jaEn", "listening", "writing"].map(mk => {
+        const m = modeTotals[mk];
+        const att = m.c + m.w;
+        const rate = att > 0 ? `${((m.c / att) * 100).toFixed(1)}%` : "-";
+        const mastered = m.counts[4];
+        const pct = computeAchievementPct(mastered, totalWordsCount);
+        const tierCls = getAchievementTierClass(pct);
+        const p4 = totalWordsCount > 0 ? (m.counts[4] / totalWordsCount) * 100 : 0;
+        const p3 = totalWordsCount > 0 ? (m.counts[3] / totalWordsCount) * 100 : 0;
+        const p2 = totalWordsCount > 0 ? (m.counts[2] / totalWordsCount) * 100 : 0;
+        const p1 = totalWordsCount > 0 ? (m.counts[1] / totalWordsCount) * 100 : 0;
+        const everNote = m.everMastered > mastered ? `（累計1周以上達成 ${fmtNum(m.everMastered)}語）` : "";
+
+        return `
+          <div class="total-mode-card ${tierCls}">
+            <div class="total-mode-top">
+              <span class="total-mode-label">${m.label}</span>
+              <span class="total-mode-ach">達成率 ${pct}%（${fmtNum(mastered)}/${fmtNum(totalWordsCount)}語）</span>
             </div>
-          `;
-        })
-      ].join("");
+            <div class="deck-progress-track">
+              <div class="dp-seg-4" style="width: ${p4}%;"></div>
+              <div class="dp-seg-3" style="width: ${p3}%;"></div>
+              <div class="dp-seg-2" style="width: ${p2}%;"></div>
+              <div class="dp-seg-1" style="width: ${p1}%;"></div>
+            </div>
+            <div class="rec-deck-acc-line">
+              <span>正答率: ${rate}（${fmtNum(m.c)}/${fmtNum(att)}問）</span>
+              <span>${everNote}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
 
       const decksListEl = document.getElementById("stats-decks-list");
       const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
