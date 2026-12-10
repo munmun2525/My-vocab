@@ -4624,13 +4624,13 @@
     }
 
     document.getElementById("spell-input").addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (!isAnswered) {
-          submitSpell();
-        } else {
-          nextQuestion();
-        }
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!isAnswered) {
+        submitSpell();
+      } else {
+        nextQuestion();
       }
     });
 
