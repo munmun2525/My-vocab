@@ -1492,6 +1492,36 @@
       border-top: 1px dashed var(--border-subtle);
     }
 
+    .study-list-ex-toggle {
+      margin-top: 6px;
+      background: transparent;
+      border: 1px dashed var(--border-subtle);
+      color: var(--text-sub);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .list-more-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .list-more-caption {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
     .word-item {
       border-bottom: 1px solid var(--border-subtle);
       padding: 10px 0;
@@ -2135,12 +2165,17 @@
 
         <div class="index-box">
           <div class="index-row">
-            <select id="list-sort-order" onchange="renderStudyList()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 44%; flex-shrink: 0;">
+            <select id="list-sort-order" onchange="onListFilterOrLimitChange()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 34%; flex-shrink: 0;">
               <option value="default">並び: 標準</option>
               <option value="alpha">並び: A→Z順</option>
               <option value="weak">並び: 苦手順</option>
               <option value="acc-asc">並び: 正答率低い順</option>
               <option value="attempts-desc">並び: 解答数多い順</option>
+            </select>
+            <select id="list-page-size" onchange="onListFilterOrLimitChange()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 26%; flex-shrink: 0;">
+              <option value="50">50件</option>
+              <option value="100">100件</option>
+              <option value="all">全件</option>
             </select>
             <div class="index-strip" id="list-range-index"></div>
           </div>
@@ -2682,6 +2717,8 @@
     let timerPrefs = { choice: 0, writing: 0 };
     let selectedMultiDecks = new Set();
     let currentListTab = "all";
+    let listDisplayLimit = 50;
+    let expandedListExampleIds = new Set();
     let resultListTab = "all";
     let listRangeFilter = "all";
     let listAlphaFilter = "all";
@@ -4693,6 +4730,9 @@
       currentListTab = tab;
       listRangeFilter = "all";
       listAlphaFilter = "all";
+      listDisplayLimit = 50;
+      const pageSel = document.getElementById("list-page-size");
+      if (pageSel) pageSel.value = "50";
       document.getElementById("list-search").value = "";
       populateListDeckDropdown();
       document.getElementById("list-deck-filter").value = ALL_DECK_VALUE;
@@ -4703,6 +4743,31 @@
       if (listModeSel) listModeSel.value = currentMode;
       showView("list");
       switchListTab(tab);
+    }
+
+    function onListFilterOrLimitChange() {
+      const pageSel = document.getElementById("list-page-size");
+      if (pageSel) {
+        listDisplayLimit = pageSel.value === "all" ? Infinity : (Number(pageSel.value) || 50);
+      }
+      renderStudyList();
+    }
+
+    function showMoreStudyList() {
+      const pageSel = document.getElementById("list-page-size");
+      const step = pageSel && pageSel.value === "100" ? 100 : 50;
+      const cur = Number.isFinite(listDisplayLimit) ? listDisplayLimit : 50;
+      listDisplayLimit = cur + step;
+      renderStudyList();
+    }
+
+    function toggleStudyListExample(id) {
+      if (expandedListExampleIds.has(id)) {
+        expandedListExampleIds.delete(id);
+      } else {
+        expandedListExampleIds.add(id);
+      }
+      renderStudyList();
     }
 
     function switchListTab(tab) {
@@ -4973,13 +5038,21 @@
         return;
       }
 
-      container.innerHTML = list.map(w => {
+      const visibleList = Number.isFinite(listDisplayLimit) ? list.slice(0, listDisplayLimit) : list;
+      const hasMore = visibleList.length < list.length;
+
+      const cardsHtml = visibleList.map(w => {
         const posBadge = w.pos ? `<span class="pos-tag">${escapeHtml(w.pos)}</span>` : "";
-        const exHtml = (w.exampleEn || w.exampleJa)
-          ? `<div class="study-list-ex">
-               ${w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : ""}
-               ${w.exampleJa ? `<div>${escapeHtml(w.exampleJa)}</div>` : ""}
-             </div>`
+        const hasEx = Boolean(w.exampleEn || w.exampleJa);
+        const isExOpen = expandedListExampleIds.has(w.id);
+        const exHtml = hasEx
+          ? (isExOpen
+              ? `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}')">▲ 例文を閉じる</button>
+                 <div class="study-list-ex">
+                   ${w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : ""}
+                   ${w.exampleJa ? `<div>${escapeHtml(w.exampleJa)}</div>` : ""}
+                 </div>`
+              : `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}')">▼ 例文を表示</button>`)
           : "";
 
         return `
@@ -5006,6 +5079,15 @@
           </div>
         `;
       }).join("");
+
+      const moreHtml = hasMore
+        ? `<div class="list-more-wrap">
+             <div class="list-more-caption">${fmtNum(visibleList.length)} / ${fmtNum(list.length)} 語を表示中</div>
+             <button type="button" class="btn-secondary" style="width: auto; padding: 7px 18px; font-size: 0.8rem;" onclick="showMoreStudyList()">さらに表示</button>
+           </div>`
+        : "";
+
+      container.innerHTML = cardsHtml + moreHtml;
     }
 
     function toggleStudyListFlag(id) {
