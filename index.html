@@ -1704,7 +1704,9 @@
       font-weight: 700;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      white-space: normal;
+      text-align: right;
+      min-width: 0;
     }
 
     .agg-diff-line {
@@ -1715,8 +1717,13 @@
       font-variant-numeric: tabular-nums;
       display: flex;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 6px 10px;
       flex-wrap: wrap;
+    }
+
+    .num-detail-toggle {
+      cursor: pointer;
+      border-bottom: 1px dotted currentColor;
     }
 
     .agg-diff-plus {
@@ -3104,15 +3111,62 @@
       renderDailyBar();
     }
 
-    function formatDiffText(todayVal, yesterdayRecord, fieldKey) {
+    function formatCompactMetric(n, unit = "") {
+      const num = Number(n) || 0;
+      const abs = Math.abs(num);
+      const sign = num < 0 ? "-" : "";
+      if (abs >= 10000) {
+        const man = (abs / 10000).toFixed(1).replace(/\.0$/, "");
+        return `${sign}${man}万${unit}`;
+      }
+      return `${sign}${fmtNum(abs)}${unit}`;
+    }
+
+    function formatSignedCompactMetric(diff, unit = "") {
+      if (diff > 0) return `+${formatCompactMetric(diff, unit)}`;
+      if (diff < 0) return `-${formatCompactMetric(Math.abs(diff), unit)}`;
+      return `±0${unit}`;
+    }
+
+    function formatSignedExactMetric(diff, unit = "") {
+      if (diff > 0) return `+${fmtNum(diff)}${unit}`;
+      if (diff < 0) return `-${fmtNum(Math.abs(diff))}${unit}`;
+      return `±0${unit}`;
+    }
+
+    function renderTogglableMetricHtml(compactStr, exactStr) {
+      if (compactStr === exactStr) {
+        return escapeHtml(exactStr);
+      }
+      return `<span class="num-detail-toggle" data-compact="${escapeHtml(compactStr)}" data-exact="${escapeHtml(exactStr)}" data-expanded="0" title="タップで端数表示切替" onclick="toggleCompactNumberSpan(this, event)">${escapeHtml(compactStr)}</span>`;
+    }
+
+    function toggleCompactNumberSpan(el, ev) {
+      if (ev) ev.stopPropagation();
+      const isExpanded = el.dataset.expanded === "1";
+      if (isExpanded) {
+        el.textContent = el.dataset.compact;
+        el.dataset.expanded = "0";
+      } else {
+        el.textContent = el.dataset.exact;
+        el.dataset.expanded = "1";
+      }
+    }
+
+    function formatDiffText(todayVal, yesterdayRecord, fieldKey, unit = "") {
       if (!yesterdayRecord) {
-        return { text: "(前日比 -)", cls: "" };
+        return { text: "(前日比: -)", html: "(前日比: -)", cls: "" };
       }
       const prevVal = Number(yesterdayRecord[fieldKey]) || 0;
       const diff = todayVal - prevVal;
-      if (diff > 0) return { text: `(前日比 +${fmtNum(diff)})`, cls: "plus" };
-      if (diff < 0) return { text: `(前日比 -${fmtNum(Math.abs(diff))})`, cls: "minus" };
-      return { text: "(前日比 ±0)", cls: "" };
+      const compactVal = formatSignedCompactMetric(diff, unit);
+      const exactVal = formatSignedExactMetric(diff, unit);
+      const cls = diff > 0 ? "plus" : (diff < 0 ? "minus" : "");
+      return {
+        text: `(前日比: ${exactVal})`,
+        html: `(前日比: ${renderTogglableMetricHtml(compactVal, exactVal)})`,
+        cls
+      };
     }
 
     function renderDailyBar() {
@@ -3131,17 +3185,27 @@
       const ansDiffEl = document.getElementById("daily-answered-diff");
       const masDiffEl = document.getElementById("daily-mastered-diff");
 
-      if (ansEl) ansEl.textContent = `${fmtNum(ansToday)}問`;
-      if (masEl) masEl.textContent = `${fmtNum(masToday)}語`;
+      if (ansEl) {
+        ansEl.innerHTML = renderTogglableMetricHtml(
+          formatCompactMetric(ansToday, "問"),
+          `${fmtNum(ansToday)}問`
+        );
+      }
+      if (masEl) {
+        masEl.innerHTML = renderTogglableMetricHtml(
+          formatCompactMetric(masToday, "語"),
+          `${fmtNum(masToday)}語`
+        );
+      }
 
       if (ansDiffEl) {
-        const d = formatDiffText(ansToday, yestRec, "answered");
-        ansDiffEl.textContent = d.text;
+        const d = formatDiffText(ansToday, yestRec, "answered", "問");
+        ansDiffEl.innerHTML = d.html;
         ansDiffEl.className = "daily-diff " + d.cls;
       }
       if (masDiffEl) {
-        const d = formatDiffText(masToday, yestRec, "mastered");
-        masDiffEl.textContent = d.text;
+        const d = formatDiffText(masToday, yestRec, "mastered", "語");
+        masDiffEl.innerHTML = d.html;
         masDiffEl.className = "daily-diff " + d.cls;
       }
       updateStreakBadges();
@@ -3288,18 +3352,23 @@
       const remM = dayM % 60;
       const timeStr = dayH > 0 ? `${fmtNum(dayH)}時間${remM}分${dayS}秒` : `${dayM}分${dayS}秒`;
 
-      const ansDiff = formatDiffText(ansCnt, prevDetailRec, "answered");
-      const masDiff = formatDiffText(masCnt, prevDetailRec, "mastered");
+      const ansDiff = formatDiffText(ansCnt, prevDetailRec, "answered", "問");
+      const masDiff = formatDiffText(masCnt, prevDetailRec, "mastered", "語");
+
+      const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(ansCnt, "問"), `${fmtNum(ansCnt)}問`);
+      const corHtml = renderTogglableMetricHtml(formatCompactMetric(corCnt, ""), fmtNum(corCnt));
+      const wrgHtml = renderTogglableMetricHtml(formatCompactMetric(wrgCnt, ""), fmtNum(wrgCnt));
+      const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(masCnt, "語"), `${fmtNum(masCnt)}語`);
 
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
       document.getElementById("cal-detail-time").textContent = `⏱ 勉強時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").innerHTML =
-        `解答 ${fmtNum(ansCnt)}問（正解 ${fmtNum(corCnt)} / 不正解 ${fmtNum(wrgCnt)}） <span class="daily-diff ${ansDiff.cls}">${escapeHtml(ansDiff.text)}</span>`;
+        `解答 ${ansMainHtml}（正解 ${corHtml} / 不正解 ${wrgHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
 
       document.getElementById("cal-detail-breakdown").innerHTML =
         ansCnt > 0
-          ? `新規定着: 定着完了 +${fmtNum(masCnt)}語 <span class="daily-diff ${masDiff.cls}">${escapeHtml(masDiff.text)}</span>`
-          : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${escapeHtml(masDiff.text)}</span>`;
+          ? `新規定着: 定着完了 +${masMainHtml} <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
+          : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
     }
 
     function getMondayOfDate(d) {
@@ -3310,18 +3379,46 @@
       return copy;
     }
 
+    function formatSignedDurationDiff(diffSec) {
+      const absSec = Math.abs(Math.round(diffSec));
+      if (absSec < 60) return "±0分";
+      const sign = diffSec > 0 ? "+" : "-";
+      const h = Math.floor(absSec / 3600);
+      const m = Math.floor((absSec % 3600) / 60);
+      if (h > 0) return `${sign}${fmtNum(h)}時間${m}分`;
+      return `${sign}${m}分`;
+    }
+
     function formatPeriodDiffSpan(label, curVal, prevVal, unit = "") {
       if (prevVal === null || prevVal === undefined) {
         return `<span>${label}: -</span>`;
       }
       const diff = Number(curVal) - Number(prevVal);
+      const compactVal = formatSignedCompactMetric(diff, unit);
+      const exactVal = formatSignedExactMetric(diff, unit);
+      const valHtml = renderTogglableMetricHtml(compactVal, exactVal);
       if (diff > 0) {
-        return `<span class="agg-diff-plus">${label}: +${fmtNum(diff)}${unit}</span>`;
+        return `<span class="agg-diff-plus">${label}: ${valHtml}</span>`;
       }
       if (diff < 0) {
-        return `<span class="agg-diff-minus">${label}: -${fmtNum(Math.abs(diff))}${unit}</span>`;
+        return `<span class="agg-diff-minus">${label}: ${valHtml}</span>`;
       }
-      return `<span>${label}: ±0${unit}</span>`;
+      return `<span>${label}: ${valHtml}</span>`;
+    }
+
+    function formatPeriodTimeDiffSpan(label, curSec, prevSec) {
+      if (prevSec === null || prevSec === undefined) {
+        return `<span>${label}: -</span>`;
+      }
+      const diffSec = (Number(curSec) || 0) - (Number(prevSec) || 0);
+      const diffText = formatSignedDurationDiff(diffSec);
+      if (diffText === "±0分") {
+        return `<span>${label}: ±0分</span>`;
+      }
+      if (diffSec > 0) {
+        return `<span class="agg-diff-plus">${label}: ${diffText}</span>`;
+      }
+      return `<span class="agg-diff-minus">${label}: ${diffText}</span>`;
     }
 
     function renderRecordAggregations() {
@@ -3366,13 +3463,15 @@
           const prev = weekEntries[idx + 1] || null;
           const labelPrefix = cur.w === 0 ? "今週 " : (cur.w === 1 ? "先週 " : "");
           const rangeText = `${cur.start.getMonth() + 1}/${cur.start.getDate()}〜${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
+          const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.ans, "問"), `${fmtNum(cur.ans)}問`);
+          const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.mas, "語"), `${fmtNum(cur.mas)}語`);
           const diffHtml = prev
-            ? `${formatPeriodDiffSpan("前週比", cur.ans, prev.ans, "問")} ／ ${formatPeriodDiffSpan("定着", cur.mas, prev.mas, "語")}`
+            ? `${formatPeriodDiffSpan("前週比", cur.ans, prev.ans, "問")} ／ ${formatPeriodDiffSpan("定着", cur.mas, prev.mas, "語")} ／ ${formatPeriodTimeDiffSpan("時間", cur.sec, prev.sec)}`
             : `<span>前週比: -</span>`;
           return `
             <div class="agg-row">
               <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(cur.days)}日）</span>
-              <span class="agg-stats">${fmtNum(cur.ans)}問 ／ 定着+${fmtNum(cur.mas)}語 ／ ⏱ ${formatCompactStudyDuration(cur.sec)}</span>
+              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatCompactStudyDuration(cur.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
@@ -3404,13 +3503,15 @@
           const st = monthMap[mk];
           const prevMk = sortedMonths[idx + 1] || null;
           const prevSt = prevMk ? monthMap[prevMk] : null;
+          const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(st.ans, "問"), `${fmtNum(st.ans)}問`);
+          const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(st.mas, "語"), `${fmtNum(st.mas)}語`);
           const diffHtml = prevSt
-            ? `${formatPeriodDiffSpan("前月比", st.ans, prevSt.ans, "問")} ／ ${formatPeriodDiffSpan("定着", st.mas, prevSt.mas, "語")}`
+            ? `${formatPeriodDiffSpan("前月比", st.ans, prevSt.ans, "問")} ／ ${formatPeriodDiffSpan("定着", st.mas, prevSt.mas, "語")} ／ ${formatPeriodTimeDiffSpan("時間", st.sec, prevSt.sec)}`
             : `<span>前月比: -</span>`;
           return `
             <div class="agg-row">
               <span class="agg-period">${y}年${Number(m)}月（${fmtNum(st.days)}日）</span>
-              <span class="agg-stats">${fmtNum(st.ans)}問 ／ 定着+${fmtNum(st.mas)}語 ／ ⏱ ${formatCompactStudyDuration(st.sec)}</span>
+              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatCompactStudyDuration(st.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
@@ -5078,7 +5179,7 @@
                   <button type="button" class="speak-btn" style="padding: 2px 7px; font-size: 0.7rem;" onclick="speakEnglishText(${JSON.stringify(w.word).replace(/"/g, "&quot;")})">🔊</button>
                 </div>
               </div>
-              <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 4px 9px; font-size: 0.74rem;" onclick="toggleStudyListFlag('${w.id}')">
+              <button type="button" class="flag-btn ${w.flagged ? "flagged" : ""}" style="padding: 4px 9px; font-size: 0.74rem;" onclick="toggleStudyListFlag('${w.id}', this)">
                 <span class="chk-box">✓</span><span>${w.flagged ? "チェック中" : "チェック"}</span>
               </button>
             </div>
@@ -5099,11 +5200,19 @@
       container.innerHTML = cardsHtml + moreHtml;
     }
 
-    function toggleStudyListFlag(id) {
+    function toggleStudyListFlag(id, btnEl) {
       const target = words.find(w => w.id === id);
       if (!target) return;
       target.flagged = !Boolean(target.flagged);
       saveWords();
+      if (btnEl && currentListTab !== "flagged") {
+        btnEl.classList.toggle("flagged", target.flagged);
+        const labelSpan = btnEl.querySelector("span:last-child");
+        if (labelSpan) {
+          labelSpan.textContent = target.flagged ? "チェック中" : "チェック";
+        }
+        return;
+      }
       renderStudyList();
     }
 
