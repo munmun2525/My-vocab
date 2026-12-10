@@ -48,6 +48,58 @@
       --lv4-bd: #6ee7b7;
     }
 
+    body.dark-mode {
+      --bg-color: #0f1115;
+      --card-bg: #171a21;
+      --text-main: #eef1f5;
+      --text-sub: #9aa3b2;
+      --gold-primary: #d4af37;
+      --gold-light: #2b2412;
+      --gold-border: #8c6d1f;
+      --gold-dark: #f3d26b;
+      --success: #34d399;
+      --success-bg: #102a22;
+      --danger: #f87171;
+      --danger-bg: #2b1417;
+      --border-subtle: #282d38;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+
+      --lv0-bg: #222631;
+      --lv0-fg: #9aa3b2;
+      --lv0-bd: #343a48;
+
+      --lv1-bg: #2f171a;
+      --lv1-fg: #f87171;
+      --lv1-bd: #6b272e;
+
+      --lv2-bg: #2c2411;
+      --lv2-fg: #fbbf24;
+      --lv2-bd: #6d5318;
+
+      --lv3-bg: #1d2b16;
+      --lv3-fg: #a3e635;
+      --lv3-bd: #3d5c24;
+
+      --lv4-bg: #102a22;
+      --lv4-fg: #34d399;
+      --lv4-bd: #1e5c48;
+    }
+
+    .theme-toggle-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -2102,10 +2154,11 @@
 
   <div class="app-container" id="app-root">
     <header>
-      <div class="header-top">
+      <div class="header-top" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div class="brand" onclick="showView('home')">
           <span class="brand-title">Penglish</span>
         </div>
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
       </div>
       <div class="header-tabs" id="main-header-tabs">
         <button class="icon-btn nav-active" id="nav-tab-home" onclick="showView('home')">🏠 ホーム</button>
@@ -2787,6 +2840,7 @@
     const STREAK_KEY = "my_vocab_streak_v1";
     const LAP_DATA_KEY = "my_vocab_lap_data_v1";
     const LAST_BACKUP_KEY = "my_vocab_last_backup_ts_v1";
+    const DARK_MODE_KEY = "penglish_dark_mode_v1";
     const BACKUP_REMINDER_DAYS = 7;
     const ALL_DECK_VALUE = "__ALL_DECKS__";
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
@@ -3300,6 +3354,31 @@
       } catch (e) {}
     }
 
+    function applyDarkModeUI(enabled) {
+      document.body.classList.toggle("dark-mode", Boolean(enabled));
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) {
+        btn.textContent = enabled ? "☀️ ライト" : "🌙 ダーク";
+      }
+    }
+
+    function toggleDarkMode() {
+      const next = !document.body.classList.contains("dark-mode");
+      localStorage.setItem(DARK_MODE_KEY, next ? "1" : "0");
+      applyDarkModeUI(next);
+    }
+
+    function initDarkMode() {
+      const saved = localStorage.getItem(DARK_MODE_KEY);
+      if (saved === "1" || saved === "0") {
+        applyDarkModeUI(saved === "1");
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyDarkModeUI(true);
+      } else {
+        applyDarkModeUI(false);
+      }
+    }
+
     function incrementDailyStats(newlyMastered, isCorrect = true, newLevel = 0, wordObj = null) {
       const today = getTodayKey();
       getStudyStartDate();
@@ -3332,20 +3411,18 @@
       if (!rec.byDeck || typeof rec.byDeck !== "object") rec.byDeck = {};
       rec.byDeck[deckLabel] = (Number(rec.byDeck[deckLabel]) || 0) + 1;
 
-      if (!Array.isArray(rec.logs)) rec.logs = [];
-      if (wordObj) {
+      // Only store wrong attempts in daily logs to keep data lightweight
+      if (!isCorrect && wordObj) {
+        if (!Array.isArray(rec.logs)) rec.logs = [];
         rec.logs.push({
           id: wordObj.id || "",
           word: wordObj.word || "",
-          meaning: wordObj.meaning || "",
           deck: deckLabel,
           mode: currentMode,
-          ok: Boolean(isCorrect),
-          mastered: Boolean(newlyMastered),
-          lv: Number(newLevel) || 0
+          ok: false
         });
-        if (rec.logs.length > 250) {
-          rec.logs = rec.logs.slice(-250);
+        if (rec.logs.length > 120) {
+          rec.logs = rec.logs.slice(-120);
         }
       }
 
@@ -3728,7 +3805,7 @@
           <div class="cal-pie-title">${escapeHtml(title)}</div>
           <div class="cal-pie-body">
             <svg class="cal-pie-svg" viewBox="0 0 60 60">
-              <circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="#ece7dc" stroke-width="11"></circle>
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="var(--border-subtle)" stroke-width="11"></circle>
               ${circles}
             </svg>
             <div class="cal-pie-legend">${legendHtml}</div>
@@ -3745,38 +3822,34 @@
       panel.classList.toggle("hidden", !calDetailExpanded);
       if (!calDetailExpanded) return;
 
-      const rawLogs = Array.isArray(rec && rec.logs) ? rec.logs : [];
+      const rawLogs = Array.isArray(rec && rec.logs) ? rec.logs.filter(item => !item.ok) : [];
       const byMode = (rec && rec.byMode) || {};
       const byDeck = (rec && rec.byDeck) || {};
 
-      // Mode breakdown: prefer logs when available so mode tab & pie chart stay 100% synced, fallback to rec.byMode
+      // Rainbow palette (赤→橙→黄→緑→青→藍→紫)
+      const rainbowPalette = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#6366f1", "#a855f7"];
+
+      // Mode breakdown from daily counts
       const modeOrder = ["choice-en-ja", "choice-ja-en", "listening", "spell"];
       const modeCounts = {};
       modeOrder.forEach(m => { modeCounts[m] = 0; });
-      if (rawLogs.length > 0) {
-        rawLogs.forEach(item => {
-          const mk = item.mode || "choice-en-ja";
-          modeCounts[mk] = (modeCounts[mk] || 0) + 1;
-        });
-      } else {
-        Object.entries(byMode).forEach(([mk, cnt]) => {
-          modeCounts[mk] = (modeCounts[mk] || 0) + (Number(cnt) || 0);
-        });
-      }
+      Object.entries(byMode).forEach(([mk, cnt]) => {
+        modeCounts[mk] = (modeCounts[mk] || 0) + (Number(cnt) || 0);
+      });
 
       const modePieEntries = modeOrder
         .filter(m => (modeCounts[m] || 0) > 0)
         .map(m => [(MODE_META[m] && MODE_META[m].label) || m, modeCounts[m]]);
 
-      // Deck breakdown (filtered by calDetailModeTab when logs exist)
+      // Deck breakdown (filtered by calDetailModeTab when mode-scoped wrong logs exist, otherwise daily byDeck)
       const deckCounts = {};
-      if (rawLogs.length > 0) {
+      if (calDetailModeTab !== "all" && rawLogs.length > 0) {
         rawLogs.forEach(item => {
-          if (calDetailModeTab !== "all" && item.mode !== calDetailModeTab) return;
+          if (item.mode !== calDetailModeTab) return;
           const dName = item.deck || "600点レベル";
           deckCounts[dName] = (deckCounts[dName] || 0) + 1;
         });
-      } else if (calDetailModeTab === "all") {
+      } else {
         Object.entries(byDeck).forEach(([dName, cnt]) => {
           deckCounts[dName] = (deckCounts[dName] || 0) + (Number(cnt) || 0);
         });
@@ -3786,14 +3859,11 @@
         .filter(([, c]) => (Number(c) || 0) > 0)
         .sort((a, b) => b[1] - a[1]);
 
-      const modePalette = ["#c59b27", "#2563eb", "#0d9488", "#d97706"];
-      const deckPalette = ["#c59b27", "#16a34a", "#7c3aed", "#ea580c", "#0284c7", "#db2777"];
-
-      const modePieHtml = buildPieChartHtml("形式別プレイ内訳", modePieEntries, modePalette);
+      const modePieHtml = buildPieChartHtml("形式別学習内訳", modePieEntries, rainbowPalette);
       const deckPieHtml = buildPieChartHtml(
-        calDetailModeTab === "all" ? "デッキ別プレイ内訳" : `デッキ別（${(MODE_META[calDetailModeTab] && MODE_META[calDetailModeTab].short) || ""}）`,
+        calDetailModeTab === "all" ? "デッキ別学習内訳" : `デッキ別（${(MODE_META[calDetailModeTab] && MODE_META[calDetailModeTab].short) || ""}）`,
         deckPieEntries,
-        deckPalette
+        rainbowPalette
       );
 
       // Mode tabs (all + 4 quiz modes)
@@ -3812,7 +3882,7 @@
         ? rawLogs
         : rawLogs.filter(item => item.mode === calDetailModeTab);
 
-      // Group repeated attempts by word (and mode when viewing "all") so repeated mistakes show exact counts
+      // Group repeated wrong attempts by word (and mode when viewing "all")
       const groupedMap = new Map();
       modeScopedLogs.forEach(item => {
         const key = calDetailModeTab === "all"
@@ -3822,43 +3892,25 @@
           groupedMap.set(key, {
             id: item.id || "",
             word: item.word || "-",
-            meaning: item.meaning || "",
             deck: item.deck || "",
             mode: item.mode || "",
-            okCount: 0,
-            ngCount: 0,
-            masteredCount: 0
+            ngCount: 0
           });
         }
-        const g = groupedMap.get(key);
-        if (item.ok) g.okCount += 1;
-        else g.ngCount += 1;
-        if (item.mastered) g.masteredCount += 1;
-        if (!g.meaning && item.meaning) g.meaning = item.meaning;
-        if (!g.deck && item.deck) g.deck = item.deck;
+        groupedMap.get(key).ngCount += 1;
       });
 
-      const allGrouped = Array.from(groupedMap.values());
-      const wrongGrouped = allGrouped
-        .filter(g => g.ngCount > 0)
-        .sort((a, b) => b.ngCount - a.ngCount || b.okCount - a.okCount);
-      const masteredGrouped = allGrouped.filter(g => g.masteredCount > 0);
+      const wrongGrouped = Array.from(groupedMap.values())
+        .sort((a, b) => b.ngCount - a.ngCount);
 
-      let displayGrouped = allGrouped;
-      if (calDetailLogFilter === "wrong") displayGrouped = wrongGrouped;
-      else if (calDetailLogFilter === "mastered") displayGrouped = masteredGrouped;
+      const totalWrongInScope = modeScopedLogs.length;
 
-      const totalWrongInScope = modeScopedLogs.filter(item => !item.ok).length;
-
-      const logRowsHtml = displayGrouped.length > 0
-        ? displayGrouped.map(g => {
+      const logRowsHtml = wrongGrouped.length > 0
+        ? wrongGrouped.map(g => {
             const liveWord = words.find(w => w.id === g.id) || words.find(w => w.word === g.word);
+            const meaningText = (liveWord && liveWord.meaning) || g.meaning || "";
             const isFlagged = Boolean(liveWord && liveWord.flagged);
             const mLabel = (MODE_META[g.mode] && MODE_META[g.mode].short) || g.mode || "";
-            const countBadges = [];
-            if (g.ngCount > 0) countBadges.push(`<span class="cal-log-ng">× ${g.ngCount}回</span>`);
-            if (g.okCount > 0) countBadges.push(`<span class="cal-log-ok">○ ${g.okCount}回</span>`);
-            if (g.masteredCount > 0) countBadges.push(`<span class="cal-log-ok">✨ 定着</span>`);
 
             return `
               <div class="cal-log-item">
@@ -3867,10 +3919,10 @@
                     ${escapeHtml(g.word)}
                     <span class="cal-log-subtag">[${escapeHtml(mLabel)}${g.deck ? "・" + escapeHtml(g.deck) : ""}]</span>
                   </div>
-                  <div class="cal-log-meaning">${escapeHtml(g.meaning)}</div>
+                  <div class="cal-log-meaning">${escapeHtml(meaningText)}</div>
                 </div>
                 <div class="cal-log-right">
-                  <div class="cal-log-meta">${countBadges.join(" ")}</div>
+                  <div class="cal-log-meta"><span class="cal-log-ng">× ${g.ngCount}回</span></div>
                   <div class="cal-log-actions">
                     <button type="button" class="speak-btn" style="padding: 2px 6px; font-size: 0.68rem;" onclick="speakEnglishText(${JSON.stringify(g.word).replace(/"/g, "&quot;")})">🔊</button>
                     ${liveWord ? `<button type="button" class="flag-btn ${isFlagged ? "flagged" : ""}" style="padding: 2px 6px; font-size: 0.68rem;" onclick="toggleCalLogFlag('${liveWord.id}', this)"><span class="chk-box">✓</span><span>${isFlagged ? "チェック中" : "チェック"}</span></button>` : ""}
@@ -3879,125 +3931,23 @@
               </div>
             `;
           }).join("")
-        : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 6px 0;">該当する単語ログはありません</div>`;
+        : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 6px 0;">この日の間違いログはありません</div>`;
 
       const retryBtnHtml = totalWrongInScope > 0
         ? `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違い（${totalWrongInScope}問）を復習する</button>`
         : "";
 
       panel.innerHTML = `
-        <div class="cal-detail-section-title">プレイ内訳グラフ</div>
+        <div class="cal-detail-section-title">学習内訳グラフ</div>
         <div class="cal-pie-grid">${modePieHtml}${deckPieHtml}</div>
 
         <div class="cal-detail-section-title">形式タブ</div>
         <div class="cal-mode-tabs">${modeTabsHtml}</div>
 
-        <div class="cal-detail-section-title">単語ログ（${escapeHtml(dateKey.replace(/-/g, "/"))}）</div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:6px;">
-          <button type="button" class="dev-tab ${calDetailLogFilter === "wrong" ? "active" : ""}" style="padding:4px 6px; font-size:0.7rem;" onclick="setCalDetailLogFilter('wrong')">× 間違い (${wrongGrouped.length})</button>
-          <button type="button" class="dev-tab ${calDetailLogFilter === "mastered" ? "active" : ""}" style="padding:4px 6px; font-size:0.7rem;" onclick="setCalDetailLogFilter('mastered')">✨ 定着 (${masteredGrouped.length})</button>
-          <button type="button" class="dev-tab ${calDetailLogFilter === "all" ? "active" : ""}" style="padding:4px 6px; font-size:0.7rem;" onclick="setCalDetailLogFilter('all')">すべて (${allGrouped.length})</button>
-        </div>
+        <div class="cal-detail-section-title">間違えた単語（${escapeHtml(dateKey.replace(/-/g, "/"))}）</div>
         <div style="max-height: 210px; overflow-y: auto;">${logRowsHtml}</div>
         ${retryBtnHtml}
       `;
-    }
-
-    function switchRecordAggTab(mode) {
-      recordAggMode = mode;
-      document.getElementById("agg-tab-week").classList.toggle("active", mode === "week");
-      document.getElementById("agg-tab-month").classList.toggle("active", mode === "month");
-      renderRecordAggregations();
-    }
-
-    function renderCalendarPanel() {
-      const startDateStr = getStudyStartDate();
-      document.getElementById("rec-start-date-text").textContent = startDateStr.replace(/-/g, "/");
-      renderCalendar();
-      renderRecordAggregations();
-    }
-
-    function renderCalendar() {
-      const history = loadStudyHistory();
-      const startDateStr = getStudyStartDate();
-      document.getElementById("cal-month-title").textContent = `${calYear}年${calMonth + 1}月`;
-
-      const firstDay = new Date(calYear, calMonth, 1).getDay();
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-
-      const cells = [];
-      for (let i = 0; i < firstDay; i++) {
-        cells.push(`<div class="cal-cell empty"></div>`);
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const rec = history[key];
-        const ans = rec ? (Number(rec.answered) || 0) : 0;
-        const isStart = key === startDateStr;
-
-        let heatCls = "";
-        if (ans >= 50) heatCls = "heat-4";
-        else if (ans >= 25) heatCls = "heat-3";
-        else if (ans >= 10) heatCls = "heat-2";
-        else if (ans >= 1) heatCls = "heat-1";
-
-        const startCls = isStart ? "is-start" : "";
-        const selCls = key === calSelectedDate ? "selected" : "";
-        const cntLabel = fmtCalCount(ans);
-        const flagHtml = isStart ? `<span class="cal-flag">🚩</span>` : "";
-
-        cells.push(`
-          <div class="cal-cell ${heatCls} ${startCls} ${selCls}" onclick="selectCalendarDate('${key}')">
-            <div class="cal-day-top"><span class="cal-day-num">${d}</span>${flagHtml}</div>
-            <span class="cal-day-cnt">${cntLabel}</span>
-          </div>
-        `);
-      }
-
-      document.getElementById("cal-grid").innerHTML = cells.join("");
-
-      const detailKey = calSelectedDate || getTodayKey();
-      const detailRec = history[detailKey] || { answered: 0, mastered: 0, seconds: 0, correct: 0, wrong: 0, lv2: 0, lv3: 0 };
-      const prevDateObj = new Date(detailKey + "T00:00:00");
-      prevDateObj.setDate(prevDateObj.getDate() - 1);
-      const prevDetailKey = formatDateKey(prevDateObj);
-      const prevDetailRec = history[prevDetailKey] || null;
-
-      const startSuffix = detailKey === startDateStr ? "（🚩開始日）" : "";
-      const ansCnt = Number(detailRec.answered) || 0;
-      const masCnt = Number(detailRec.mastered) || 0;
-      const secCnt = Number(detailRec.seconds) || 0;
-      const corCnt = Number(detailRec.correct) || 0;
-      const wrgCnt = Number(detailRec.wrong) || 0;
-
-      const dayM = Math.floor(secCnt / 60);
-      const dayS = secCnt % 60;
-      const dayH = Math.floor(dayM / 60);
-      const remM = dayM % 60;
-      const timeStr = dayH > 0 ? `${fmtNum(dayH)}時間${remM}分${dayS}秒` : `${dayM}分${dayS}秒`;
-
-      const ansDiff = formatDiffText(ansCnt, prevDetailRec, "answered", "問");
-      const masDiff = formatDiffText(masCnt, prevDetailRec, "mastered", "語");
-
-      const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(ansCnt, "問"), `${fmtNum(ansCnt)}問`);
-      const corHtml = renderTogglableMetricHtml(formatCompactMetric(corCnt, ""), fmtNum(corCnt));
-      const wrgHtml = renderTogglableMetricHtml(formatCompactMetric(wrgCnt, ""), fmtNum(wrgCnt));
-      const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(masCnt, "語"), `${fmtNum(masCnt)}語`);
-
-      const accRate = ansCnt > 0 ? `${Math.round((corCnt / ansCnt) * 1000) / 10}%` : "-";
-
-      document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
-      document.getElementById("cal-detail-time").textContent = `⏱ 勉強時間: ${timeStr}`;
-      document.getElementById("cal-detail-stats").innerHTML =
-        `解答 ${ansMainHtml}（正 ${corHtml} / 誤 ${wrgHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
-
-      document.getElementById("cal-detail-breakdown").innerHTML =
-        ansCnt > 0
-          ? `新規定着: 定着完了 +${masMainHtml}（正答率 ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
-          : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
-
-      renderCalendarDetailPanel(detailKey, detailRec);
     }
 
     function getMondayOfDate(d) {
@@ -7259,6 +7209,7 @@
       }
     }
 
+    initDarkMode();
     init();
   </script>
 </body>
