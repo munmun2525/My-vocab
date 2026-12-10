@@ -2995,6 +2995,7 @@
     let calDetailExpanded = false;
     let calDetailModeTab = "all";
     let calDetailLogFilter = "wrong";
+    let calDetailDisplayLimit = 50;
     let recordMainTab = "calendar";
     let recordAggMode = "week";
     let statsSubTab = "total";
@@ -3315,7 +3316,20 @@
       return {};
     }
 
+    function pruneOldDailyLogs(historyObj) {
+      if (!historyObj || typeof historyObj !== "object") return;
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      const cutoffKey = formatDateKey(cutoff);
+      Object.keys(historyObj).forEach(dateKey => {
+        if (dateKey < cutoffKey && historyObj[dateKey] && Array.isArray(historyObj[dateKey].logs)) {
+          delete historyObj[dateKey].logs;
+        }
+      });
+    }
+
     function saveStudyHistory(historyObj) {
+      pruneOldDailyLogs(historyObj);
       localStorage.setItem(STUDY_HISTORY_KEY, JSON.stringify(historyObj));
     }
 
@@ -3411,18 +3425,27 @@
       if (!rec.byDeck || typeof rec.byDeck !== "object") rec.byDeck = {};
       rec.byDeck[deckLabel] = (Number(rec.byDeck[deckLabel]) || 0) + 1;
 
-      // Only store wrong attempts in daily logs to keep data lightweight
+      // Store aggregated wrong attempts { id, m, c } with no daily cap (supports 1,607+ unique words)
       if (!isCorrect && wordObj) {
         if (!Array.isArray(rec.logs)) rec.logs = [];
-        rec.logs.push({
-          id: wordObj.id || "",
-          word: wordObj.word || "",
-          deck: deckLabel,
-          mode: currentMode,
-          ok: false
-        });
-        if (rec.logs.length > 120) {
-          rec.logs = rec.logs.slice(-120);
+        const wId = wordObj.id || wordObj.word || "";
+        const existing = rec.logs.find(entry =>
+          (entry.id || entry.word || "") === wId && (entry.m || entry.mode || "") === currentMode
+        );
+        if (existing) {
+          existing.c = (Number(existing.c) || 1) + 1;
+          existing.id = wId;
+          existing.m = currentMode;
+          delete existing.word;
+          delete existing.deck;
+          delete existing.mode;
+          delete existing.ok;
+        } else {
+          rec.logs.push({
+            id: wId,
+            m: currentMode,
+            c: 1
+          });
         }
       }
 
@@ -3534,6 +3557,7 @@
       calDetailExpanded = false;
       calDetailModeTab = "all";
       calDetailLogFilter = "wrong";
+      calDetailDisplayLimit = 50;
     }
 
     function openRecords() {
@@ -3712,6 +3736,12 @@
 
     function setCalDetailModeTab(modeTab) {
       calDetailModeTab = modeTab;
+      calDetailDisplayLimit = 50;
+      renderCalendar();
+    }
+
+    function showMoreCalDetailLogs() {
+      calDetailDisplayLimit += 50;
       renderCalendar();
     }
 
@@ -3732,12 +3762,41 @@
       }
     }
 
+    function normalizeCalWrongLogs(rec) {
+      const raw = Array.isArray(rec && rec.logs) ? rec.logs : [];
+      const wordById = new Map();
+      const wordByText = new Map();
+      words.forEach(w => {
+        if (w.id) wordById.set(w.id, w);
+        if (w.word) wordByText.set(w.word.toLowerCase(), w);
+      });
+
+      return raw
+        .filter(item => item && item.ok !== true)
+        .map(item => {
+          const itemMode = item.m || item.mode || "choice-en-ja";
+          const count = Number(item.c) || 1;
+          const live = (item.id && wordById.get(item.id))
+            || (item.word && wordByText.get(String(item.word).toLowerCase()))
+            || (item.id && wordByText.get(String(item.id).toLowerCase()))
+            || null;
+          return {
+            id: (live && live.id) || item.id || "",
+            word: (live && live.word) || item.word || item.id || "-",
+            meaning: (live && live.meaning) || item.meaning || "",
+            deck: (live && live.deck) || item.deck || "",
+            mode: itemMode,
+            ngCount: count,
+            liveWord: live
+          };
+        });
+    }
+
     function startReviewFromCalDate(dateKey, modeTab) {
       const history = loadStudyHistory();
       const rec = history[dateKey];
-      const logs = Array.isArray(rec && rec.logs) ? rec.logs : [];
-      const filtered = logs.filter(item => {
-        if (item.ok) return false;
+      const normalized = normalizeCalWrongLogs(rec);
+      const filtered = normalized.filter(item => {
         if (modeTab && modeTab !== "all" && item.mode !== modeTab) return false;
         return true;
       });
@@ -3814,6 +3873,12 @@
       `;
     }
 
+    function isDateOlderThan30Days(dateKey) {
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      return dateKey < formatDateKey(cutoff);
+    }
+
     function renderCalendarDetailPanel(dateKey, rec) {
       const btn = document.getElementById("cal-detail-more-btn");
       const panel = document.getElementById("cal-detail-panel");
@@ -3822,14 +3887,14 @@
       panel.classList.toggle("hidden", !calDetailExpanded);
       if (!calDetailExpanded) return;
 
-      const rawLogs = Array.isArray(rec && rec.logs) ? rec.logs.filter(item => !item.ok) : [];
+      const normalizedLogs = normalizeCalWrongLogs(rec);
       const byMode = (rec && rec.byMode) || {};
       const byDeck = (rec && rec.byDeck) || {};
 
       // Rainbow palette (赤→橙→黄→緑→青→藍→紫)
       const rainbowPalette = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#6366f1", "#a855f7"];
 
-      // Mode breakdown from daily counts
+      // Mode breakdown from daily counts (retained forever even after 30 days)
       const modeOrder = ["choice-en-ja", "choice-ja-en", "listening", "spell"];
       const modeCounts = {};
       modeOrder.forEach(m => { modeCounts[m] = 0; });
@@ -3841,13 +3906,13 @@
         .filter(m => (modeCounts[m] || 0) > 0)
         .map(m => [(MODE_META[m] && MODE_META[m].label) || m, modeCounts[m]]);
 
-      // Deck breakdown (filtered by calDetailModeTab when mode-scoped wrong logs exist, otherwise daily byDeck)
+      // Deck breakdown (filtered by calDetailModeTab when mode-scoped logs exist, otherwise daily byDeck)
       const deckCounts = {};
-      if (calDetailModeTab !== "all" && rawLogs.length > 0) {
-        rawLogs.forEach(item => {
+      if (calDetailModeTab !== "all" && normalizedLogs.length > 0) {
+        normalizedLogs.forEach(item => {
           if (item.mode !== calDetailModeTab) return;
           const dName = item.deck || "600点レベル";
-          deckCounts[dName] = (deckCounts[dName] || 0) + 1;
+          deckCounts[dName] = (deckCounts[dName] || 0) + item.ngCount;
         });
       } else {
         Object.entries(byDeck).forEach(([dName, cnt]) => {
@@ -3879,10 +3944,10 @@
       `).join("");
 
       const modeScopedLogs = calDetailModeTab === "all"
-        ? rawLogs
-        : rawLogs.filter(item => item.mode === calDetailModeTab);
+        ? normalizedLogs
+        : normalizedLogs.filter(item => item.mode === calDetailModeTab);
 
-      // Group repeated wrong attempts by word (and mode when viewing "all")
+      // Group by word (and mode when viewing "all")
       const groupedMap = new Map();
       modeScopedLogs.forEach(item => {
         const key = calDetailModeTab === "all"
@@ -3890,25 +3955,30 @@
           : `${item.id || item.word || ""}`;
         if (!groupedMap.has(key)) {
           groupedMap.set(key, {
-            id: item.id || "",
-            word: item.word || "-",
-            deck: item.deck || "",
-            mode: item.mode || "",
-            ngCount: 0
+            id: item.id,
+            word: item.word,
+            meaning: item.meaning,
+            deck: item.deck,
+            mode: item.mode,
+            ngCount: 0,
+            liveWord: item.liveWord
           });
         }
-        groupedMap.get(key).ngCount += 1;
+        groupedMap.get(key).ngCount += item.ngCount;
       });
 
       const wrongGrouped = Array.from(groupedMap.values())
         .sort((a, b) => b.ngCount - a.ngCount);
 
-      const totalWrongInScope = modeScopedLogs.length;
+      const totalWrongAttempts = wrongGrouped.reduce((sum, g) => sum + g.ngCount, 0);
+      const visibleGrouped = wrongGrouped.slice(0, calDetailDisplayLimit);
+      const hasMoreLogs = visibleGrouped.length < wrongGrouped.length;
 
-      const logRowsHtml = wrongGrouped.length > 0
-        ? wrongGrouped.map(g => {
-            const liveWord = words.find(w => w.id === g.id) || words.find(w => w.word === g.word);
-            const meaningText = (liveWord && liveWord.meaning) || g.meaning || "";
+      const isExpired = isDateOlderThan30Days(dateKey) && wrongGrouped.length === 0;
+
+      const logRowsHtml = visibleGrouped.length > 0
+        ? visibleGrouped.map(g => {
+            const liveWord = g.liveWord;
             const isFlagged = Boolean(liveWord && liveWord.flagged);
             const mLabel = (MODE_META[g.mode] && MODE_META[g.mode].short) || g.mode || "";
 
@@ -3919,10 +3989,10 @@
                     ${escapeHtml(g.word)}
                     <span class="cal-log-subtag">[${escapeHtml(mLabel)}${g.deck ? "・" + escapeHtml(g.deck) : ""}]</span>
                   </div>
-                  <div class="cal-log-meaning">${escapeHtml(meaningText)}</div>
+                  <div class="cal-log-meaning">${escapeHtml(g.meaning)}</div>
                 </div>
                 <div class="cal-log-right">
-                  <div class="cal-log-meta"><span class="cal-log-ng">× ${g.ngCount}回</span></div>
+                  <div class="cal-log-meta"><span class="cal-log-ng">× ${fmtNum(g.ngCount)}回</span></div>
                   <div class="cal-log-actions">
                     <button type="button" class="speak-btn" style="padding: 2px 6px; font-size: 0.68rem;" onclick="speakEnglishText(${JSON.stringify(g.word).replace(/"/g, "&quot;")})">🔊</button>
                     ${liveWord ? `<button type="button" class="flag-btn ${isFlagged ? "flagged" : ""}" style="padding: 2px 6px; font-size: 0.68rem;" onclick="toggleCalLogFlag('${liveWord.id}', this)"><span class="chk-box">✓</span><span>${isFlagged ? "チェック中" : "チェック"}</span></button>` : ""}
@@ -3931,10 +4001,21 @@
               </div>
             `;
           }).join("")
-        : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 6px 0;">この日の間違いログはありません</div>`;
+        : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 6px 0;">${
+            isExpired
+              ? "間違えた単語ログは直近30日分のみ保持しています（円グラフの学習内訳は全期間保持されます）"
+              : "この日の間違いログはありません"
+          }</div>`;
 
-      const retryBtnHtml = totalWrongInScope > 0
-        ? `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違い（${totalWrongInScope}問）を復習する</button>`
+      const moreLogsHtml = hasMoreLogs
+        ? `<div class="list-more-wrap" style="margin-top: 6px;">
+             <div class="list-more-caption">${fmtNum(visibleGrouped.length)} / ${fmtNum(wrongGrouped.length)} 語を表示中</div>
+             <button type="button" class="btn-secondary" style="width: auto; padding: 5px 14px; font-size: 0.73rem;" onclick="showMoreCalDetailLogs()">さらに表示</button>
+           </div>`
+        : "";
+
+      const retryBtnHtml = wrongGrouped.length > 0
+        ? `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違い（${fmtNum(wrongGrouped.length)}語 / 計${fmtNum(totalWrongAttempts)}回）を復習する</button>`
         : "";
 
       panel.innerHTML = `
@@ -3944,8 +4025,8 @@
         <div class="cal-detail-section-title">形式タブ</div>
         <div class="cal-mode-tabs">${modeTabsHtml}</div>
 
-        <div class="cal-detail-section-title">間違えた単語（${escapeHtml(dateKey.replace(/-/g, "/"))}）</div>
-        <div style="max-height: 210px; overflow-y: auto;">${logRowsHtml}</div>
+        <div class="cal-detail-section-title">間違えた単語（${escapeHtml(dateKey.replace(/-/g, "/"))}・${fmtNum(wrongGrouped.length)}語）</div>
+        <div style="max-height: 230px; overflow-y: auto;">${logRowsHtml}${moreLogsHtml}</div>
         ${retryBtnHtml}
       `;
     }
