@@ -586,6 +586,18 @@
       white-space: nowrap;
     }
 
+    .deck-progress-acc {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .deck-progress-track {
       width: 100%;
       height: 7px;
@@ -1779,7 +1791,7 @@
           </div>
 
           <div id="stats-panel-decks" class="hidden">
-            <div class="row-2" style="margin-bottom: 10px;">
+            <div class="row-2" style="margin-bottom: 8px;">
               <div>
                 <select id="stats-deck-mode-select" onchange="onStatsDeckFilterChange()">
                   <option value="choice-en-ja">形式: 4択（英→日）</option>
@@ -1788,12 +1800,17 @@
                 </select>
               </div>
               <div>
-                <select id="stats-deck-sort-select" onchange="onStatsDeckFilterChange()">
-                  <option value="default">並び: 標準順</option>
-                  <option value="achieve">並び: 達成率順</option>
-                  <option value="weak">並び: 苦手順</option>
+                <select id="stats-deck-lap-select" onchange="onStatsDeckFilterChange()">
+                  <option value="current">周回: 現在</option>
                 </select>
               </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <select id="stats-deck-sort-select" onchange="onStatsDeckFilterChange()">
+                <option value="default">並び: 標準順</option>
+                <option value="achieve">並び: 達成率順</option>
+                <option value="weak">並び: 苦手順</option>
+              </select>
             </div>
             <div id="stats-decks-list" style="max-height: 360px; overflow-y: auto; padding-right: 6px;"></div>
           </div>
@@ -2115,7 +2132,7 @@
               <span class="lap-badge" id="custom-init-lap-badge">1周目</span>
             </div>
             <div class="init-desc">
-              選んだデッキと解答形式の到達度（定着度）・チェックだけを未回答に戻します。他のデッキや形式、合計勉強時間、カレンダー記録はそのまま残ります。
+              選んだデッキと解答形式の現在周回のデータ（到達度・チェック・正答率）をリセットしてやり直します。完了済みの過去周回や他のデッキ・形式、合計勉強時間、カレンダー記録はそのまま残ります。
             </div>
             <div class="row-2 form-group" style="margin-bottom: 10px;">
               <div>
@@ -2132,10 +2149,6 @@
                 </select>
               </div>
             </div>
-            <label style="display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px; cursor: pointer;">
-              <input type="checkbox" id="custom-init-reset-stats" onchange="updateCustomInitPreview()" style="width: 16px; height: 16px;" />
-              <span>正答率（正解数・不正解数）も一緒にリセットする</span>
-            </label>
             <div class="preview-box" id="custom-init-preview" style="margin-bottom: 10px; font-size: 0.76rem; line-height: 1.5;"></div>
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button type="button" class="btn-secondary" onclick="resetSelectedDeckModeData()">選択した条件で初期化する</button>
@@ -2338,6 +2351,7 @@
           jaEn: { correct: 0, wrong: 0 },
           writing: { correct: 0, wrong: 0 }
         },
+        lapStats: { enJa: {}, jaEn: {}, writing: {} },
         flagged: false
       },
       {
@@ -2375,6 +2389,7 @@
     let recordAggMode = "week";
     let statsSubTab = "total";
     let statsDeckMode = "choice-en-ja";
+    let statsDeckLap = "current";
     let statsDeckSort = "default";
 
     let sessionQuestions = [];
@@ -2444,6 +2459,59 @@
         lapState.masteredInLap[k][lap].push(wordId);
         saveLapState();
       }
+    }
+
+    function clearMasteredInCurrentLap(deckName, modeKey) {
+      const k = getDeckModeLapKey(deckName, modeKey);
+      const lap = getLapCount(deckName, modeKey);
+      if (lapState.masteredInLap[k] && Array.isArray(lapState.masteredInLap[k][lap])) {
+        lapState.masteredInLap[k][lap] = [];
+        saveLapState();
+      }
+    }
+
+    function getMasteredCountForLap(deckName, modeKey, lapNum, deckItems) {
+      const curLap = getLapCount(deckName, modeKey);
+      if (lapNum === curLap) {
+        return deckItems.filter(w => {
+          const norm = normalizeWordRecord(w);
+          return (norm.levels[modeKey] || 0) === 4;
+        }).length;
+      }
+      if (lapNum < curLap) {
+        const k = getDeckModeLapKey(deckName, modeKey);
+        const list = (lapState.masteredInLap[k] && lapState.masteredInLap[k][lapNum]) || [];
+        return list.length > 0 ? Math.min(deckItems.length, list.length) : deckItems.length;
+      }
+      return 0;
+    }
+
+    function getWordLapStat(normWord, modeKey, lapNum) {
+      const perMode = (normWord.lapStats && normWord.lapStats[modeKey]) || {};
+      const entry = perMode[String(lapNum)];
+      if (entry) {
+        return {
+          correct: Number(entry.correct) || 0,
+          wrong: Number(entry.wrong) || 0
+        };
+      }
+      return { correct: 0, wrong: 0 };
+    }
+
+    function recomputeCumulativeStatsForWord(normWord) {
+      ["enJa", "jaEn", "writing"].forEach(mk => {
+        const perMode = (normWord.lapStats && normWord.lapStats[mk]) || {};
+        let c = 0;
+        let w = 0;
+        Object.values(perMode).forEach(st => {
+          if (st) {
+            c += Number(st.correct) || 0;
+            w += Number(st.wrong) || 0;
+          }
+        });
+        normWord.stats[mk] = { correct: c, wrong: w };
+      });
+      return normWord;
     }
 
     function fmtNum(n) {
@@ -2945,17 +3013,62 @@
 
     function onStatsDeckFilterChange() {
       const modeSel = document.getElementById("stats-deck-mode-select");
+      const lapSel = document.getElementById("stats-deck-lap-select");
       const sortSel = document.getElementById("stats-deck-sort-select");
       if (modeSel) statsDeckMode = modeSel.value;
+      if (lapSel) statsDeckLap = lapSel.value;
       if (sortSel) statsDeckSort = sortSel.value;
       renderStatsView();
     }
 
+    function updateStatsDeckLapOptions(individualDecks, modeKey) {
+      const lapSel = document.getElementById("stats-deck-lap-select");
+      if (!lapSel) return;
+      let maxLap = 1;
+      individualDecks.forEach(d => {
+        const cur = getLapCount(d, modeKey);
+        if (cur > maxLap) maxLap = cur;
+        const k = getDeckModeLapKey(d, modeKey);
+        if (lapState.masteredInLap[k]) {
+          Object.keys(lapState.masteredInLap[k]).forEach(lk => {
+            const n = Number(lk) || 1;
+            if (n > maxLap) maxLap = n;
+          });
+        }
+      });
+      words.forEach(w => {
+        const norm = normalizeWordRecord(w);
+        const perMode = (norm.lapStats && norm.lapStats[modeKey]) || {};
+        Object.keys(perMode).forEach(lk => {
+          const n = Number(lk) || 1;
+          if (n > maxLap) maxLap = n;
+        });
+      });
+
+      const opts = [`<option value="current">周回: 現在</option>`];
+      for (let i = 1; i <= maxLap; i++) {
+        opts.push(`<option value="${i}">周回: ${i}周目</option>`);
+      }
+      lapSel.innerHTML = opts.join("");
+      if (statsDeckLap === "current" || (Number(statsDeckLap) >= 1 && Number(statsDeckLap) <= maxLap)) {
+        lapSel.value = statsDeckLap;
+      } else {
+        statsDeckLap = "current";
+        lapSel.value = "current";
+      }
+    }
+
     function renderStatsView() {
       loadStudyMeta();
+      const individualDecksForOpt = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      const activeModeKeyForOpt = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
+      updateStatsDeckLapOptions(individualDecksForOpt, activeModeKeyForOpt);
+
       const modeSel = document.getElementById("stats-deck-mode-select");
+      const lapSel = document.getElementById("stats-deck-lap-select");
       const sortSel = document.getElementById("stats-deck-sort-select");
       if (modeSel) modeSel.value = statsDeckMode;
+      if (lapSel) lapSel.value = statsDeckLap;
       if (sortSel) sortSel.value = statsDeckSort;
       document.getElementById("stats-total-study-time").textContent = formatHoursMinutesSeconds(activeStudySeconds);
 
@@ -3021,41 +3134,60 @@
 
       const decksListEl = document.getElementById("stats-decks-list");
       const individualDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+      const modeKey = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
+
       const deckMetrics = individualDecks.map((deckName, origIdx) => {
         const items = words.filter(w => (w.deck || "600点レベル") === deckName);
         const total = items.length;
+        const curLap = getLapCount(deckName, modeKey);
+        const targetLap = statsDeckLap === "current" ? curLap : Number(statsDeckLap);
+        const isCurrentLap = targetLap === curLap;
+        const isPastCompletedLap = targetLap < curLap;
+        const isUnreachedLap = targetLap > curLap;
+
         const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
         let dC = 0;
         let dW = 0;
 
         items.forEach(w => {
-          const lv = getWordLevelForMode(w, statsDeckMode);
-          counts[lv] = (counts[lv] || 0) + 1;
           const norm = normalizeWordRecord(w);
-          const modeKey = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
-          const st = (norm.stats && norm.stats[modeKey]) || { correct: 0, wrong: 0 };
-          dC += Number(st.correct) || 0;
-          dW += Number(st.wrong) || 0;
+          if (isCurrentLap) {
+            const lv = getWordLevelForMode(norm, statsDeckMode);
+            counts[lv] = (counts[lv] || 0) + 1;
+          }
+          const st = getWordLapStat(norm, modeKey, targetLap);
+          dC += st.correct;
+          dW += st.wrong;
         });
 
-        const pct = computeAchievementPct(counts[4], total);
-        const exactPct = total > 0 ? (counts[4] / total) * 100 : 0;
+        if (isPastCompletedLap) {
+          counts[4] = getMasteredCountForLap(deckName, modeKey, targetLap, items);
+          counts[0] = Math.max(0, total - counts[4]);
+        } else if (isUnreachedLap) {
+          counts[0] = total;
+        }
+
+        const masteredCnt = counts[4];
+        const pct = computeAchievementPct(masteredCnt, total);
+        const exactPct = total > 0 ? (masteredCnt / total) * 100 : 0;
         const dAtt = dC + dW;
         const accNum = dAtt > 0 ? (dC / dAtt) * 100 : 101;
-        const modeKey = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
-        const lap = getLapCount(deckName, modeKey);
         return {
           deckName,
           origIdx,
           total,
           counts,
+          masteredCnt,
           dC,
           dW,
           dAtt,
           pct,
           exactPct,
           accNum,
-          lap
+          targetLap,
+          isCurrentLap,
+          isPastCompletedLap,
+          isUnreachedLap
         };
       });
 
@@ -3066,28 +3198,40 @@
         });
       } else if (statsDeckSort === "weak") {
         deckMetrics.sort((a, b) => {
+          if (a.accNum !== b.accNum) return a.accNum - b.accNum;
           const weakA = a.counts[1] * 3 + a.counts[2];
           const weakB = b.counts[1] * 3 + b.counts[2];
           if (weakB !== weakA) return weakB - weakA;
-          if (a.accNum !== b.accNum) return a.accNum - b.accNum;
           return a.exactPct - b.exactPct;
         });
       }
 
       decksListEl.innerHTML = deckMetrics.map(m => {
-        const { deckName, total, counts, dC, dAtt, pct, lap } = m;
+        const {
+          deckName,
+          total,
+          counts,
+          masteredCnt,
+          dC,
+          dAtt,
+          pct,
+          targetLap,
+          isPastCompletedLap,
+          isUnreachedLap
+        } = m;
         const p4 = total > 0 ? (counts[4] / total) * 100 : 0;
         const p3 = total > 0 ? (counts[3] / total) * 100 : 0;
         const p2 = total > 0 ? (counts[2] / total) * 100 : 0;
         const p1 = total > 0 ? (counts[1] / total) * 100 : 0;
         const tierCls = getAchievementTierClass(pct);
-        const dAcc = dAtt > 0 ? ((dC / dAtt) * 100).toFixed(1) : "0.0";
+        const dAcc = dAtt > 0 ? `${((dC / dAtt) * 100).toFixed(1)}%` : "-";
+        const statusTag = isPastCompletedLap ? "・完了" : (isUnreachedLap ? "・未到達" : "");
 
         return `
           <div class="rec-deck-row ${tierCls}">
             <div class="rec-deck-top">
-              <span class="rec-deck-name">${escapeHtml(deckName)}（${lap}周目）</span>
-              <span class="rec-deck-val">${formatAchievementLabel(pct, counts[4], total)}</span>
+              <span class="rec-deck-name">${escapeHtml(deckName)}（${targetLap}周目${statusTag}）</span>
+              <span class="rec-deck-val">${formatAchievementLabel(pct, masteredCnt, total)}</span>
             </div>
             <div class="deck-progress-track">
               <div class="dp-seg-4" style="width: ${p4}%;"></div>
@@ -3096,7 +3240,7 @@
               <div class="dp-seg-1" style="width: ${p1}%;"></div>
             </div>
             <div class="rec-deck-acc-line">
-              <span>正答率: ${dAcc}%（要復習 ${fmtNum(counts[1])}語）</span>
+              <span>${targetLap}周目 正答率: ${dAcc}</span>
               <span>${fmtNum(dC)} / ${fmtNum(dAtt)}問</span>
             </div>
           </div>
@@ -3248,11 +3392,46 @@
         jaEn: w.levels && typeof w.levels.jaEn === "number" ? w.levels.jaEn : 0,
         writing: w.levels && typeof w.levels.writing === "number" ? w.levels.writing : 0
       };
-      const stats = {
+      const rawStats = {
         enJa: (w.stats && w.stats.enJa) || { correct: w.correct || 0, wrong: w.wrong || 0 },
         jaEn: (w.stats && w.stats.jaEn) || { correct: 0, wrong: 0 },
         writing: (w.stats && w.stats.writing) || { correct: 0, wrong: 0 }
       };
+
+      const deckName = w.deck || "600点レベル";
+      const lapStats = { enJa: {}, jaEn: {}, writing: {} };
+      ["enJa", "jaEn", "writing"].forEach(mk => {
+        const existingPerMode = w.lapStats && w.lapStats[mk];
+        if (existingPerMode && typeof existingPerMode === "object") {
+          Object.entries(existingPerMode).forEach(([lk, st]) => {
+            if (st) {
+              lapStats[mk][String(lk)] = {
+                correct: Number(st.correct) || 0,
+                wrong: Number(st.wrong) || 0
+              };
+            }
+          });
+        } else {
+          const c = Number(rawStats[mk] && rawStats[mk].correct) || 0;
+          const wr = Number(rawStats[mk] && rawStats[mk].wrong) || 0;
+          if (c > 0 || wr > 0) {
+            const curLap = getLapCount(deckName, mk);
+            lapStats[mk][String(curLap)] = { correct: c, wrong: wr };
+          }
+        }
+      });
+
+      const stats = { enJa: { correct: 0, wrong: 0 }, jaEn: { correct: 0, wrong: 0 }, writing: { correct: 0, wrong: 0 } };
+      ["enJa", "jaEn", "writing"].forEach(mk => {
+        let c = 0;
+        let wr = 0;
+        Object.values(lapStats[mk]).forEach(st => {
+          c += Number(st.correct) || 0;
+          wr += Number(st.wrong) || 0;
+        });
+        stats[mk] = { correct: c, wrong: wr };
+      });
+
       const pos = w.pos != null && String(w.pos).trim() !== ""
         ? String(w.pos).trim()
         : extractPosFromMeaning(w.meaning);
@@ -3268,7 +3447,8 @@
         isSample,
         pos,
         levels,
-        stats
+        stats,
+        lapStats
       };
     }
 
@@ -3453,7 +3633,6 @@
     function updateCustomInitPreview() {
       const deckSel = document.getElementById("custom-init-deck");
       const modeSel = document.getElementById("custom-init-mode");
-      const statsChk = document.getElementById("custom-init-reset-stats");
       const previewEl = document.getElementById("custom-init-preview");
       const lapBadgeEl = document.getElementById("custom-init-lap-badge");
       const lapBtnEl = document.getElementById("lap-advance-btn");
@@ -3461,7 +3640,6 @@
 
       const deckName = deckSel.value || "";
       const modeVal = modeSel.value || "choice-en-ja";
-      const resetStats = Boolean(statsChk && statsChk.checked);
       const targetItems = words.filter(w => (w.deck || "600点レベル") === deckName);
       const modeKeys = getTargetModeKeys(modeVal);
       const hasSaved = Boolean(getSavedSession());
@@ -3486,23 +3664,19 @@
         }
       }
 
-      const resetItemsText = resetStats
-        ? "到達度・チェック・正答率（正解数/不正解数）"
-        : "到達度・チェック（正答率は保持）";
-
       const warnSavedHtml = hasSaved
         ? `<div style="color: var(--danger); font-weight: 800; margin-top: 4px;">⚠️ 警告: 中断中のセッションは破棄されます。</div>`
         : "";
 
       previewEl.innerHTML = `
         <div><strong>対象:</strong> ${escapeHtml(deckName)}（${fmtNum(targetItems.length)}語）／ ${escapeHtml(getCustomInitModeLabel(modeVal))}</div>
-        <div><strong>初期化項目:</strong> ${resetItemsText}</div>
-        <div style="color: var(--text-sub); font-size: 0.72rem;">※ 合計勉強時間・カレンダー記録・他デッキ／他形式は保持されます。</div>
+        <div><strong>初期化項目:</strong> 現在周回の到達度・チェック・現在周回の正答率（累計からも除外）</div>
+        <div style="color: var(--text-sub); font-size: 0.72rem;">※ 完了済みの過去周回・合計勉強時間・カレンダー記録・他デッキ／他形式は保持されます。</div>
         ${warnSavedHtml}
       `;
     }
 
-    function executeDeckModeReset(deckName, modeVal, resetStats, incrementLap) {
+    function executeDeckModeReset(deckName, modeVal, incrementLap) {
       const targetItems = words.filter(w => (w.deck || "600点レベル") === deckName);
       if (!deckName || targetItems.length === 0) {
         alert("対象のデッキが見つかりません。");
@@ -3512,53 +3686,68 @@
       const modeKeys = getTargetModeKeys(modeVal);
       const saved = getSavedSession();
       const savedWarningLine = saved ? "\n⚠️ 注意：中断中のセッションは破棄されます。" : "";
-      const statsLine = resetStats ? "・正答率（正解数/不正解数）もリセットする" : "・正答率は保持する";
-      const lapLine = incrementLap ? "\n・周回数：+1周カウントアップ（新しい周回として新規定着を計測）" : "";
 
-      const ok = confirm(
-        `【確認】以下の対象を初期化します。よろしいですか？\n` +
-        `・デッキ：${deckName}（${targetItems.length}語）\n` +
-        `・形式：${getCustomInitModeLabel(modeVal)}\n` +
-        `・リセット：到達度・チェック${statsLine}${lapLine}\n` +
-        `・保持：合計勉強時間・カレンダー記録・他デッキ／他形式` +
-        savedWarningLine
-      );
+      const confirmMsg = incrementLap
+        ? `【確認】達成率100%のため、次の周回へ進みます。よろしいですか？\n` +
+          `・デッキ：${deckName}（${targetItems.length}語）\n` +
+          `・形式：${getCustomInitModeLabel(modeVal)}\n` +
+          `・処理：現在の周回記録を確定し、周回数を+1して新しい周回を開始\n` +
+          `・保持：過去の周回記録・合計勉強時間・カレンダー記録・他デッキ／他形式` +
+          savedWarningLine
+        : `【確認】以下の対象の「現在の周回データ」をすべて初期化します。よろしいですか？\n` +
+          `・デッキ：${deckName}（${targetItems.length}語）\n` +
+          `・形式：${getCustomInitModeLabel(modeVal)}\n` +
+          `・リセット：現在周回の到達度・チェック・現在周回の正答率（累計からも除外）\n` +
+          `・保持：完了済みの過去周回・合計勉強時間・カレンダー記録・他デッキ／他形式` +
+          savedWarningLine;
+
+      const ok = confirm(confirmMsg);
       if (!ok) return;
 
       if (incrementLap) {
         modeKeys.forEach(mk => {
           const k = getDeckModeLapKey(deckName, mk);
-          const nextLap = getLapCount(deckName, mk) + 1;
-          lapState.laps[k] = nextLap;
+          const curLap = getLapCount(deckName, mk);
           if (!lapState.masteredInLap[k]) lapState.masteredInLap[k] = {};
+          lapState.masteredInLap[k][curLap] = targetItems.map(w => w.id);
+          const nextLap = curLap + 1;
+          lapState.laps[k] = nextLap;
           lapState.masteredInLap[k][nextLap] = [];
         });
         saveLapState();
+      } else {
+        modeKeys.forEach(mk => {
+          clearMasteredInCurrentLap(deckName, mk);
+        });
       }
 
       words = words.map(w => {
         if ((w.deck || "600点レベル") !== deckName) return w;
         const norm = normalizeWordRecord(w, w.csvOrder || 0);
         const nextLevels = { ...norm.levels };
-        const nextStats = {
-          enJa: { ...(norm.stats.enJa || { correct: 0, wrong: 0 }) },
-          jaEn: { ...(norm.stats.jaEn || { correct: 0, wrong: 0 }) },
-          writing: { ...(norm.stats.writing || { correct: 0, wrong: 0 }) }
+        const nextLapStats = {
+          enJa: { ...(norm.lapStats && norm.lapStats.enJa ? norm.lapStats.enJa : {}) },
+          jaEn: { ...(norm.lapStats && norm.lapStats.jaEn ? norm.lapStats.jaEn : {}) },
+          writing: { ...(norm.lapStats && norm.lapStats.writing ? norm.lapStats.writing : {}) }
         };
 
         modeKeys.forEach(mk => {
           nextLevels[mk] = 0;
-          if (resetStats) {
-            nextStats[mk] = { correct: 0, wrong: 0 };
+          const curLap = getLapCount(deckName, mk);
+          if (incrementLap) {
+            nextLapStats[mk][String(curLap)] = { correct: 0, wrong: 0 };
+          } else {
+            delete nextLapStats[mk][String(curLap)];
           }
         });
 
-        return {
+        const updated = {
           ...norm,
           flagged: false,
           levels: nextLevels,
-          stats: nextStats
+          lapStats: nextLapStats
         };
+        return recomputeCumulativeStatsForWord(updated);
       });
 
       if (saved) {
@@ -3568,25 +3757,23 @@
       populateCustomInitControls();
       alert(
         incrementLap
-          ? `「${deckName}（${getCustomInitModeLabel(modeVal)}）」を次の周回へ進めて初期化しました。`
-          : `「${deckName}（${getCustomInitModeLabel(modeVal)}）」を初期化しました。`
+          ? `「${deckName}（${getCustomInitModeLabel(modeVal)}）」を次の周回へ進めました。`
+          : `「${deckName}（${getCustomInitModeLabel(modeVal)}）」の現在周回データを初期化しました。`
       );
     }
 
     function resetSelectedDeckModeData() {
       const deckSel = document.getElementById("custom-init-deck");
       const modeSel = document.getElementById("custom-init-mode");
-      const statsChk = document.getElementById("custom-init-reset-stats");
       if (!deckSel || !modeSel) return;
-      executeDeckModeReset(deckSel.value, modeSel.value, Boolean(statsChk && statsChk.checked), false);
+      executeDeckModeReset(deckSel.value, modeSel.value, false);
     }
 
     function advanceLapOnComplete() {
       const deckSel = document.getElementById("custom-init-deck");
       const modeSel = document.getElementById("custom-init-mode");
-      const statsChk = document.getElementById("custom-init-reset-stats");
       if (!deckSel || !modeSel) return;
-      executeDeckModeReset(deckSel.value, modeSel.value, Boolean(statsChk && statsChk.checked), true);
+      executeDeckModeReset(deckSel.value, modeSel.value, true);
     }
 
     function resetStudyDataOnly() {
@@ -3875,7 +4062,22 @@
 
       const isSingleDeck = selectedDeck !== ALL_DECK_VALUE && selectedDeck !== MULTI_DECK_VALUE;
       const modeKey = MODE_META[currentMode].key;
-      const lapText = isSingleDeck ? ` ・ ${getLapCount(selectedDeck, modeKey)}周目` : "";
+      const curDeckLap = isSingleDeck ? getLapCount(selectedDeck, modeKey) : 1;
+      const lapText = isSingleDeck ? ` ・ ${curDeckLap}周目` : "";
+
+      let homeC = 0;
+      let homeW = 0;
+      deckWords.forEach(w => {
+        const norm = normalizeWordRecord(w);
+        const wDeck = norm.deck || "600点レベル";
+        const wLap = getLapCount(wDeck, modeKey);
+        const st = getWordLapStat(norm, modeKey, wLap);
+        homeC += st.correct;
+        homeW += st.wrong;
+      });
+      const homeAtt = homeC + homeW;
+      const homeAccStr = homeAtt > 0 ? `${((homeC / homeAtt) * 100).toFixed(1)}%` : "-";
+      const homeAccTitle = isSingleDeck ? `${curDeckLap}周目 正答率` : "現在周回 正答率";
 
       const progressEl = document.getElementById("home-deck-progress");
       if (progressEl) {
@@ -3891,6 +4093,10 @@
             <div class="dp-seg-3" style="width: ${p3}%;"></div>
             <div class="dp-seg-2" style="width: ${p2}%;"></div>
             <div class="dp-seg-1" style="width: ${p1}%;"></div>
+          </div>
+          <div class="deck-progress-acc">
+            <span>${homeAccTitle}: ${homeAccStr}</span>
+            <span>${fmtNum(homeC)} / ${fmtNum(homeAtt)}問</span>
           </div>
         `;
       }
@@ -4718,9 +4924,14 @@
         }
         norm.levels[modeKey] = updatedLevel;
 
-        if (!norm.stats[modeKey]) norm.stats[modeKey] = { correct: 0, wrong: 0 };
-        if (isCorrect) norm.stats[modeKey].correct += 1;
-        else norm.stats[modeKey].wrong += 1;
+        const curLap = getLapCount(deckName, modeKey);
+        const lapKeyStr = String(curLap);
+        if (!norm.lapStats) norm.lapStats = { enJa: {}, jaEn: {}, writing: {} };
+        if (!norm.lapStats[modeKey]) norm.lapStats[modeKey] = {};
+        if (!norm.lapStats[modeKey][lapKeyStr]) norm.lapStats[modeKey][lapKeyStr] = { correct: 0, wrong: 0 };
+        if (isCorrect) norm.lapStats[modeKey][lapKeyStr].correct += 1;
+        else norm.lapStats[modeKey][lapKeyStr].wrong += 1;
+        recomputeCumulativeStatsForWord(norm);
 
         Object.assign(target, norm);
         q.levels = { ...norm.levels };
@@ -5386,7 +5597,21 @@
 
         if (existingIdx !== -1) {
           const cur = normalizeWordRecord(words[existingIdx], words[existingIdx].csvOrder || 0);
-          words[existingIdx] = {
+          const mergedLapStats = { enJa: {}, jaEn: {}, writing: {} };
+          ["enJa", "jaEn", "writing"].forEach(mk => {
+            const cMap = (cur.lapStats && cur.lapStats[mk]) || {};
+            const iMap = (item.lapStats && item.lapStats[mk]) || {};
+            const allKeys = new Set([...Object.keys(cMap), ...Object.keys(iMap)]);
+            allKeys.forEach(lk => {
+              const cs = cMap[lk] || { correct: 0, wrong: 0 };
+              const is = iMap[lk] || { correct: 0, wrong: 0 };
+              mergedLapStats[mk][lk] = {
+                correct: Math.max(Number(cs.correct) || 0, Number(is.correct) || 0),
+                wrong: Math.max(Number(cs.wrong) || 0, Number(is.wrong) || 0)
+              };
+            });
+          });
+          const mergedRec = recomputeCumulativeStatsForWord({
             ...cur,
             isSample: false,
             pos: cur.pos || item.pos,
@@ -5399,21 +5624,9 @@
               jaEn: Math.max(cur.levels.jaEn || 0, item.levels.jaEn || 0),
               writing: Math.max(cur.levels.writing || 0, item.levels.writing || 0)
             },
-            stats: {
-              enJa: {
-                correct: Math.max((cur.stats.enJa && cur.stats.enJa.correct) || 0, (item.stats.enJa && item.stats.enJa.correct) || 0),
-                wrong: Math.max((cur.stats.enJa && cur.stats.enJa.wrong) || 0, (item.stats.enJa && item.stats.enJa.wrong) || 0)
-              },
-              jaEn: {
-                correct: Math.max((cur.stats.jaEn && cur.stats.jaEn.correct) || 0, (item.stats.jaEn && item.stats.jaEn.correct) || 0),
-                wrong: Math.max((cur.stats.jaEn && cur.stats.jaEn.wrong) || 0, (item.stats.jaEn && item.stats.jaEn.wrong) || 0)
-              },
-              writing: {
-                correct: Math.max((cur.stats.writing && cur.stats.writing.correct) || 0, (item.stats.writing && item.stats.writing.correct) || 0),
-                wrong: Math.max((cur.stats.writing && cur.stats.writing.wrong) || 0, (item.stats.writing && item.stats.writing.wrong) || 0)
-              }
-            }
-          };
+            lapStats: mergedLapStats
+          });
+          words[existingIdx] = mergedRec;
           mergedCount++;
         } else {
           item.csvOrder = nextOrder++;
@@ -5487,8 +5700,14 @@
             }
             alert(`統合完了：既存とマージ ${res.mergedCount} 語／新規追加 ${res.addedCount} 語`);
           } else if (choice.trim() === "2") {
-            words = rawWords.map((w, idx) => normalizeWordRecord(w, idx));
             if (!Array.isArray(parsed)) {
+              if (parsed.lapState) {
+                lapState = {
+                  laps: parsed.lapState.laps || {},
+                  masteredInLap: parsed.lapState.masteredInLap || {}
+                };
+                saveLapState();
+              }
               if (parsed.studyHistory) saveStudyHistory(parsed.studyHistory);
               if (parsed.studyStartDate) setStudyStartDate(parsed.studyStartDate);
               if (typeof parsed.studySeconds === "number") activeStudySeconds = parsed.studySeconds;
@@ -5497,15 +5716,9 @@
                 bestCorrectStreak = Number(parsed.streak.best) || 0;
                 isBreakingRecord = Boolean(parsed.streak.breaking);
               }
-              if (parsed.lapState) {
-                lapState = {
-                  laps: parsed.lapState.laps || {},
-                  masteredInLap: parsed.lapState.masteredInLap || {}
-                };
-                saveLapState();
-              }
               saveStudyMeta();
             }
+            words = rawWords.map((w, idx) => normalizeWordRecord(w, idx));
             alert("データを上書き復元しました。");
           } else if (choice.trim() === "3") {
             const baseOrder = words.reduce((m, item) => Math.max(m, item.csvOrder || 0), -1) + 1;
