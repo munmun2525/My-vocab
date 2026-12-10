@@ -1662,6 +1662,26 @@
       white-space: nowrap;
     }
 
+    .agg-diff-line {
+      width: 100%;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .agg-diff-plus {
+      color: #167a3e;
+    }
+
+    .agg-diff-minus {
+      color: #c23b22;
+    }
+
     .cal-cell.is-start {
       border: 1.5px solid var(--gold-primary);
     }
@@ -3221,12 +3241,8 @@
       document.getElementById("cal-detail-stats").textContent =
         `解答 ${fmtNum(ansCnt)}問（正解 ${fmtNum(corCnt)} / 不正解 ${fmtNum(wrgCnt)}）`;
 
-      const parts = [`定着完了 +${fmtNum(masCnt)}語`];
-      if (lv3Cnt > 0) parts.push(`ほぼ定着 +${fmtNum(lv3Cnt)}語`);
-      if (lv2Cnt > 0) parts.push(`定着中 +${fmtNum(lv2Cnt)}語`);
-      if (wrgCnt > 0) parts.push(`要復習 ${fmtNum(wrgCnt)}問`);
       document.getElementById("cal-detail-breakdown").textContent =
-        ansCnt > 0 ? `定着内訳: ${parts.join(" ／ ")}` : "定着内訳: この日の学習記録はありません";
+        ansCnt > 0 ? `新規定着: 定着完了 +${fmtNum(masCnt)}語` : "新規定着: この日の学習記録はありません";
     }
 
     function getMondayOfDate(d) {
@@ -3237,6 +3253,20 @@
       return copy;
     }
 
+    function formatPeriodDiffSpan(label, curVal, prevVal, unit = "") {
+      if (prevVal === null || prevVal === undefined) {
+        return `<span>${label}: -</span>`;
+      }
+      const diff = Number(curVal) - Number(prevVal);
+      if (diff > 0) {
+        return `<span class="agg-diff-plus">${label}: +${fmtNum(diff)}${unit}</span>`;
+      }
+      if (diff < 0) {
+        return `<span class="agg-diff-minus">${label}: -${fmtNum(Math.abs(diff))}${unit}</span>`;
+      }
+      return `<span>${label}: ±0${unit}</span>`;
+    }
+
     function renderRecordAggregations() {
       const history = loadStudyHistory();
       const container = document.getElementById("rec-agg-list");
@@ -3244,7 +3274,7 @@
       if (recordAggMode === "week") {
         const today = new Date();
         const thisMonday = getMondayOfDate(today);
-        const rows = [];
+        const weekEntries = [];
 
         for (let w = 0; w < 8; w++) {
           const start = new Date(thisMonday);
@@ -3272,17 +3302,24 @@
             }
           }
 
-          const labelPrefix = w === 0 ? "今週 " : (w === 1 ? "先週 " : "");
-          const rangeText = `${start.getMonth() + 1}/${start.getDate()}〜${end.getMonth() + 1}/${end.getDate()}`;
-          rows.push(`
-            <div class="agg-row">
-              <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(days)}日）</span>
-              <span class="agg-stats">${fmtNum(ans)}問 ／ 定着+${fmtNum(mas)}語 ／ ⏱ ${formatCompactStudyDuration(sec)}</span>
-            </div>
-          `);
+          weekEntries.push({ w, start, end, ans, mas, sec, days });
         }
 
-        container.innerHTML = rows.join("");
+        container.innerHTML = weekEntries.map((cur, idx) => {
+          const prev = weekEntries[idx + 1] || null;
+          const labelPrefix = cur.w === 0 ? "今週 " : (cur.w === 1 ? "先週 " : "");
+          const rangeText = `${cur.start.getMonth() + 1}/${cur.start.getDate()}〜${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
+          const diffHtml = prev
+            ? `${formatPeriodDiffSpan("前週比", cur.ans, prev.ans, "問")} ／ ${formatPeriodDiffSpan("定着", cur.mas, prev.mas, "語")}`
+            : `<span>前週比: -</span>`;
+          return `
+            <div class="agg-row">
+              <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(cur.days)}日）</span>
+              <span class="agg-stats">${fmtNum(cur.ans)}問 ／ 定着+${fmtNum(cur.mas)}語 ／ ⏱ ${formatCompactStudyDuration(cur.sec)}</span>
+              <div class="agg-diff-line">${diffHtml}</div>
+            </div>
+          `;
+        }).join("");
       } else {
         const monthMap = {};
         const now = new Date();
@@ -3305,13 +3342,19 @@
         });
 
         const sortedMonths = Object.keys(monthMap).sort().reverse();
-        container.innerHTML = sortedMonths.map(mk => {
+        container.innerHTML = sortedMonths.map((mk, idx) => {
           const [y, m] = mk.split("-");
           const st = monthMap[mk];
+          const prevMk = sortedMonths[idx + 1] || null;
+          const prevSt = prevMk ? monthMap[prevMk] : null;
+          const diffHtml = prevSt
+            ? `${formatPeriodDiffSpan("前月比", st.ans, prevSt.ans, "問")} ／ ${formatPeriodDiffSpan("定着", st.mas, prevSt.mas, "語")}`
+            : `<span>前月比: -</span>`;
           return `
             <div class="agg-row">
               <span class="agg-period">${y}年${Number(m)}月（${fmtNum(st.days)}日）</span>
               <span class="agg-stats">${fmtNum(st.ans)}問 ／ 定着+${fmtNum(st.mas)}語 ／ ⏱ ${formatCompactStudyDuration(st.sec)}</span>
+              <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
         }).join("");
