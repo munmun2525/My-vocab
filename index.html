@@ -2018,6 +2018,11 @@
                 <div style="margin-top: 4px;"><span class="record-breaking-badge hidden" id="stats-record-badge">✦ 記録更新中 ✦</span></div>
               </div>
             </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+              <select id="stats-total-lap-select" onchange="onStatsTotalLapChange()">
+                <option value="current">周回: 現在</option>
+              </select>
+            </div>
             <div id="stats-mode-breakdown"></div>
           </div>
 
@@ -2650,6 +2655,7 @@
     let recordMainTab = "calendar";
     let recordAggMode = "week";
     let statsSubTab = "total";
+    let statsTotalLap = "current";
     let statsDeckMode = "choice-en-ja";
     let statsDeckLap = "current";
     let statsDeckSort = "default";
@@ -3322,6 +3328,54 @@
       renderStatsView();
     }
 
+    function onStatsTotalLapChange() {
+      const lapSel = document.getElementById("stats-total-lap-select");
+      if (lapSel) statsTotalLap = lapSel.value;
+      renderStatsView();
+    }
+
+    function updateStatsTotalLapOptions(individualDecks) {
+      const lapSel = document.getElementById("stats-total-lap-select");
+      if (!lapSel) return;
+      let maxLap = 1;
+      const allModeKeys = ["enJa", "jaEn", "listening", "writing"];
+      individualDecks.forEach(d => {
+        allModeKeys.forEach(mk => {
+          const cur = getLapCount(d, mk);
+          if (cur > maxLap) maxLap = cur;
+          const k = getDeckModeLapKey(d, mk);
+          if (lapState.masteredInLap[k]) {
+            Object.keys(lapState.masteredInLap[k]).forEach(lk => {
+              const n = Number(lk) || 1;
+              if (n > maxLap) maxLap = n;
+            });
+          }
+        });
+      });
+      words.forEach(w => {
+        const norm = normalizeWordRecord(w);
+        allModeKeys.forEach(mk => {
+          const perMode = (norm.lapStats && norm.lapStats[mk]) || {};
+          Object.keys(perMode).forEach(lk => {
+            const n = Number(lk) || 1;
+            if (n > maxLap) maxLap = n;
+          });
+        });
+      });
+
+      const opts = [`<option value="current">周回: 現在</option>`];
+      for (let i = 1; i <= maxLap; i++) {
+        opts.push(`<option value="${i}">周回: ${i}周目</option>`);
+      }
+      lapSel.innerHTML = opts.join("");
+      if (statsTotalLap === "current" || (Number(statsTotalLap) >= 1 && Number(statsTotalLap) <= maxLap)) {
+        lapSel.value = statsTotalLap;
+      } else {
+        statsTotalLap = "current";
+        lapSel.value = "current";
+      }
+    }
+
     function onStatsDeckFilterChange() {
       const modeSel = document.getElementById("stats-deck-mode-select");
       const lapSel = document.getElementById("stats-deck-lap-select");
@@ -3373,6 +3427,7 @@
       loadStudyMeta();
       const individualDecksForOpt = [...new Set(words.map(w => w.deck || "600点レベル"))];
       const activeModeKeyForOpt = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
+      updateStatsTotalLapOptions(individualDecksForOpt);
       updateStatsDeckLapOptions(individualDecksForOpt, activeModeKeyForOpt);
 
       const modeSel = document.getElementById("stats-deck-mode-select");
@@ -3401,31 +3456,35 @@
       let totalC = 0;
       let totalW = 0;
       const modeTotals = {
-        enJa: { c: 0, w: 0, label: "4択（英→日）", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 },
-        jaEn: { c: 0, w: 0, label: "4択（日→英）", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 },
-        listening: { c: 0, w: 0, label: "Listening", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 },
-        writing: { c: 0, w: 0, label: "Writing", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, everMastered: 0 }
+        enJa: { c: 0, w: 0, label: "4択（英→日）", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } },
+        jaEn: { c: 0, w: 0, label: "4択（日→英）", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } },
+        listening: { c: 0, w: 0, label: "Listening", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } },
+        writing: { c: 0, w: 0, label: "Writing", counts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 } }
       };
 
       words.forEach(w => {
         const norm = normalizeWordRecord(w);
         const deckName = norm.deck || "600点レベル";
         ["enJa", "jaEn", "listening", "writing"].forEach(mk => {
-          const st = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
-          const c = Number(st.correct) || 0;
-          const wr = Number(st.wrong) || 0;
-          totalC += c;
-          totalW += wr;
-          modeTotals[mk].c += c;
-          modeTotals[mk].w += wr;
-
-          const lv = (norm.levels && typeof norm.levels[mk] === "number") ? norm.levels[mk] : 0;
-          modeTotals[mk].counts[lv] = (modeTotals[mk].counts[lv] || 0) + 1;
+          const allSt = (norm.stats && norm.stats[mk]) || { correct: 0, wrong: 0 };
+          totalC += Number(allSt.correct) || 0;
+          totalW += Number(allSt.wrong) || 0;
 
           const curLap = getLapCount(deckName, mk);
-          if (lv === 4 || curLap > 1) {
-            modeTotals[mk].everMastered += 1;
+          const targetLap = statsTotalLap === "current" ? curLap : Number(statsTotalLap);
+
+          if (targetLap === curLap) {
+            const lv = (norm.levels && typeof norm.levels[mk] === "number") ? norm.levels[mk] : 0;
+            modeTotals[mk].counts[lv] = (modeTotals[mk].counts[lv] || 0) + 1;
+          } else if (targetLap < curLap) {
+            modeTotals[mk].counts[4] += 1;
+          } else {
+            modeTotals[mk].counts[0] += 1;
           }
+
+          const lapSt = getWordLapStat(norm, mk, targetLap);
+          modeTotals[mk].c += lapSt.correct;
+          modeTotals[mk].w += lapSt.wrong;
         });
       });
 
@@ -3435,6 +3494,7 @@
       document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
       updateStreakBadges();
 
+      const lapHeadingSuffix = statsTotalLap === "current" ? "" : `（${statsTotalLap}周目）`;
       const breakdownEl = document.getElementById("stats-mode-breakdown");
       breakdownEl.innerHTML = ["enJa", "jaEn", "listening", "writing"].map(mk => {
         const m = modeTotals[mk];
@@ -3447,12 +3507,11 @@
         const p3 = totalWordsCount > 0 ? (m.counts[3] / totalWordsCount) * 100 : 0;
         const p2 = totalWordsCount > 0 ? (m.counts[2] / totalWordsCount) * 100 : 0;
         const p1 = totalWordsCount > 0 ? (m.counts[1] / totalWordsCount) * 100 : 0;
-        const everNote = m.everMastered > mastered ? `（累計1周以上達成 ${fmtNum(m.everMastered)}語）` : "";
 
         return `
           <div class="total-mode-card ${tierCls}">
             <div class="total-mode-top">
-              <span class="total-mode-label">${m.label}</span>
+              <span class="total-mode-label">${m.label}${lapHeadingSuffix}</span>
               <span class="total-mode-ach">達成率 ${pct}%（${fmtNum(mastered)}/${fmtNum(totalWordsCount)}語）</span>
             </div>
             <div class="deck-progress-track">
@@ -3462,8 +3521,8 @@
               <div class="dp-seg-1" style="width: ${p1}%;"></div>
             </div>
             <div class="rec-deck-acc-line">
-              <span>正答率: ${rate}（${fmtNum(m.c)}/${fmtNum(att)}問）</span>
-              <span>${everNote}</span>
+              <span>正答率: ${rate}</span>
+              <span>${fmtNum(m.c)} / ${fmtNum(att)}問</span>
             </div>
           </div>
         `;
