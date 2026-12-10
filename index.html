@@ -3754,7 +3754,7 @@
         card.innerHTML = `
           <span class="expire-warn-done-text">✓ ${escapeHtml(dispDate)} 間違い復習 1周完了（あと1日で消去）</span>
         `;
-      } else if (!plan.isNewLap && plan.completedCount > 0) {
+      } else if (plan.completedCount > 0) {
         card.classList.remove("completed");
         card.classList.add("compact");
         card.innerHTML = `
@@ -4159,41 +4159,67 @@
       return Array.from(pairMap.values());
     }
 
+    function markCalReviewQuestionCleared(dateKey, scopeKey, wordId, qMode) {
+      if (!dateKey || !wordId) return;
+      const mKey = MODE_META[qMode] ? qMode : "choice-en-ja";
+      const pairKey = `${wordId}__${mKey}`;
+      const lapMap = loadCalReviewLapMap();
+
+      const keysToUpdate = new Set([`${dateKey}__all`, `${dateKey}__${mKey}`]);
+      if (scopeKey) keysToUpdate.add(scopeKey);
+
+      keysToUpdate.forEach(k => {
+        const cur = new Set(Array.isArray(lapMap[k]) ? lapMap[k] : []);
+        cur.add(pairKey);
+        lapMap[k] = Array.from(cur);
+      });
+      saveCalReviewLapMap(lapMap);
+    }
+
     function getCalReviewBatchPlan(dateKey, modeTab) {
       const candidates = getCalReviewCandidates(dateKey, modeTab);
       const totalCount = candidates.length;
+      const scopeKey = `${dateKey}__${modeTab || "all"}`;
       if (totalCount === 0) {
-        return { totalCount: 0, remainingCount: 0, batchItems: [], batchWords: [], scopeKey: `${dateKey}__${modeTab || "all"}`, isNewLap: false };
+        return {
+          totalCount: 0,
+          completedCount: 0,
+          remainingCount: 0,
+          lapCompleted: false,
+          batchItems: [],
+          batchWords: [],
+          scopeKey,
+          isNewLap: false
+        };
       }
 
-      const scopeKey = `${dateKey}__${modeTab || "all"}`;
       const lapMap = loadCalReviewLapMap();
-      let doneSet = new Set(Array.isArray(lapMap[scopeKey]) ? lapMap[scopeKey] : []);
+      const rawDone = new Set(Array.isArray(lapMap[scopeKey]) ? lapMap[scopeKey] : []);
       const allKeys = new Set(candidates.map(c => c.pairKey));
-      // Backward compatibility: if old lapMap stored bare wordId, treat as matching any pair for that wordId
-      const validDone = new Set();
-      doneSet.forEach(entry => {
+
+      // Keep only valid cleared pairKeys for this date & scope (do NOT auto-reset on read!)
+      const doneSet = new Set();
+      rawDone.forEach(entry => {
         if (allKeys.has(entry)) {
-          validDone.add(entry);
+          doneSet.add(entry);
         } else {
           candidates.forEach(c => {
-            if (c.wordObj.id === entry) validDone.add(c.pairKey);
+            if (c.wordObj.id === entry) doneSet.add(c.pairKey);
           });
         }
       });
-      doneSet = validDone;
 
-      let isNewLap = false;
-      let remaining = candidates.filter(c => !doneSet.has(c.pairKey));
-      if (remaining.length === 0) {
-        doneSet = new Set();
-        remaining = candidates;
-        isNewLap = true;
-      }
+      const remaining = candidates.filter(c => !doneSet.has(c.pairKey));
+      const completedCount = doneSet.size;
+      const lapCompleted = (remaining.length === 0 && totalCount > 0);
+      const isNewLap = lapCompleted;
+
+      // When 1 lap is completely cleared, calendar button still allows starting a fresh next lap (all candidates)
+      const sourcePool = lapCompleted ? candidates : remaining;
 
       // Prioritize higher mistake counts with light shuffle within same mistake count
       const byNg = new Map();
-      remaining.forEach(item => {
+      sourcePool.forEach(item => {
         const k = item.ngCount;
         if (!byNg.has(k)) byNg.set(k, []);
         byNg.get(k).push(item);
@@ -4208,10 +4234,10 @@
       const batchItems = orderedPool.slice(0, CAL_REVIEW_BATCH_SIZE);
       const batchWords = batchItems.map(item => ({
         ...item.wordObj,
-        questionMode: item.questionMode
+        questionMode: item.questionMode,
+        calReviewDateKey: dateKey,
+        calReviewScopeKey: scopeKey
       }));
-      const completedCount = doneSet.size;
-      const lapCompleted = !isNewLap && completedCount >= totalCount && totalCount > 0;
       return {
         totalCount,
         completedCount,
@@ -4232,25 +4258,41 @@
         return;
       }
 
-      const lapMap = loadCalReviewLapMap();
-      const nextDone = new Set(Array.isArray(lapMap[plan.scopeKey]) ? lapMap[plan.scopeKey] : []);
+      // If starting a fresh lap from calendar after completing a lap, reset cleared progress for this scope (and all-scope if synced)
       if (plan.isNewLap) {
-        nextDone.clear();
+        const lapMap = loadCalReviewLapMap();
+        delete lapMap[plan.scopeKey];
+        if (!modeTab || modeTab === "all") {
+          Object.keys(MODE_META).forEach(m => {
+            delete lapMap[`${dateKey}__${m}`];
+          });
+        } else {
+          // Also remove this mode's items from `${dateKey}__all` so home banner syncs with the fresh lap
+          const allKey = `${dateKey}__all`;
+          if (Array.isArray(lapMap[allKey])) {
+            lapMap[allKey] = lapMap[allKey].filter(entry => !String(entry).endsWith(`__${modeTab}`));
+          }
+        }
+        saveCalReviewLapMap(lapMap);
       }
-      plan.batchItems.forEach(item => {
-        if (item && item.pairKey) nextDone.add(item.pairKey);
-      });
-      lapMap[plan.scopeKey] = Array.from(nextDone);
-      saveCalReviewLapMap(lapMap);
 
       if (modeTab && modeTab !== "all" && MODE_META[modeTab]) {
         setMode(modeTab);
       }
-      const customEntries = shuffle(plan.batchWords).map(w => ({
+      const shuffledBatch = shuffle(plan.batchWords);
+      const customEntries = shuffledBatch.map(w => ({
         id: w.id,
-        questionMode: w.questionMode
+        questionMode: w.questionMode,
+        calReviewDateKey: dateKey,
+        calReviewScopeKey: plan.scopeKey
       }));
-      startQuiz(shuffle(plan.batchWords), { type: "custom", entries: customEntries, ids: plan.batchWords.map(w => w.id) });
+      startQuiz(shuffledBatch, {
+        type: "custom",
+        calReviewDateKey: dateKey,
+        calReviewScopeKey: plan.scopeKey,
+        entries: customEntries,
+        ids: shuffledBatch.map(w => w.id)
+      });
     }
 
     function buildPieChartHtml(title, entries, palette) {
@@ -4980,6 +5022,8 @@
       }
       const payload = {
         mode: currentMode,
+        calReviewDateKey: (lastQuizSource && lastQuizSource.calReviewDateKey) || null,
+        calReviewScopeKey: (lastQuizSource && lastQuizSource.calReviewScopeKey) || null,
         questionIds: sessionQuestions.map(q => q.id),
         questionModes: sessionQuestions.map(q => getQuestionMode(q)),
         currentIndex: nextIdx,
@@ -5003,7 +5047,10 @@
             const base = words.find(w => w.id === id);
             if (!base) return null;
             const qm = Array.isArray(parsed.questionModes) ? parsed.questionModes[i] : null;
-            return qm && MODE_META[qm] ? { ...base, questionMode: qm } : base;
+            const out = qm && MODE_META[qm] ? { ...base, questionMode: qm } : { ...base };
+            if (parsed.calReviewDateKey) out.calReviewDateKey = parsed.calReviewDateKey;
+            if (parsed.calReviewScopeKey) out.calReviewScopeKey = parsed.calReviewScopeKey;
+            return out;
           })
           .filter(Boolean);
         if (validQuestions.length === 0 || parsed.currentIndex >= validQuestions.length) {
@@ -5051,6 +5098,14 @@
       }
 
       setMode(saved.mode || "choice-en-ja");
+      if (saved.calReviewDateKey) {
+        lastQuizSource = {
+          type: "custom",
+          calReviewDateKey: saved.calReviewDateKey,
+          calReviewScopeKey: saved.calReviewScopeKey || null,
+          ids: saved.validQuestions.map(w => w.id)
+        };
+      }
       sessionQuestions = saved.validQuestions;
       currentIndex = saved.currentIndex;
       sessionScore = saved.sessionScore || 0;
@@ -6960,6 +7015,14 @@
         saveWords();
       }
 
+      if (isCorrect && !isTimeUp) {
+        const revDateKey = (q && q.calReviewDateKey) || (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
+        const revScopeKey = (q && q.calReviewScopeKey) || (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
+        if (revDateKey && q && q.id) {
+          markCalReviewQuestionCleared(revDateKey, revScopeKey, q.id, qMode);
+        }
+      }
+
       incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
 
       if (isCorrect) {
@@ -7220,7 +7283,10 @@
             .map(ent => {
               const base = words.find(w => w.id === ent.id);
               if (!base) return null;
-              return ent.questionMode ? { ...base, questionMode: ent.questionMode } : base;
+              const out = ent.questionMode ? { ...base, questionMode: ent.questionMode } : { ...base };
+              if (ent.calReviewDateKey) out.calReviewDateKey = ent.calReviewDateKey;
+              if (ent.calReviewScopeKey) out.calReviewScopeKey = ent.calReviewScopeKey;
+              return out;
             })
             .filter(Boolean);
           if (pool.length > 0) {
@@ -7242,18 +7308,31 @@
     }
 
     function retryWrongOnly() {
+      const revDateKey = (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
+      const revScopeKey = (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
       const liveWrong = sessionWrongWords
         .map(item => {
           const base = words.find(w => w.id === item.id) || item;
           if (!base) return null;
-          return item.questionMode ? { ...base, questionMode: item.questionMode } : base;
+          const out = item.questionMode ? { ...base, questionMode: item.questionMode } : { ...base };
+          if (item.calReviewDateKey || revDateKey) out.calReviewDateKey = item.calReviewDateKey || revDateKey;
+          if (item.calReviewScopeKey || revScopeKey) out.calReviewScopeKey = item.calReviewScopeKey || revScopeKey;
+          return out;
         })
         .filter(Boolean);
       const customEntries = liveWrong.map(w => ({
         id: w.id,
-        questionMode: getQuestionMode(w)
+        questionMode: getQuestionMode(w),
+        calReviewDateKey: w.calReviewDateKey || revDateKey,
+        calReviewScopeKey: w.calReviewScopeKey || revScopeKey
       }));
-      startQuiz(shuffle(liveWrong), { type: "custom", entries: customEntries, ids: liveWrong.map(w => w.id) });
+      startQuiz(shuffle(liveWrong), {
+        type: "custom",
+        calReviewDateKey: revDateKey,
+        calReviewScopeKey: revScopeKey,
+        entries: customEntries,
+        ids: liveWrong.map(w => w.id)
+      });
     }
 
     function retrySessionFlaggedOnly() {
