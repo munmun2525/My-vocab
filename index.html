@@ -2011,15 +2011,9 @@
 
     .cal-pie-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    @media (max-width: 420px) {
-      .cal-pie-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .cal-pie-card {
@@ -2094,11 +2088,12 @@
     }
 
     .cal-pie-val {
-      white-space: nowrap;
-      flex-shrink: 0;
+      max-width: 100%;
+      min-width: 0;
       font-weight: 700;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
 
     .cal-mode-tabs {
@@ -2120,14 +2115,18 @@
       font-size: 0.67rem;
       color: var(--text-sub);
       font-weight: 700;
+      overflow-wrap: anywhere;
     }
 
     .cal-log-right {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
-      flex-shrink: 0;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .cal-log-actions {
@@ -2513,10 +2512,10 @@
           <div class="cal-detail-box" id="cal-detail-box" style="flex-direction: column; align-items: stretch; gap: 4px; white-space: normal;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
               <span id="cal-detail-date">-</span>
-              <span id="cal-detail-time" style="font-size: 0.74rem; color: var(--gold-dark); font-variant-numeric: tabular-nums;">⏱ 勉強時間: 0分0秒</span>
+              <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">⏱ 勉強時間: 0分0秒</span>
             </div>
-            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: 0.78rem;">解答 0問（正 0 / 誤 0）</div>
-            <div id="cal-detail-breakdown" style="font-size: 0.72rem; color: var(--text-sub); font-weight: 700;">内訳: -</div>
+            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正 0 / 誤 0）</div>
+            <div id="cal-detail-breakdown" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">内訳: -</div>
             <button type="button" class="cal-more-btn" id="cal-detail-more-btn" onclick="toggleCalendarDetailPanel()">🔍 詳しく見る</button>
             <div class="cal-detail-panel hidden" id="cal-detail-panel"></div>
           </div>
