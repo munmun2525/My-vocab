@@ -1,24 +1,21 @@
 {
-  "name": "My Vocab",
-  "short_name": "My Vocab",
-  "description": "オフライン対応 単語・暗記学習アプリ",
+  "name": "KIN-VOCAB",
+  "short_name": "KIN-VOCAB",
+  "description": "オフライン対応 TOEIC・暗記学習アプリ",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#faf9f6",
   "theme_color": "#c59b27",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231e1c19'/%3E%3Crect x='10' y='10' width='172' height='172' rx='28' fill='none' stroke='%23d4af37' stroke-width='8'/%3E%3Ctext x='96' y='118' font-family='sans-serif' font-size='88' font-weight='bold' fill='%23d4af37' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     },
     {
-      "src": "./icon-512.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231e1c19'/%3E%3Crect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='%23d4af37' stroke-width='20'/%3E%3Ctext x='256' y='315' font-family='sans-serif' font-size='230' font-weight='bold' fill='%23d4af37' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }
