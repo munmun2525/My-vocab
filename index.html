@@ -4663,6 +4663,23 @@
       }
     });
 
+      document.addEventListener("keydown", e => {
+      const resultView = document.getElementById("view-result");
+      if (!resultView || resultView.classList.contains("hidden")) return;
+      if (e.isComposing) return;
+
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        retrySameCondition();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        showView("home");
+      }
+    });
+
     function computeNextLevel(currentLv, isCorrect) {
       if (isCorrect) {
         if (currentLv <= 1) return 2;
