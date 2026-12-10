@@ -2757,7 +2757,8 @@
           <button class="btn-primary" id="retry-same-cond-btn" onclick="retrySameCondition()">🔄 同じ条件でもう一度</button>
           <button class="btn-secondary" id="retry-weak-btn" onclick="retryWrongOnly()">📕 間違えた問題だけ復習する</button>
           <button class="btn-secondary hidden" id="retry-flagged-btn" onclick="retrySessionFlaggedOnly()">✓ 今回チェックした問題だけ復習する</button>
-          <button class="btn-secondary" id="result-back-btn" onclick="showView('home')">戻る</button>
+          <button class="btn-secondary hidden" id="result-back-cal-btn" onclick="returnToCalendarDetail()">📅 カレンダーのこの日の詳細に戻る</button>
+          <button class="btn-secondary" id="result-back-btn" onclick="showView('home')">ホームに戻る</button>
         </div>
 
         <div class="result-wrong-section hidden" id="result-review-section">
@@ -3763,13 +3764,13 @@
         card.classList.add("compact");
         card.innerHTML = `
           <span class="expire-warn-compact-text">⏳ ${escapeHtml(dispDate)} あと1日で消去・間違い復習 残${fmtNum(plan.remainingCount)}問</span>
-          <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all')">続き${fmtNum(batchCount)}問</button>
+          <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all', 'home')">続き${fmtNum(batchCount)}問</button>
         `;
       } else {
         card.classList.remove("compact", "completed");
         card.innerHTML = `
           <div class="expire-warn-title">⚠️ ${escapeHtml(dispDate)} の間違いログはあと1日で消えます（${fmtNum(plan.totalCount)}問）</div>
-          <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all')">📕 復習する（${fmtNum(batchCount)}問）</button>
+          <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all', 'home')">📕 復習する（${fmtNum(batchCount)}問）</button>
         `;
       }
     }
@@ -4301,7 +4302,7 @@
       };
     }
 
-    function startReviewFromCalDate(dateKey, modeTab) {
+    function startReviewFromCalDate(dateKey, modeTab, calOrigin = "calendar") {
       const plan = getCalReviewBatchPlan(dateKey, modeTab);
       if (plan.totalCount === 0) return;
       if (plan.batchWords.length === 0) {
@@ -4339,8 +4340,10 @@
       }));
       startQuiz(shuffledBatch, {
         type: "custom",
+        calOrigin,
         calReviewDateKey: dateKey,
         calReviewScopeKey: plan.scopeKey,
+        calReviewModeTab: modeTab || "all",
         entries: customEntries,
         ids: shuffledBatch.map(w => w.id)
       });
@@ -5082,8 +5085,10 @@
       }
       const payload = {
         mode: currentMode,
+        calOrigin: (lastQuizSource && lastQuizSource.calOrigin) || null,
         calReviewDateKey: (lastQuizSource && lastQuizSource.calReviewDateKey) || null,
         calReviewScopeKey: (lastQuizSource && lastQuizSource.calReviewScopeKey) || null,
+        calReviewModeTab: (lastQuizSource && lastQuizSource.calReviewModeTab) || "all",
         questionIds: sessionQuestions.map(q => q.id),
         questionModes: sessionQuestions.map(q => getQuestionMode(q)),
         currentIndex: nextIdx,
@@ -5161,8 +5166,10 @@
       if (saved.calReviewDateKey) {
         lastQuizSource = {
           type: "custom",
+          calOrigin: saved.calOrigin || null,
           calReviewDateKey: saved.calReviewDateKey,
           calReviewScopeKey: saved.calReviewScopeKey || null,
+          calReviewModeTab: saved.calReviewModeTab || "all",
           ids: saved.validQuestions.map(w => w.id)
         };
       }
@@ -7231,8 +7238,52 @@
         retryFlaggedBtn.classList.toggle("hidden", checkedWords.length === 0);
       }
 
+      const backCalBtn = document.getElementById("result-back-cal-btn");
+      if (backCalBtn) {
+        const isFromCal = Boolean(
+          lastQuizSource &&
+          lastQuizSource.calOrigin === "calendar" &&
+          lastQuizSource.calReviewDateKey
+        );
+        backCalBtn.classList.toggle("hidden", !isFromCal);
+        if (isFromCal) {
+          const dispD = String(lastQuizSource.calReviewDateKey).replace(/-/g, "/");
+          backCalBtn.textContent = `📅 カレンダー（${dispD}）の詳細に戻る`;
+        }
+      }
+
       resultListTab = "all";
       renderResultReviewList();
+    }
+
+    function returnToCalendarDetail() {
+      const targetDate = lastQuizSource && lastQuizSource.calReviewDateKey;
+      const targetModeTab = (lastQuizSource && lastQuizSource.calReviewModeTab) || "all";
+      if (!targetDate) {
+        showView("home");
+        return;
+      }
+      const dt = new Date(targetDate + "T00:00:00");
+      if (!isNaN(dt.getTime())) {
+        calYear = dt.getFullYear();
+        calMonth = dt.getMonth();
+      }
+      calSelectedDate = targetDate;
+      calDetailExpanded = true;
+      calDetailModeTab = targetModeTab;
+      calDetailLogFilter = "wrong";
+      calDetailDisplayLimit = 50;
+      recordMainTab = "calendar";
+
+      showView("records");
+      switchRecordMainTab("calendar");
+
+      setTimeout(() => {
+        const detailPanel = document.getElementById("cal-detail-panel");
+        if (detailPanel) {
+          detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 60);
     }
 
     function switchResultListTab(tab) {
@@ -7394,8 +7445,10 @@
       }));
       startQuiz(shuffle(liveWrong), {
         type: "custom",
+        calOrigin: (lastQuizSource && lastQuizSource.calOrigin) || null,
         calReviewDateKey: revDateKey,
         calReviewScopeKey: revScopeKey,
+        calReviewModeTab: (lastQuizSource && lastQuizSource.calReviewModeTab) || "all",
         entries: customEntries,
         ids: liveWrong.map(w => w.id)
       });
