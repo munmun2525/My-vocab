@@ -4184,6 +4184,12 @@
       saveCalReviewStats(st);
     }
 
+    function getRetentionCutoffDateKey() {
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      return formatDateKey(cutoff);
+    }
+
     function pruneOldCalReviewLapKeys(mapObj) {
       if (!mapObj || typeof mapObj !== "object") return {};
       const cutoff = getRetentionCutoffDateKey();
@@ -7146,18 +7152,15 @@
       const revDateKey = (q && q.calReviewDateKey) || (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
       const revScopeKey = (q && q.calReviewScopeKey) || (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
       const isCalDateReview = Boolean(revDateKey);
-      const isPastDateCalReview = Boolean(revDateKey && revDateKey !== getTodayKey());
 
       if (isCalDateReview) {
         incrementCalReviewStats(Boolean(isCorrect && !isTimeUp));
+        if (isCorrect && !isTimeUp && q && q.id) {
+          markCalReviewQuestionCleared(revDateKey, revScopeKey, q.id, qMode);
+        }
+      } else {
+        incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
       }
-
-      if (isCorrect && !isTimeUp && revDateKey && q && q.id) {
-        markCalReviewQuestionCleared(revDateKey, revScopeKey, q.id, qMode);
-      }
-
-      const effectiveNewlyMastered = isPastDateCalReview ? false : newlyMastered;
-      incrementDailyStats(effectiveNewlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
 
       if (isCorrect) {
         sessionScore++;
@@ -7970,6 +7973,26 @@
                   lapState.laps[k] = Math.max(Number(lapState.laps[k]) || 1, Number(v) || 1);
                 });
                 saveLapState();
+              }
+              if (parsed.calReviewStats) {
+                const curSt = loadCalReviewStats();
+                saveCalReviewStats({
+                  answered: curSt.answered + (Number(parsed.calReviewStats.answered) || 0),
+                  correct: curSt.correct + (Number(parsed.calReviewStats.correct) || 0)
+                });
+              }
+              if (parsed.calReviewLapMap && typeof parsed.calReviewLapMap === "object") {
+                const curLapMap = loadCalReviewLapMap();
+                Object.entries(parsed.calReviewLapMap).forEach(([k, v]) => {
+                  if (k.endsWith("__doneEver")) {
+                    if (v) curLapMap[k] = true;
+                  } else if (Array.isArray(v)) {
+                    const mergedSet = new Set(Array.isArray(curLapMap[k]) ? curLapMap[k] : []);
+                    v.forEach(item => mergedSet.add(item));
+                    curLapMap[k] = Array.from(mergedSet);
+                  }
+                });
+                saveCalReviewLapMap(curLapMap);
               }
               saveStudyMeta();
             }
