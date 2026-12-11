@@ -2522,7 +2522,7 @@
 
           <div class="rec-stat-card wide" id="cal-past-review-card" style="margin-top: 10px;">
             <div class="rec-stat-label">📕 過去ログ復習 累計（カレンダー・期限前復習）</div>
-            <div class="rec-stat-val" id="cal-past-review-val">解答 0問 / 正解 0問（正答率: 0.0%）</div>
+            <div class="rec-stat-val" id="cal-past-review-val">正解 0問 / 解答 0問（正答率: 0.0%）</div>
           </div>
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
@@ -2562,7 +2562,7 @@
               </div>
               <div class="rec-stat-card wide" id="stats-overall-total-card">
                 <div class="rec-stat-label">📊 総合累計（過去ログ復習を含む全解答）</div>
-                <div class="rec-stat-val" id="stats-overall-total-val">解答 0問 / 正解 0問（正答率: 0.0%）</div>
+                <div class="rec-stat-val" id="stats-overall-total-val">正解 0問 / 解答 0問（正答率: 0.0%）</div>
               </div>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
@@ -3916,7 +3916,7 @@
       const calRevAcc = calRevTotal > 0 ? ((calRevOk / calRevTotal) * 100).toFixed(1) : "0.0";
       const calRevEl = document.getElementById("cal-past-review-val");
       if (calRevEl) {
-        calRevEl.textContent = `解答 ${fmtNum(calRevTotal)}問 / 正解 ${fmtNum(calRevOk)}問（正答率: ${calRevAcc}%）`;
+        calRevEl.textContent = `正解 ${fmtNum(calRevOk)}問 / 解答 ${fmtNum(calRevTotal)}問（正答率: ${calRevAcc}%）`;
       }
     }
 
@@ -4933,7 +4933,7 @@
 
       const overallEl = document.getElementById("stats-overall-total-val");
       if (overallEl) {
-        overallEl.textContent = `解答 ${fmtNum(totalAttempts)}問 / 正解 ${fmtNum(totalC)}問（正答率: ${accPct}%）`;
+        overallEl.textContent = `正解 ${fmtNum(totalC)}問 / 解答 ${fmtNum(totalAttempts)}問（正答率: ${accPct}%）`;
       }
       document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
       updateStreakBadges();
