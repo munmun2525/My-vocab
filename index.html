@@ -2374,11 +2374,11 @@
       <div class="daily-bar" id="daily-bar">
         <div class="daily-bar-row">
           <span class="daily-bar-left">📅 今日の解答: <span class="daily-bar-val" id="daily-answered">0問</span></span>
-          <span class="daily-diff" id="daily-answered-diff">(前日比 -)</span>
+          <span class="daily-diff" id="daily-answered-diff">(前日比: -)</span>
         </div>
         <div class="daily-bar-row">
           <span class="daily-bar-left">✨ 新規定着完了: <span class="daily-bar-val" id="daily-mastered">0語</span></span>
-          <span class="daily-diff" id="daily-mastered-diff">(前日比 -)</span>
+          <span class="daily-diff" id="daily-mastered-diff">(前日比: -)</span>
         </div>
         <div class="daily-bar-row hidden" id="home-streak-row">
           <span class="streak-pill" id="home-streak-badge">🔥 0問連続</span>
@@ -2512,7 +2512,7 @@
           <div class="cal-detail-box" id="cal-detail-box" style="flex-direction: column; align-items: stretch; gap: 4px; white-space: normal;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
               <span id="cal-detail-date">-</span>
-              <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">⏱ 勉強時間: 0分0秒</span>
+              <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">⏱ 学習時間: 0分0秒</span>
             </div>
             <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正 0 / 誤 0）</div>
             <div id="cal-detail-breakdown" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">内訳: -</div>
@@ -2522,7 +2522,7 @@
 
           <div class="rec-stat-card wide" id="cal-past-review-card" style="margin-top: 10px;">
             <div class="rec-stat-label">📕 過去ログ復習 累計（カレンダー・期限前復習）</div>
-            <div class="rec-stat-val" id="cal-past-review-val">解答 0問 / 正解クリア 0問（正答率 0.0%）</div>
+            <div class="rec-stat-val" id="cal-past-review-val">解答 0問 / 正解 0問（正答率: 0.0%）</div>
           </div>
 
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
@@ -2544,7 +2544,7 @@
           <div id="stats-panel-total">
             <div class="rec-summary-grid">
               <div class="rec-stat-card wide">
-                <div class="rec-stat-label">合計単語勉強時間</div>
+                <div class="rec-stat-label">合計単語学習時間</div>
                 <div class="rec-stat-val" id="stats-total-study-time">0時間0分0秒</div>
               </div>
               <div class="rec-stat-card">
@@ -2562,7 +2562,7 @@
               </div>
               <div class="rec-stat-card wide" id="stats-overall-total-card">
                 <div class="rec-stat-label">📊 総合累計（過去ログ復習を含む全解答）</div>
-                <div class="rec-stat-val" id="stats-overall-total-val">解答 0問 / 正解 0問（正答率 0.0%）</div>
+                <div class="rec-stat-val" id="stats-overall-total-val">解答 0問 / 正解 0問（正答率: 0.0%）</div>
               </div>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
@@ -2648,7 +2648,7 @@
         <div class="index-box">
           <div class="index-row">
             <select id="list-sort-order" onchange="resetListLimitAndRender()" style="height: 32px; font-size: 0.78rem; padding: 4px 8px; width: 44%; flex-shrink: 0;">
-              <option value="default">並び: 標準</option>
+              <option value="default">並び: 標準順</option>
               <option value="alpha">並び: A→Z順</option>
               <option value="weak">並び: 苦手順</option>
               <option value="acc-asc">並び: 正答率低い順</option>
@@ -2695,7 +2695,7 @@
           <div class="quiz-meta-left">
             <span class="no-badge" id="quiz-no">No.001</span>
             <span class="deck-tag" id="quiz-deck-tag">600点レベル</span>
-            <span class="quiz-mode-pill" id="quiz-mode-pill">4択英→日</span>
+            <span class="quiz-mode-pill" id="quiz-mode-pill">4択（英→日）</span>
             <span id="quiz-lv-badge"></span>
           </div>
           <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
@@ -2949,7 +2949,7 @@
               <span class="lap-badge" id="custom-init-lap-badge">1周目</span>
             </div>
             <div class="init-desc">
-              選んだデッキと解答形式の現在周回のデータ（到達度・チェック・正答率）をリセットしてやり直します。完了済みの過去周回や他のデッキ・形式、合計勉強時間、カレンダー記録はそのまま残ります。
+              選んだデッキと解答形式の現在周回のデータ（到達度・チェック・正答率）をリセットしてやり直します。完了済みの過去周回や他のデッキ・形式、合計学習時間、カレンダー記録はそのまま残ります。
             </div>
             <div class="row-2 form-group" style="margin-bottom: 10px;">
               <div>
@@ -3817,7 +3817,7 @@
       } else {
         card.classList.remove("compact", "completed");
         card.innerHTML = `
-          <div class="expire-warn-title">⚠️ ${escapeHtml(dispDate)} の間違いログはあと1日で消えます（${fmtNum(plan.totalCount)}問）</div>
+          <div class="expire-warn-title">⚠️ ${escapeHtml(dispDate)} の過去ログはあと1日で消去（${fmtNum(plan.totalCount)}問）</div>
           <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all', 'home')">📕 復習する（${fmtNum(batchCount)}問）</button>
         `;
       }
@@ -3916,7 +3916,7 @@
       const calRevAcc = calRevTotal > 0 ? ((calRevOk / calRevTotal) * 100).toFixed(1) : "0.0";
       const calRevEl = document.getElementById("cal-past-review-val");
       if (calRevEl) {
-        calRevEl.textContent = `解答 ${fmtNum(calRevTotal)}問 / 正解クリア ${fmtNum(calRevOk)}問（正答率 ${calRevAcc}%）`;
+        calRevEl.textContent = `解答 ${fmtNum(calRevTotal)}問 / 正解 ${fmtNum(calRevOk)}問（正答率: ${calRevAcc}%）`;
       }
     }
 
@@ -3999,13 +3999,13 @@
       const accRate = ansCnt > 0 ? `${Math.round((corCnt / ansCnt) * 1000) / 10}%` : "-";
 
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
-      document.getElementById("cal-detail-time").textContent = `⏱ 勉強時間: ${timeStr}`;
+      document.getElementById("cal-detail-time").textContent = `⏱ 学習時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").innerHTML =
         `解答 ${ansMainHtml}（正 ${corHtml} / 誤 ${wrgHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
 
       document.getElementById("cal-detail-breakdown").innerHTML =
         ansCnt > 0
-          ? `新規定着: 定着完了 +${masMainHtml}（正答率 ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
+          ? `新規定着: 定着完了 +${masMainHtml}（正答率: ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
           : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
 
       renderPastReviewSummaryCard();
@@ -4933,7 +4933,7 @@
 
       const overallEl = document.getElementById("stats-overall-total-val");
       if (overallEl) {
-        overallEl.textContent = `解答 ${fmtNum(totalAttempts)}問 / 正解 ${fmtNum(totalC)}問（正答率 ${accPct}%）`;
+        overallEl.textContent = `解答 ${fmtNum(totalAttempts)}問 / 正解 ${fmtNum(totalC)}問（正答率: ${accPct}%）`;
       }
       document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
       updateStreakBadges();
@@ -5654,7 +5654,7 @@
       previewEl.innerHTML = `
         <div><strong>対象:</strong> ${escapeHtml(deckName)}（${fmtNum(targetItems.length)}語）／ ${escapeHtml(getCustomInitModeLabel(modeVal))}</div>
         <div><strong>初期化項目:</strong> 現在周回の到達度・チェック・現在周回の正答率（累計からも除外）</div>
-        <div style="color: var(--text-sub); font-size: 0.72rem;">※ 完了済みの過去周回・合計勉強時間・カレンダー記録・他デッキ／他形式は保持されます。</div>
+        <div style="color: var(--text-sub); font-size: 0.72rem;">※ 完了済みの過去周回・合計学習時間・カレンダー記録・他デッキ／他形式は保持されます。</div>
         ${warnSavedHtml}
       `;
     }
@@ -5675,13 +5675,13 @@
           `・デッキ：${deckName}（${targetItems.length}語）\n` +
           `・形式：${getCustomInitModeLabel(modeVal)}\n` +
           `・処理：現在の周回記録を確定し、周回数を+1して新しい周回を開始\n` +
-          `・保持：過去の周回記録・合計勉強時間・カレンダー記録・他デッキ／他形式` +
+          `・保持：過去の周回記録・合計学習時間・カレンダー記録・他デッキ／他形式` +
           savedWarningLine
         : `【確認】以下の対象の「現在の周回データ」をすべて初期化します。よろしいですか？\n` +
           `・デッキ：${deckName}（${targetItems.length}語）\n` +
           `・形式：${getCustomInitModeLabel(modeVal)}\n` +
           `・リセット：現在周回の到達度・チェック・現在周回の正答率（累計からも除外）\n` +
-          `・保持：完了済みの過去周回・合計勉強時間・カレンダー記録・他デッキ／他形式` +
+          `・保持：完了済みの過去周回・合計学習時間・カレンダー記録・他デッキ／他形式` +
           savedWarningLine;
 
       const ok = confirm(confirmMsg);
