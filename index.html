@@ -2520,6 +2520,11 @@
             <div class="cal-detail-panel hidden" id="cal-detail-panel"></div>
           </div>
 
+          <div class="rec-stat-card wide" id="cal-past-review-card" style="margin-top: 10px;">
+            <div class="rec-stat-label">📕 過去ログ復習 累計（カレンダー・期限前復習）</div>
+            <div class="rec-stat-val" id="cal-past-review-val">解答 0問 / 正解クリア 0問（正答率 0.0%）</div>
+          </div>
+
           <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 14px 0;" />
 
           <div class="row-2" style="margin-bottom: 10px;">
@@ -2555,9 +2560,9 @@
                 <div class="rec-stat-val" id="stats-streak-val">0問 / 0問</div>
                 <div style="margin-top: 4px;"><span class="record-breaking-badge hidden" id="stats-record-badge">✦ 記録更新中 ✦</span></div>
               </div>
-              <div class="rec-stat-card wide" id="stats-cal-review-card">
-                <div class="rec-stat-label">📕 カレンダー間違い復習 累計（通常学習・一覧復習とは別枠）</div>
-                <div class="rec-stat-val" id="stats-cal-review-val">解答 0問 / 正解クリア 0問（正答率 0.0%）</div>
+              <div class="rec-stat-card wide" id="stats-overall-total-card">
+                <div class="rec-stat-label">📊 総合累計（過去ログ復習を含む全解答）</div>
+                <div class="rec-stat-val" id="stats-overall-total-val">解答 0問 / 正解 0問（正答率 0.0%）</div>
               </div>
             </div>
             <div class="form-group" style="margin-bottom: 10px;">
@@ -3533,7 +3538,7 @@
     function pruneOldDailyLogs(historyObj) {
       if (!historyObj || typeof historyObj !== "object") return;
       const now = new Date();
-      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 10);
       const cutoffKey = formatDateKey(cutoff);
       Object.keys(historyObj).forEach(dateKey => {
         if (dateKey < cutoffKey && historyObj[dateKey] && Array.isArray(historyObj[dateKey].logs)) {
@@ -3772,9 +3777,9 @@
 
     function getExpiringTomorrowDateKey() {
       const now = new Date();
-      // Logs older than `cutoff` (today - 30 days) are deleted;
-      // therefore `today - 30 days` itself is on its final day today and expires tomorrow.
-      const expiringDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      // Logs older than `cutoff` (today - 10 days) are deleted;
+      // therefore `today - 10 days` itself is on its final day today and expires tomorrow.
+      const expiringDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 10);
       return formatDateKey(expiringDay);
     }
 
@@ -3800,13 +3805,13 @@
         card.classList.remove("compact");
         card.classList.add("completed");
         card.innerHTML = `
-          <span class="expire-warn-done-text">✓ ${escapeHtml(dispDate)} 間違い復習 1周完了（あと1日で消去）</span>
+          <span class="expire-warn-done-text">✓ ${escapeHtml(dispDate)} 過去ログ復習 1周完了（あと1日で消去）</span>
         `;
       } else if (plan.completedCount > 0) {
         card.classList.remove("completed");
         card.classList.add("compact");
         card.innerHTML = `
-          <span class="expire-warn-compact-text">⏳ ${escapeHtml(dispDate)} あと1日で消去・間違い復習 残${fmtNum(plan.remainingCount)}問</span>
+          <span class="expire-warn-compact-text">⏳ ${escapeHtml(dispDate)} あと1日で消去・過去ログ復習 残${fmtNum(plan.remainingCount)}問</span>
           <button type="button" class="expire-warn-btn" onclick="startReviewFromCalDate('${expiringKey}', 'all', 'home')">続き${fmtNum(batchCount)}問</button>
         `;
       } else {
@@ -3904,9 +3909,21 @@
       renderRecordAggregations();
     }
 
+    function renderPastReviewSummaryCard() {
+      const calRevSt = loadCalReviewStats();
+      const calRevTotal = Number(calRevSt.answered) || 0;
+      const calRevOk = Number(calRevSt.correct) || 0;
+      const calRevAcc = calRevTotal > 0 ? ((calRevOk / calRevTotal) * 100).toFixed(1) : "0.0";
+      const calRevEl = document.getElementById("cal-past-review-val");
+      if (calRevEl) {
+        calRevEl.textContent = `解答 ${fmtNum(calRevTotal)}問 / 正解クリア ${fmtNum(calRevOk)}問（正答率 ${calRevAcc}%）`;
+      }
+    }
+
     function renderCalendarPanel() {
       const startDateStr = getStudyStartDate();
       document.getElementById("rec-start-date-text").textContent = startDateStr.replace(/-/g, "/");
+      renderPastReviewSummaryCard();
       renderCalendar();
       renderRecordAggregations();
     }
@@ -3991,6 +4008,7 @@
           ? `新規定着: 定着完了 +${masMainHtml}（正答率 ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
           : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
 
+      renderPastReviewSummaryCard();
       renderCalendarDetailPanel(detailKey, detailRec);
     }
 
@@ -4186,7 +4204,7 @@
 
     function getRetentionCutoffDateKey() {
       const now = new Date();
-      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 10);
       return formatDateKey(cutoff);
     }
 
@@ -4470,9 +4488,9 @@
       `;
     }
 
-    function isDateOlderThan30Days(dateKey) {
+    function isDateOlderThan10Days(dateKey) {
       const now = new Date();
-      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+      const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 10);
       return dateKey < formatDateKey(cutoff);
     }
 
@@ -4548,13 +4566,13 @@
       const visibleGrouped = wrongGrouped.slice(0, calDetailDisplayLimit);
       const hasMoreLogs = visibleGrouped.length < wrongGrouped.length;
 
-      const isExpired = isDateOlderThan30Days(dateKey) && wrongGrouped.length === 0;
+      const isExpired = isDateOlderThan10Days(dateKey) && wrongGrouped.length === 0;
 
       const logRowsHtml = visibleGrouped.length > 0
         ? visibleGrouped.map(renderCalLogItemHtml).join("")
         : `<div style="color: var(--text-sub); font-size: 0.71rem; padding: 6px 0;">${
             isExpired
-              ? "間違えた単語ログは直近30日分のみ保持しています（円グラフの学習内訳は全期間保持されます）"
+              ? "間違えた単語ログは直近10日分のみ保持しています（円グラフの学習内訳は全期間保持されます）"
               : "この日の間違いログはありません"
           }</div>`;
 
@@ -4575,7 +4593,7 @@
         const statusNote = reviewPlan.isNewLap
           ? `1周完了・2周目へ（全${fmtNum(reviewPlan.totalCount)}${unitLabel}から${fmtNum(nextNum)}問）`
           : `未出題${fmtNum(reviewPlan.remainingCount)}${unitLabel}から${fmtNum(nextNum)}問（全${fmtNum(reviewPlan.totalCount)}${unitLabel}）`;
-        retryBtnHtml = `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の間違いを復習（${statusNote}）</button>`;
+        retryBtnHtml = `<button type="button" class="btn-secondary cal-retry-wrong-btn" onclick="startReviewFromCalDate('${dateKey}', '${calDetailModeTab}')">📕 この日の過去ログ復習（${statusNote}）</button>`;
       }
 
       panel.innerHTML = `
@@ -4913,13 +4931,9 @@
       const accPct = totalAttempts > 0 ? ((totalC / totalAttempts) * 100).toFixed(1) : "0.0";
       document.getElementById("stats-accuracy-rate").textContent = `${accPct}%`;
 
-      const calRevSt = loadCalReviewStats();
-      const calRevTotal = Number(calRevSt.answered) || 0;
-      const calRevOk = Number(calRevSt.correct) || 0;
-      const calRevAcc = calRevTotal > 0 ? ((calRevOk / calRevTotal) * 100).toFixed(1) : "0.0";
-      const calRevEl = document.getElementById("stats-cal-review-val");
-      if (calRevEl) {
-        calRevEl.textContent = `解答 ${fmtNum(calRevTotal)}問 / 正解クリア ${fmtNum(calRevOk)}問（正答率 ${calRevAcc}%）`;
+      const overallEl = document.getElementById("stats-overall-total-val");
+      if (overallEl) {
+        overallEl.textContent = `解答 ${fmtNum(totalAttempts)}問 / 正解 ${fmtNum(totalC)}問（正答率 ${accPct}%）`;
       }
       document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
       updateStreakBadges();
