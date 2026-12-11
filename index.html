@@ -2514,8 +2514,8 @@
               <span id="cal-detail-date">-</span>
               <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">⏱ 学習時間: 0分0秒</span>
             </div>
-            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正 0 / 誤 0）</div>
-            <div id="cal-detail-breakdown" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">内訳: -</div>
+            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正解 0問）</div>
+            <div id="cal-detail-breakdown" class="hidden" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;"></div>
             <button type="button" class="cal-more-btn" id="cal-detail-more-btn" onclick="toggleCalendarDetailPanel()">🔍 詳しく見る</button>
             <div class="cal-detail-panel hidden" id="cal-detail-panel"></div>
           </div>
@@ -3992,8 +3992,7 @@
       const masDiff = formatDiffText(masCnt, prevDetailRec, "mastered", "語");
 
       const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(ansCnt, "問"), `${fmtNum(ansCnt)}問`);
-      const corHtml = renderTogglableMetricHtml(formatCompactMetric(corCnt, ""), fmtNum(corCnt));
-      const wrgHtml = renderTogglableMetricHtml(formatCompactMetric(wrgCnt, ""), fmtNum(wrgCnt));
+      const corMainHtml = renderTogglableMetricHtml(formatCompactMetric(corCnt, "問"), `${fmtNum(corCnt)}問`);
       const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(masCnt, "語"), `${fmtNum(masCnt)}語`);
 
       const accRate = ansCnt > 0 ? `${Math.round((corCnt / ansCnt) * 1000) / 10}%` : "-";
@@ -4001,12 +4000,20 @@
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
       document.getElementById("cal-detail-time").textContent = `⏱ 学習時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").innerHTML =
-        `解答 ${ansMainHtml}（正 ${corHtml} / 誤 ${wrgHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
+        `解答 ${ansMainHtml}（正解 ${corMainHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
 
-      document.getElementById("cal-detail-breakdown").innerHTML =
-        ansCnt > 0
-          ? `新規定着: 定着完了 +${masMainHtml}（正答率: ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
-          : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
+      const bdEl = document.getElementById("cal-detail-breakdown");
+      if (bdEl) {
+        bdEl.classList.toggle("hidden", !calDetailExpanded);
+        if (calDetailExpanded) {
+          bdEl.innerHTML =
+            ansCnt > 0
+              ? `新規定着: 定着完了 +${masMainHtml}（正答率: ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
+              : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
+        } else {
+          bdEl.innerHTML = "";
+        }
+      }
 
       renderPastReviewSummaryCard();
       renderCalendarDetailPanel(detailKey, detailRec);
