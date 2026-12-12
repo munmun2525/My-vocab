@@ -2455,7 +2455,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.0.5</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.0.6</span>
         </div>
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
       </div>
@@ -2551,7 +2551,7 @@
               <option value="weak-priority">弱点優先（定着度低い順）</option>
               <option value="all">すべて（ランダム）</option>
               <option value="wrong">要復習のみ（不正解）</option>
-              <option value="unanswered">未回答のみ</option>
+              <option value="unanswered">未解答のみ</option>
               <option value="flagged">チェック中のみ</option>
             </select>
           </div>
@@ -2734,7 +2734,7 @@
           <div id="list-level-filter-wrap">
             <select id="list-level-filter" onchange="resetListLimitAndRender()">
               <option value="all">状態: すべて</option>
-              <option value="0">未回答</option>
+              <option value="0">未解答</option>
               <option value="1">要復習（不正解）</option>
               <option value="2">定着中（1回正解）</option>
               <option value="3">ほぼ定着（2回正解）</option>
@@ -3089,7 +3089,7 @@
           <div class="init-box">
             <div class="init-title">学習データだけ初期化</div>
             <div class="init-desc">
-              登録済みの単語データやデッキ構成、および「学習開始日」「カレンダーの学習記録ログ」は残したまま、各単語の到達度・正誤履歴・要チェックフラグだけを未回答状態にリセットします。
+              登録済みの単語データやデッキ構成、および「学習開始日」「カレンダーの学習記録ログ」は残したまま、各単語の到達度・正誤履歴・要チェックフラグだけを未解答状態にリセットします。
             </div>
             <button type="button" class="btn-secondary" onclick="resetStudyDataOnly()">学習データだけ初期化</button>
           </div>
@@ -3175,7 +3175,7 @@
     const MULTI_DECK_VALUE = "__MULTI_DECKS__";
 
     const LEVEL_META = {
-      0: { label: "未回答", short: "未回答", cls: "lv-0" },
+      0: { label: "未解答", short: "未解答", cls: "lv-0" },
       1: { label: "要復習", short: "要復習", cls: "lv-1" },
       2: { label: "定着中", short: "定着中", cls: "lv-2" },
       3: { label: "ほぼ定着", short: "ほぼ定着", cls: "lv-3" },
@@ -5980,7 +5980,7 @@
     }
 
     function resetStudyDataOnly() {
-      const ok = confirm("【確認】単語データ・学習開始日・カレンダー記録は残したまま、各単語の到達度・正誤履歴・要チェックフラグを未回答状態にリセットします。よろしいですか？");
+      const ok = confirm("【確認】単語データ・学習開始日・カレンダー記録は残したまま、各単語の到達度・正誤履歴・要チェックフラグを未解答状態にリセットします。よろしいですか？");
       if (!ok) return;
 
       words = words.map(w => ({
@@ -6346,7 +6346,7 @@
         progressEl.innerHTML = `
           <div class="deck-progress-top">
             <span>${formatAchievementLabel(pct, mastered, total)}${lapText}</span>
-            <span class="deck-progress-sub">未回答 ${fmtNum(counts[0])}語</span>
+            <span class="deck-progress-sub">未解答 ${fmtNum(counts[0])}語</span>
           </div>
           <div class="deck-progress-track">
             <div class="dp-seg-4" style="width: ${p4}%;"></div>
