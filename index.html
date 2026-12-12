@@ -109,14 +109,16 @@
       border: 1.5px solid var(--gold-border);
       color: var(--gold-dark);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.74rem;
+      padding: 4px 9px;
+      font-size: clamp(0.68rem, 2.6vw, 0.74rem);
       font-weight: 800;
       width: auto;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
       flex-shrink: 0;
+      line-height: 1.2;
     }
 
     * {
@@ -200,23 +202,44 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+      min-width: 0;
     }
 
     .brand {
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       gap: 6px;
       cursor: pointer;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      flex: 1 1 auto;
       min-width: 0;
+      overflow: hidden;
     }
 
     .brand-title {
-      font-size: 1.24rem;
+      font-size: clamp(1.06rem, 4.4vw, 1.24rem);
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--gold-primary);
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .app-ver-badge {
+      font-size: clamp(0.64rem, 2.4vw, 0.72rem);
+      font-weight: 800;
+      color: var(--gold-dark);
+      background: var(--gold-light);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.25;
     }
 
     .header-tabs {
@@ -2405,9 +2428,10 @@
 
   <div class="app-container" id="app-root">
     <header>
-      <div class="header-top" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div class="header-top">
         <div class="brand" onclick="showView('home')">
           <span class="brand-title">Penglish</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.0</span>
         </div>
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
       </div>
