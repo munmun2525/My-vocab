@@ -3476,6 +3476,10 @@
     }
 
     function beginActiveQuestionTiming() {
+      if (document.hidden) {
+        activeQuestionStartMs = 0;
+        return;
+      }
       activeQuestionStartMs = Date.now();
     }
 
@@ -5937,7 +5941,12 @@
       stopTimer();
       if (reset) elapsedSeconds = 0;
       document.getElementById("quiz-elapsed").textContent = formatElapsed(elapsedSeconds);
+      if (document.hidden) return;
       timerInterval = setInterval(() => {
+        if (document.hidden) {
+          stopTimer();
+          return;
+        }
         elapsedSeconds++;
         document.getElementById("quiz-elapsed").textContent = formatElapsed(elapsedSeconds);
       }, 1000);
@@ -6068,12 +6077,19 @@
       if (document.hidden) {
         stopSpeechNow();
         pauseQuestionCountdownForBackground();
+        stopTimer();
         if (inQuiz) {
           commitActiveQuestionTiming();
           saveCurrentSessionState();
         }
-      } else if (inQuiz && !isAnswered && countdownRemainingMs > 0) {
-        startQuestionCountdown(countdownRemainingMs);
+      } else if (inQuiz) {
+        startTimer(false);
+        if (!isAnswered) {
+          beginActiveQuestionTiming();
+          if (countdownRemainingMs > 0) {
+            startQuestionCountdown(countdownRemainingMs);
+          }
+        }
       }
     });
 
