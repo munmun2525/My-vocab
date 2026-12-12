@@ -1552,28 +1552,27 @@
     .choices-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .choice-btn {
       width: 100%;
-      min-height: 44px;
       text-align: left;
       padding: 8px 12px;
       border-radius: 10px;
       border: 1.5px solid var(--border-subtle);
       background: var(--card-bg);
       color: var(--text-main);
-      font-size: clamp(0.84rem, 3.2vw, 0.9rem);
+      font-size: 0.94rem;
       font-weight: 600;
-      line-height: 1.28;
+      line-height: 1.24;
       cursor: pointer;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px 8px;
-      min-width: 0;
+      display: block;
+    }
+
+    .choice-btn:has(.choice-sub-note) {
+      padding-top: 6px;
+      padding-bottom: 6px;
     }
 
     .choice-btn.correct {
@@ -1589,15 +1588,12 @@
     }
 
     .choice-sub-note {
-      display: inline-block;
-      margin-top: 0;
-      margin-left: auto;
-      font-size: clamp(0.66rem, 2.3vw, 0.71rem);
+      display: block;
+      margin-top: 1px;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-sub);
       line-height: 1.2;
-      flex: 0 1 auto;
-      min-width: 0;
     }
 
     .choice-btn.correct .choice-sub-note,
@@ -1607,9 +1603,9 @@
     }
 
     .feedback-box {
-      margin-top: 10px;
-      padding: 10px 11px;
-      border-radius: 12px;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
       border: 1.5px solid var(--gold-border);
       background: var(--bg-color);
     }
@@ -1619,7 +1615,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .feedback-status {
@@ -1634,54 +1630,46 @@
     .feedback-word-row {
       display: flex;
       align-items: center;
-      gap: 5px 6px;
+      gap: 4px 6px;
       flex-wrap: wrap;
-      min-height: 28px;
       min-width: 0;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .feedback-word-row #feedback-word {
       font-weight: 800;
-      font-size: clamp(0.86rem, 3.3vw, 1rem);
-      line-height: 1.25;
+      font-size: 1rem;
+      line-height: 1.24;
       min-width: 0;
-      flex: 0 1 auto;
     }
 
     .feedback-word-row .pos-tag,
     .feedback-word-row .speak-btn {
       flex-shrink: 0;
-      font-size: clamp(0.64rem, 2.2vw, 0.7rem);
+      font-size: 0.7rem;
       padding: 2px 6px;
     }
 
     .feedback-pair-row {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px 8px;
-      flex-wrap: wrap;
-      min-height: 34px;
-      margin-bottom: 5px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      margin-bottom: 4px;
       min-width: 0;
     }
 
     .feedback-pair-primary {
       font-weight: 800;
-      font-size: clamp(0.82rem, 3vw, 0.92rem);
-      line-height: 1.25;
-      min-width: 0;
-      flex: 1 1 auto;
+      font-size: 0.92rem;
+      line-height: 1.24;
     }
 
     .feedback-pair-secondary {
       font-weight: 700;
-      font-size: clamp(0.68rem, 2.4vw, 0.76rem);
+      font-size: 0.78rem;
       color: var(--text-sub);
-      line-height: 1.25;
-      flex: 0 1 auto;
-      min-width: 0;
+      line-height: 1.22;
     }
 
     .result-wrong-section {
@@ -2485,7 +2473,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.1.1</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.1.2</span>
         </div>
         <div class="header-actions">
           <button type="button" class="sfx-toggle-btn" id="sfx-toggle-btn" onclick="toggleSfxEnabled()">🔔 効果音: ON</button>
@@ -2927,8 +2915,8 @@
             <span class="feedback-pair-primary" id="feedback-meaning"></span>
             <span class="feedback-pair-secondary hidden" id="feedback-pair-counterpart"></span>
           </div>
-          <div style="font-size: 0.9rem; margin-bottom: 4px;" id="feedback-en"></div>
-          <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 10px;" id="feedback-ja"></div>
+          <div style="font-size: 0.88rem; line-height: 1.3; margin-bottom: 2px;" id="feedback-en"></div>
+          <div style="font-size: 0.81rem; line-height: 1.3; color: var(--text-sub); margin-bottom: 7px;" id="feedback-ja"></div>
           <div class="polysemy-group-box hidden" id="feedback-polysemy-box"></div>
           <button class="btn-primary" id="next-question-btn" onclick="nextQuestion()">次の問題へ</button>
         </div>
