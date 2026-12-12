@@ -2511,11 +2511,14 @@
 
           <div class="cal-detail-box" id="cal-detail-box" style="flex-direction: column; align-items: stretch; gap: 4px; white-space: normal;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span id="cal-detail-date">-</span>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;">
+                <span id="cal-detail-date">-</span>
+                <span id="cal-detail-acc" style="font-size: clamp(0.7rem, 2.8vw, 0.76rem); color: var(--gold-dark); font-variant-numeric: tabular-nums;">正答率: -</span>
+              </div>
               <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">⏱ 学習時間: 0分0秒</span>
             </div>
             <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正解 0問）</div>
-            <div id="cal-detail-breakdown" class="hidden" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;"></div>
+            <div id="cal-detail-breakdown" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;"></div>
             <button type="button" class="cal-more-btn" id="cal-detail-more-btn" onclick="toggleCalendarDetailPanel()">🔍 詳しく見る</button>
             <div class="cal-detail-panel hidden" id="cal-detail-panel"></div>
           </div>
@@ -2698,7 +2701,10 @@
             <span class="quiz-mode-pill" id="quiz-mode-pill">4択（英→日）</span>
             <span id="quiz-lv-badge"></span>
           </div>
-          <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
+          <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+            <button type="button" class="icon-btn hidden" id="step-back-prev-btn" style="padding: 3px 8px; font-size: 0.74rem;" onclick="stepBackToPrevResult()">◀ 前の結果</button>
+            <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
+          </div>
         </div>
         <div class="quiz-meta-row">
           <div class="quiz-meta-left">
@@ -3234,6 +3240,8 @@
     let lastQuizSource = { type: "home" };
     let isAnswered = false;
     let prevResultSnapshot = null;
+    let questionStateByIndex = {};
+    let returnToIndexAfterPrevResult = null;
     let spellHintCount = 0;
     let choiceHintShown = false;
 
@@ -4004,6 +4012,10 @@
       const accRate = ansCnt > 0 ? `${Math.round((corCnt / ansCnt) * 1000) / 10}%` : "-";
 
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
+      const accEl = document.getElementById("cal-detail-acc");
+      if (accEl) {
+        accEl.textContent = `正答率: ${accRate}`;
+      }
       document.getElementById("cal-detail-time").textContent = `⏱ 学習時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").innerHTML =
         `解答 ${ansMainHtml}（正解 ${corMainHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
@@ -4013,7 +4025,7 @@
         bdEl.classList.remove("hidden");
         bdEl.innerHTML =
           ansCnt > 0
-            ? `新規定着: 定着完了 +${masMainHtml}（正答率: ${accRate}） <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
+            ? `新規定着: 定着完了 +${masMainHtml} <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`
             : `新規定着: この日の学習記録はありません <span class="daily-diff ${masDiff.cls}">${masDiff.html}</span>`;
       }
 
@@ -5277,6 +5289,8 @@
           ids: saved.validQuestions.map(w => w.id)
         };
       }
+      questionStateByIndex = {};
+      returnToIndexAfterPrevResult = null;
       sessionQuestions = saved.validQuestions;
       currentIndex = saved.currentIndex;
       sessionScore = saved.sessionScore || 0;
@@ -5433,6 +5447,7 @@
       renderTimerControls();
       renderDailyBar();
       updateHomeStats();
+      applyCompletedHomeConditionIfAny();
       updateStreakBadges();
       renderResumeBanner();
       updateBulkPreview();
@@ -5580,6 +5595,50 @@
       });
     }
 
+    function applyCompletedHomeConditionIfAny() {
+      try {
+        const rawCond = localStorage.getItem("penglish_completed_home_cond_v1");
+        if (!rawCond) return;
+        localStorage.removeItem("penglish_completed_home_cond_v1");
+        const cond = JSON.parse(rawCond);
+        if (!cond || typeof cond !== "object") return;
+        if (Array.isArray(cond.multiDecks)) {
+          selectedMultiDecks = new Set(cond.multiDecks);
+        }
+        updateHomeStats();
+        const deckSel = document.getElementById("home-deck");
+        if (deckSel && cond.deck) {
+          const exists = Array.from(deckSel.options).some(opt => opt.value === cond.deck);
+          if (exists) {
+            deckSel.value = cond.deck;
+            const indivDecks = [...new Set(words.map(w => w.deck || "600点レベル"))];
+            renderMultiDeckPanel(indivDecks);
+            if (Array.isArray(cond.multiDecks)) {
+              selectedMultiDecks = new Set(cond.multiDecks);
+              renderMultiDeckPanel(indivDecks);
+            }
+          }
+        }
+        if (cond.rangeStart !== undefined && document.getElementById("range-start")) {
+          document.getElementById("range-start").value = cond.rangeStart;
+        }
+        if (cond.rangeEnd !== undefined && document.getElementById("range-end")) {
+          document.getElementById("range-end").value = cond.rangeEnd;
+        }
+        if (cond.filterTarget && document.getElementById("filter-target")) {
+          document.getElementById("filter-target").value = cond.filterTarget;
+        }
+        if (cond.questionCount && document.getElementById("question-count")) {
+          document.getElementById("question-count").value = cond.questionCount;
+        }
+        if (cond.mode && MODE_META[cond.mode]) {
+          setMode(cond.mode);
+        }
+        updateHomeFoldSummary();
+        updateHomeStats();
+      } catch (e) {}
+    }
+
     function showView(viewName) {
       if (viewName !== "records") {
         resetCalendarDetailState();
@@ -5597,46 +5656,7 @@
         stopQuestionCountdown();
       }
       if (viewName === "home") {
-        try {
-          const rawCond = localStorage.getItem("penglish_completed_home_cond_v1");
-          if (rawCond) {
-            localStorage.removeItem("penglish_completed_home_cond_v1");
-            const cond = JSON.parse(rawCond);
-            if (cond && typeof cond === "object") {
-              if (Array.isArray(cond.multiDecks)) {
-                selectedMultiDecks = new Set(cond.multiDecks);
-              }
-              updateHomeStats();
-              const deckSel = document.getElementById("home-deck");
-              if (deckSel && cond.deck) {
-                const exists = Array.from(deckSel.options).some(opt => opt.value === cond.deck);
-                if (exists) {
-                  deckSel.value = cond.deck;
-                  renderMultiDeckPanel([...new Set(words.map(w => w.deck || "600点レベル"))]);
-                  if (Array.isArray(cond.multiDecks)) {
-                    selectedMultiDecks = new Set(cond.multiDecks);
-                    renderMultiDeckPanel([...new Set(words.map(w => w.deck || "600点レベル"))]);
-                  }
-                }
-              }
-              if (cond.rangeStart !== undefined && document.getElementById("range-start")) {
-                document.getElementById("range-start").value = cond.rangeStart;
-              }
-              if (cond.rangeEnd !== undefined && document.getElementById("range-end")) {
-                document.getElementById("range-end").value = cond.rangeEnd;
-              }
-              if (cond.filterTarget && document.getElementById("filter-target")) {
-                document.getElementById("filter-target").value = cond.filterTarget;
-              }
-              if (cond.questionCount && document.getElementById("question-count")) {
-                document.getElementById("question-count").value = cond.questionCount;
-              }
-              if (cond.mode && MODE_META[cond.mode]) {
-                setMode(cond.mode);
-              }
-            }
-          }
-        } catch (e) {}
+        applyCompletedHomeConditionIfAny();
         renderTimerControls();
         renderDailyBar();
         updateHomeStats();
@@ -6760,6 +6780,8 @@
       }
 
       clearSavedSession();
+      questionStateByIndex = {};
+      returnToIndexAfterPrevResult = null;
       sessionQuestions = pool;
       currentIndex = 0;
       sessionScore = 0;
@@ -6911,6 +6933,7 @@
       document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
       document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
       document.getElementById("quiz-feedback").classList.add("hidden");
+      updateStepBackButtonUI();
       updateStreakBadges();
       syncFlagButtons();
 
@@ -7401,10 +7424,10 @@
       }
 
       const prevBtn = document.getElementById("prev-q-result-btn");
-      if (prevBtn) {
-        const canGoPrev = Boolean(prevResultSnapshot && prevResultSnapshot.index === currentIndex - 1);
-        prevBtn.classList.toggle("hidden", !canGoPrev);
-      }
+      if (prevBtn) prevBtn.classList.add("hidden");
+      updateStepBackButtonUI();
+      const curSnapNow = snapshotCurrentQuestionState(currentIndex);
+      if (curSnapNow) questionStateByIndex[currentIndex] = curSnapNow;
       document.getElementById("quiz-feedback").classList.remove("hidden");
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
@@ -7502,23 +7525,192 @@
       document.getElementById("quiz-feedback").classList.remove("hidden");
     }
 
-    function goToPreviousResultView() {
-      if (!prevResultSnapshot || prevResultSnapshot.index !== currentIndex - 1) return;
+    function updateStepBackButtonUI() {
+      const btn = document.getElementById("step-back-prev-btn");
+      if (!btn) return;
+      const canStepBack = currentIndex > 0 && returnToIndexAfterPrevResult === null;
+      btn.classList.toggle("hidden", !canStepBack);
+    }
+
+    function snapshotCurrentQuestionState(idx) {
+      const q = sessionQuestions[idx];
+      if (!q) return null;
+      const qMode = getQuestionMode(q);
+      const liveItem = words.find(w => w.id === q.id) || q;
+      const lv = getWordLevelForMode(liveItem, qMode);
+      const statusEl = document.getElementById("feedback-status");
+      const spellInput = document.getElementById("spell-input");
+      return {
+        index: idx,
+        question: q,
+        qMode,
+        lv,
+        isAnswered: Boolean(isAnswered),
+        choiceHtml: document.getElementById("area-choice").innerHTML,
+        choiceHidden: document.getElementById("area-choice").classList.contains("hidden"),
+        spellVal: spellInput ? spellInput.value : "",
+        spellDisabled: spellInput ? spellInput.disabled : false,
+        spellSubmitHidden: document.getElementById("spell-submit-btn").classList.contains("hidden"),
+        spellHidden: document.getElementById("area-spell").classList.contains("hidden"),
+        statusText: statusEl ? statusEl.textContent : "",
+        statusClass: statusEl ? statusEl.className : "feedback-status",
+        word: document.getElementById("feedback-word").textContent,
+        posText: document.getElementById("feedback-pos").textContent,
+        posHidden: document.getElementById("feedback-pos").classList.contains("hidden"),
+        meaning: document.getElementById("feedback-meaning").textContent,
+        enHtml: document.getElementById("feedback-en").innerHTML,
+        jaText: document.getElementById("feedback-ja").textContent,
+        exSpeakHidden: document.getElementById("feedback-ex-speak-btn").classList.contains("hidden"),
+        polyHtml: document.getElementById("feedback-polysemy-box").innerHTML,
+        polyHidden: document.getElementById("feedback-polysemy-box").classList.contains("hidden")
+      };
+    }
+
+    function renderQuestionAsResultScreen(snap) {
+      if (!snap || !snap.question) return;
+      stopQuestionCountdown();
       stopSpeechNow();
-      const targetSnap = prevResultSnapshot;
-      // Single-step only: clear snapshot so user cannot go back a second time
-      prevResultSnapshot = null;
-      currentIndex = targetSnap.index;
-      renderAnsweredResultOnly(targetSnap, false);
+      isAnswered = true;
+
+      const q = snap.question;
+      const qMode = snap.qMode;
+      const liveItem = words.find(w => w.id === q.id) || q;
+      const lv = getWordLevelForMode(liveItem, qMode);
+
+      const isPolysemyDeck = (q.deck || "").includes("多義語");
+      const parentNo = isPolysemyDeck && q.number ? String(q.number).split(".")[0] : (q.number || "-");
+      document.getElementById("quiz-no").textContent = isPolysemyDeck ? `多義語 #${parentNo}` : `No.${q.number || "-"}`;
+      document.getElementById("quiz-deck-tag").textContent = q.deck || "600点レベル";
+      const modePill = document.getElementById("quiz-mode-pill");
+      if (modePill) {
+        modePill.textContent = (MODE_META[qMode] && MODE_META[qMode].short) || qMode;
+      }
+      document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(lv);
+      document.getElementById("feedback-lv-badge").innerHTML = renderLevelBadge(lv);
+      document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
+      document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
+
+      document.getElementById("countdown-wrap").classList.add("hidden");
+      document.getElementById("listening-box").classList.add("hidden");
+      document.getElementById("quiz-sentence").classList.add("hidden");
+      document.getElementById("spell-hint-box").classList.add("hidden");
+      const promptWrapEl = document.querySelector(".prompt-wrap");
+      if (promptWrapEl) promptWrapEl.classList.add("hidden");
+
+      const areaChoice = document.getElementById("area-choice");
+      const areaSpell = document.getElementById("area-spell");
+      if (qMode === "spell") {
+        areaChoice.classList.add("hidden");
+        areaSpell.classList.remove("hidden");
+        const inp = document.getElementById("spell-input");
+        if (inp) {
+          inp.value = snap.spellVal || "";
+          inp.disabled = true;
+        }
+        document.getElementById("spell-submit-btn").classList.add("hidden");
+      } else {
+        areaSpell.classList.add("hidden");
+        areaChoice.classList.remove("hidden");
+        areaChoice.innerHTML = snap.choiceHtml || "";
+        areaChoice.querySelectorAll(".choice-btn").forEach(b => {
+          b.disabled = true;
+        });
+      }
+
+      const statusEl = document.getElementById("feedback-status");
+      statusEl.textContent = snap.statusText;
+      statusEl.className = snap.statusClass;
+
+      document.getElementById("feedback-word").textContent = snap.word;
+      const posEl = document.getElementById("feedback-pos");
+      posEl.textContent = snap.posText;
+      posEl.classList.toggle("hidden", snap.posHidden);
+      document.getElementById("feedback-meaning").textContent = snap.meaning;
+      document.getElementById("feedback-en").innerHTML = snap.enHtml;
+      document.getElementById("feedback-ja").textContent = snap.jaText;
+      document.getElementById("feedback-ex-speak-btn").classList.toggle("hidden", snap.exSpeakHidden);
+
+      const polyBox = document.getElementById("feedback-polysemy-box");
+      polyBox.innerHTML = snap.polyHtml;
+      polyBox.classList.toggle("hidden", snap.polyHidden);
+
+      const nextBtnEl = document.getElementById("next-question-btn");
+      if (nextBtnEl) {
+        nextBtnEl.textContent = "次の問題へ";
+      }
+
+      syncFlagButtons();
+      updateStepBackButtonUI();
+      document.getElementById("quiz-feedback").classList.remove("hidden");
+    }
+
+    function restoreUnansweredQuestionFromSnap(snap) {
+      if (!snap || !snap.question) return;
+      renderQuestion();
+      const q = snap.question;
+      const qMode = snap.qMode;
+      if (qMode !== "spell" && snap.choiceHtml) {
+        const areaChoice = document.getElementById("area-choice");
+        areaChoice.innerHTML = snap.choiceHtml;
+        areaChoice.querySelectorAll(".choice-btn").forEach(b => {
+          b.disabled = false;
+        });
+      } else if (qMode === "spell") {
+        const inp = document.getElementById("spell-input");
+        if (inp) {
+          inp.value = snap.spellVal || "";
+          inp.disabled = false;
+        }
+        document.getElementById("spell-submit-btn").classList.remove("hidden");
+      }
+    }
+
+    function stepBackToPrevResult() {
+      if (currentIndex <= 0 || returnToIndexAfterPrevResult !== null) return;
+      stopSpeechNow();
+      const curIdx = currentIndex;
+      const curSnap = snapshotCurrentQuestionState(curIdx);
+      if (curSnap) {
+        questionStateByIndex[curIdx] = curSnap;
+      }
+      const prevIdx = curIdx - 1;
+      const prevSnap = questionStateByIndex[prevIdx];
+      if (!prevSnap || !prevSnap.isAnswered) return;
+
+      returnToIndexAfterPrevResult = curIdx;
+      currentIndex = prevIdx;
+      renderQuestionAsResultScreen(prevSnap);
+    }
+
+    function goToPreviousResultView() {
+      stepBackToPrevResult();
     }
 
     function nextQuestion() {
       stopSpeechNow();
-      if (isAnswered && currentIndex >= 0) {
-        prevResultSnapshot = captureCurrentResultSnapshot();
-      } else {
-        prevResultSnapshot = null;
+
+      if (returnToIndexAfterPrevResult !== null) {
+        const targetIdx = returnToIndexAfterPrevResult;
+        returnToIndexAfterPrevResult = null;
+        currentIndex = targetIdx;
+        const targetSnap = questionStateByIndex[targetIdx];
+        if (targetSnap && targetSnap.isAnswered) {
+          renderQuestionAsResultScreen(targetSnap);
+          return;
+        }
+        if (targetSnap && !targetSnap.isAnswered) {
+          restoreUnansweredQuestionFromSnap(targetSnap);
+          return;
+        }
+        renderQuestion();
+        return;
       }
+
+      if (isAnswered && currentIndex >= 0) {
+        const snap = snapshotCurrentQuestionState(currentIndex);
+        if (snap) questionStateByIndex[currentIndex] = snap;
+      }
+
       currentIndex++;
       if (currentIndex < sessionQuestions.length) {
         renderQuestion();
