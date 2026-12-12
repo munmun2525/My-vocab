@@ -5683,6 +5683,57 @@
       }
     }
 
+    const APP_VERSION = { major: 2, minor: 1, patch: 8 };
+
+    function formatAppVersion(ver = APP_VERSION) {
+      const maj = Number.isFinite(ver.major) ? ver.major : 2;
+      const min = Number.isFinite(ver.minor) ? ver.minor : 0;
+      const pat = Number.isFinite(ver.patch) ? ver.patch : 0;
+      return `v${maj}.${min}.${pat}`;
+    }
+
+    function bumpAppVersion(kind = "patch", ver = APP_VERSION) {
+      let maj = Number.isFinite(ver.major) ? ver.major : 2;
+      let min = Number.isFinite(ver.minor) ? ver.minor : 0;
+      let pat = Number.isFinite(ver.patch) ? ver.patch : 0;
+
+      if (kind === "major") {
+        maj += 1;
+        min = 0;
+        pat = 0;
+      } else if (kind === "minor") {
+        if (min >= 9) {
+          maj += 1;
+          min = 0;
+          pat = 0;
+        } else {
+          min += 1;
+          pat = 0;
+        }
+      } else {
+        if (pat >= 9) {
+          pat = 0;
+          if (min >= 9) {
+            maj += 1;
+            min = 0;
+          } else {
+            min += 1;
+          }
+        } else {
+          pat += 1;
+        }
+      }
+
+      return { major: maj, minor: min, patch: pat };
+    }
+
+    function applyAppVersionUI() {
+      const label = formatAppVersion(APP_VERSION);
+      document.querySelectorAll("#app-version-badge, .app-ver-badge").forEach(el => {
+        el.textContent = label;
+      });
+    }
+
     function init() {
       try {
         checkPasscodeGate();
@@ -5731,6 +5782,7 @@
           if (rootEl) rootEl.classList.remove("hidden");
         } catch (_) {}
       }
+      applyAppVersionUI();
       registerSW();
     }
 
