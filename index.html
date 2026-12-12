@@ -2510,13 +2510,11 @@
           <div class="cal-grid" id="cal-grid"></div>
 
           <div class="cal-detail-box" id="cal-detail-box" style="flex-direction: column; align-items: stretch; gap: 4px; white-space: normal;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;">
-                <span id="cal-detail-date">-</span>
-                <span id="cal-detail-acc" style="font-size: clamp(0.7rem, 2.8vw, 0.76rem); color: var(--gold-dark); font-variant-numeric: tabular-nums;">正答率: -</span>
-              </div>
-              <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">⏱ 学習時間: 0分0秒</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0;">
+              <span id="cal-detail-date" style="white-space: nowrap; flex-shrink: 0;">-</span>
+              <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;">⏱ 学習時間: 0分0秒</span>
             </div>
+            <div id="cal-detail-acc" style="font-size: clamp(0.7rem, 2.8vw, 0.76rem); color: var(--gold-dark); font-variant-numeric: tabular-nums;">正答率: -</div>
             <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正解 0問）</div>
             <div id="cal-detail-breakdown" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;"></div>
             <button type="button" class="cal-more-btn" id="cal-detail-more-btn" onclick="toggleCalendarDetailPanel()">🔍 詳しく見る</button>
@@ -2701,9 +2699,9 @@
             <span class="quiz-mode-pill" id="quiz-mode-pill">4択（英→日）</span>
             <span id="quiz-lv-badge"></span>
           </div>
-          <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
-            <button type="button" class="icon-btn hidden" id="step-back-prev-btn" style="padding: 3px 8px; font-size: 0.74rem;" onclick="stepBackToPrevResult()">◀ 前の結果</button>
-            <button class="icon-btn" style="padding: 3px 8px; font-size: 0.76rem;" onclick="quitQuiz()">中断</button>
+          <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+            <button type="button" class="icon-btn hidden" id="step-back-prev-btn" style="padding: 2px 6px; font-size: 0.68rem; line-height: 1.25; white-space: nowrap;" onclick="stepBackToPrevResult()">◀ 1問前</button>
+            <button class="icon-btn" style="padding: 3px 8px; font-size: 0.74rem; line-height: 1.25; white-space: nowrap;" onclick="quitQuiz()">中断</button>
           </div>
         </div>
         <div class="quiz-meta-row">
@@ -3238,6 +3236,7 @@
     let sessionWrongWords = [];
     let sessionCheckedIds = new Set();
     let lastQuizSource = { type: "home" };
+    let activeSessionHomeCondition = null;
     let isAnswered = false;
     let prevResultSnapshot = null;
     let questionStateByIndex = {};
@@ -5181,15 +5180,9 @@
       localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify(timerPrefs));
     }
 
-    function saveCurrentSessionState() {
-      if (!sessionQuestions || sessionQuestions.length === 0) return;
-      const nextIdx = isAnswered ? currentIndex + 1 : currentIndex;
-      if (nextIdx >= sessionQuestions.length) {
-        clearSavedSession();
-        return;
-      }
+    function captureHomeConditionFromDOM() {
       const homeDeckEl = document.getElementById("home-deck");
-      const homeCondition = {
+      return {
         deck: homeDeckEl ? homeDeckEl.value : ALL_DECK_VALUE,
         multiDecks: Array.from(selectedMultiDecks || []),
         mode: currentMode,
@@ -5198,6 +5191,16 @@
         filterTarget: document.getElementById("filter-target") ? document.getElementById("filter-target").value : "all",
         questionCount: document.getElementById("question-count") ? document.getElementById("question-count").value : "20"
       };
+    }
+
+    function saveCurrentSessionState() {
+      if (!sessionQuestions || sessionQuestions.length === 0) return;
+      const nextIdx = isAnswered ? currentIndex + 1 : currentIndex;
+      if (nextIdx >= sessionQuestions.length) {
+        clearSavedSession();
+        return;
+      }
+      const homeCondition = activeSessionHomeCondition || ((!lastQuizSource || lastQuizSource.type === "home") ? captureHomeConditionFromDOM() : null);
       const payload = {
         mode: currentMode,
         homeCondition,
@@ -5278,6 +5281,7 @@
         return;
       }
 
+      activeSessionHomeCondition = saved.homeCondition || null;
       setMode(saved.mode || "choice-en-ja");
       if (saved.calReviewDateKey) {
         lastQuizSource = {
@@ -6729,10 +6733,13 @@
 
       if (sourceMeta) {
         lastQuizSource = sourceMeta;
+        activeSessionHomeCondition = null;
       } else if (customList) {
         lastQuizSource = { type: "custom", ids: customList.map(w => w.id) };
+        activeSessionHomeCondition = null;
       } else {
         lastQuizSource = { type: "home" };
+        activeSessionHomeCondition = captureHomeConditionFromDOM();
       }
 
       let pool = customList ? [...customList] : getDeckWords(selectedDeck);
@@ -7719,12 +7726,12 @@
         commitActiveQuestionTiming();
         stopTimer();
         stopQuestionCountdown();
-        const savedBeforeComplete = getSavedSession();
-        if (savedBeforeComplete && savedBeforeComplete.homeCondition) {
+        if (activeSessionHomeCondition) {
           try {
-            localStorage.setItem("penglish_completed_home_cond_v1", JSON.stringify(savedBeforeComplete.homeCondition));
+            localStorage.setItem("penglish_completed_home_cond_v1", JSON.stringify(activeSessionHomeCondition));
           } catch (e) {}
         }
+        activeSessionHomeCondition = null;
         clearSavedSession();
         showResult();
       }
