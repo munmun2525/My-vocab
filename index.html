@@ -2475,7 +2475,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.1.4</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.1.5</span>
         </div>
         <div class="header-actions">
           <button type="button" class="sfx-toggle-btn" id="sfx-toggle-btn" onclick="toggleSfxEnabled()">🔔 効果音: ON</button>
@@ -5419,7 +5419,15 @@
 
     function saveCurrentSessionState() {
       if (!sessionQuestions || sessionQuestions.length === 0) return;
-      const nextIdx = isAnswered ? currentIndex + 1 : currentIndex;
+      let nextIdx;
+      if (returnToIndexAfterPrevResult !== null) {
+        const originSnap = questionStateByIndex[returnToIndexAfterPrevResult];
+        nextIdx = (originSnap && originSnap.isAnswered)
+          ? returnToIndexAfterPrevResult + 1
+          : returnToIndexAfterPrevResult;
+      } else {
+        nextIdx = isAnswered ? currentIndex + 1 : currentIndex;
+      }
       if (nextIdx >= sessionQuestions.length) {
         clearSavedSession();
         return;
@@ -7882,8 +7890,10 @@
     function updateStepBackButtonUI() {
       const btn = document.getElementById("step-back-prev-btn");
       if (!btn) return;
+      const originIdx = returnToIndexAfterPrevResult !== null ? returnToIndexAfterPrevResult : currentIndex;
+      const stepsTaken = originIdx - currentIndex;
       const prevSnap = currentIndex > 0 ? questionStateByIndex[currentIndex - 1] : null;
-      const canStepBack = currentIndex > 0 && returnToIndexAfterPrevResult === null && Boolean(prevSnap && prevSnap.isAnswered);
+      const canStepBack = currentIndex > 0 && stepsTaken < 2 && Boolean(prevSnap && prevSnap.isAnswered);
       btn.classList.toggle("hidden", !canStepBack);
     }
 
@@ -8061,7 +8071,11 @@
 
       const nextBtnEl = document.getElementById("next-question-btn");
       if (nextBtnEl) {
-        nextBtnEl.textContent = "次の問題へ";
+        if (returnToIndexAfterPrevResult !== null) {
+          nextBtnEl.textContent = "元の問題へ戻る";
+        } else {
+          nextBtnEl.textContent = (currentIndex >= sessionQuestions.length - 1) ? "結果を表示" : "次の問題へ";
+        }
       }
 
       syncFlagButtons();
@@ -8088,21 +8102,25 @@
         }
         document.getElementById("spell-submit-btn").classList.remove("hidden");
       }
+      updateStepBackButtonUI();
     }
 
     function stepBackToPrevResult() {
-      if (currentIndex <= 0 || returnToIndexAfterPrevResult !== null) return;
-      stopSpeechNow();
-      const curIdx = currentIndex;
-      const curSnap = snapshotCurrentQuestionState(curIdx);
-      if (curSnap) {
-        questionStateByIndex[curIdx] = curSnap;
-      }
-      const prevIdx = curIdx - 1;
+      if (currentIndex <= 0) return;
+      const originIdx = returnToIndexAfterPrevResult !== null ? returnToIndexAfterPrevResult : currentIndex;
+      if (originIdx - currentIndex >= 2) return;
+      const prevIdx = currentIndex - 1;
       const prevSnap = questionStateByIndex[prevIdx];
       if (!prevSnap || !prevSnap.isAnswered) return;
 
-      returnToIndexAfterPrevResult = curIdx;
+      stopSpeechNow();
+      if (returnToIndexAfterPrevResult === null) {
+        const curSnap = snapshotCurrentQuestionState(currentIndex);
+        if (curSnap) {
+          questionStateByIndex[currentIndex] = curSnap;
+        }
+        returnToIndexAfterPrevResult = currentIndex;
+      }
       currentIndex = prevIdx;
       renderQuestionAsResultScreen(prevSnap);
     }
