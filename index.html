@@ -2475,7 +2475,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.1.3</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.1.4</span>
         </div>
         <div class="header-actions">
           <button type="button" class="sfx-toggle-btn" id="sfx-toggle-btn" onclick="toggleSfxEnabled()">🔔 効果音: ON</button>
@@ -5438,6 +5438,17 @@
         sessionScore,
         wrongIds: sessionWrongWords.map(w => w.id),
         wrongModes: sessionWrongWords.map(w => getQuestionMode(w)),
+        answeredStates: Object.keys(questionStateByIndex)
+          .map(k => Number(k))
+          .filter(idx => Number.isInteger(idx) && idx >= 0 && idx < sessionQuestions.length)
+          .sort((a, b) => a - b)
+          .map(idx => {
+            const st = questionStateByIndex[idx];
+            if (!st || !st.isAnswered) return null;
+            const { question, ...rest } = st;
+            return { ...rest, index: idx, questionId: st.questionId || (question && question.id) || null };
+          })
+          .filter(Boolean),
         elapsedSeconds,
         savedAt: Date.now()
       };
@@ -5521,6 +5532,21 @@
       returnToIndexAfterPrevResult = null;
       sessionQuestions = saved.validQuestions;
       currentIndex = saved.currentIndex;
+      if (Array.isArray(saved.answeredStates)) {
+        saved.answeredStates.forEach(st => {
+          if (!st || !st.isAnswered) return;
+          const idx = Number(st.index);
+          if (!Number.isInteger(idx) || idx < 0 || idx >= sessionQuestions.length) return;
+          const qObj = sessionQuestions[idx];
+          if (!qObj) return;
+          if (st.questionId && qObj.id !== st.questionId) return;
+          questionStateByIndex[idx] = {
+            ...st,
+            index: idx,
+            question: qObj
+          };
+        });
+      }
       sessionScore = saved.sessionScore || 0;
       sessionWrongWords = (saved.wrongIds || [])
         .map((id, i) => {
@@ -7856,7 +7882,8 @@
     function updateStepBackButtonUI() {
       const btn = document.getElementById("step-back-prev-btn");
       if (!btn) return;
-      const canStepBack = currentIndex > 0 && returnToIndexAfterPrevResult === null;
+      const prevSnap = currentIndex > 0 ? questionStateByIndex[currentIndex - 1] : null;
+      const canStepBack = currentIndex > 0 && returnToIndexAfterPrevResult === null && Boolean(prevSnap && prevSnap.isAnswered);
       btn.classList.toggle("hidden", !canStepBack);
     }
 
@@ -7868,12 +7895,28 @@
       const lv = getWordLevelForMode(liveItem, qMode);
       const statusEl = document.getElementById("feedback-status");
       const spellInput = document.getElementById("spell-input");
+      const promptWrapEl = document.querySelector(".prompt-wrap");
+      const promptEl = document.getElementById("quiz-prompt");
+      const promptPosEl = document.getElementById("quiz-prompt-pos");
+      const promptSpeakBtn = document.getElementById("quiz-prompt-speak-btn");
+      const sentenceEl = document.getElementById("quiz-sentence");
+      const listeningBox = document.getElementById("listening-box");
+      const counterEl = document.getElementById("feedback-pair-counterpart");
       return {
         index: idx,
+        questionId: q.id,
         question: q,
         qMode,
         lv,
         isAnswered: Boolean(isAnswered),
+        promptWrapHidden: promptWrapEl ? promptWrapEl.classList.contains("hidden") : false,
+        promptText: promptEl ? promptEl.textContent : "",
+        promptPosText: promptPosEl ? promptPosEl.textContent : "",
+        promptPosHidden: promptPosEl ? promptPosEl.classList.contains("hidden") : true,
+        promptSpeakHidden: promptSpeakBtn ? promptSpeakBtn.classList.contains("hidden") : true,
+        sentenceHtml: sentenceEl ? sentenceEl.innerHTML : "",
+        sentenceHidden: sentenceEl ? sentenceEl.classList.contains("hidden") : true,
+        listeningHidden: listeningBox ? listeningBox.classList.contains("hidden") : true,
         choiceHtml: document.getElementById("area-choice").innerHTML,
         choiceHidden: document.getElementById("area-choice").classList.contains("hidden"),
         spellVal: spellInput ? spellInput.value : "",
@@ -7886,6 +7929,10 @@
         posText: document.getElementById("feedback-pos").textContent,
         posHidden: document.getElementById("feedback-pos").classList.contains("hidden"),
         meaning: document.getElementById("feedback-meaning").textContent,
+        meaningClass: document.getElementById("feedback-meaning").className || "feedback-pair-primary",
+        counterpartText: counterEl ? counterEl.textContent : "",
+        counterpartClass: counterEl ? counterEl.className : "feedback-pair-secondary",
+        counterpartHidden: counterEl ? counterEl.classList.contains("hidden") : true,
         enHtml: document.getElementById("feedback-en").innerHTML,
         jaText: document.getElementById("feedback-ja").textContent,
         exSpeakHidden: document.getElementById("feedback-ex-speak-btn").classList.contains("hidden"),
@@ -7919,11 +7966,46 @@
       document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
 
       document.getElementById("countdown-wrap").classList.add("hidden");
-      document.getElementById("listening-box").classList.add("hidden");
-      document.getElementById("quiz-sentence").classList.add("hidden");
       document.getElementById("spell-hint-box").classList.add("hidden");
+
       const promptWrapEl = document.querySelector(".prompt-wrap");
-      if (promptWrapEl) promptWrapEl.classList.add("hidden");
+      const promptEl = document.getElementById("quiz-prompt");
+      const promptPosEl = document.getElementById("quiz-prompt-pos");
+      const promptSpeakBtn = document.getElementById("quiz-prompt-speak-btn");
+      const sentenceEl = document.getElementById("quiz-sentence");
+      const listeningBox = document.getElementById("listening-box");
+
+      const hasSavedPrompt = typeof snap.promptText === "string" && snap.promptText.length > 0;
+      if (promptWrapEl) {
+        const shouldHidePrompt = typeof snap.promptWrapHidden === "boolean"
+          ? (snap.promptWrapHidden && !hasSavedPrompt)
+          : (qMode === "listening");
+        promptWrapEl.classList.toggle("hidden", shouldHidePrompt);
+      }
+      if (promptEl) {
+        if (hasSavedPrompt) {
+          promptEl.textContent = snap.promptText;
+        } else if (qMode === "choice-en-ja") {
+          promptEl.textContent = q.word || "";
+        } else if (qMode === "choice-ja-en" || qMode === "spell") {
+          promptEl.textContent = q.meaning || "";
+        }
+      }
+      if (promptPosEl) {
+        promptPosEl.textContent = snap.promptPosText || "";
+        promptPosEl.classList.toggle("hidden", Boolean(snap.promptPosHidden));
+      }
+      if (promptSpeakBtn) {
+        const hideSpk = typeof snap.promptSpeakHidden === "boolean" ? snap.promptSpeakHidden : (qMode !== "choice-en-ja");
+        promptSpeakBtn.classList.toggle("hidden", hideSpk);
+      }
+      if (sentenceEl) {
+        sentenceEl.innerHTML = snap.sentenceHtml || "";
+        sentenceEl.classList.toggle("hidden", Boolean(snap.sentenceHidden));
+      }
+      if (listeningBox) {
+        listeningBox.classList.toggle("hidden", Boolean(snap.listeningHidden));
+      }
 
       const areaChoice = document.getElementById("area-choice");
       const areaSpell = document.getElementById("area-spell");
@@ -7953,7 +8035,22 @@
       const posEl = document.getElementById("feedback-pos");
       posEl.textContent = snap.posText;
       posEl.classList.toggle("hidden", snap.posHidden);
-      document.getElementById("feedback-meaning").textContent = snap.meaning;
+
+      const meaningEl = document.getElementById("feedback-meaning");
+      meaningEl.textContent = snap.meaning;
+      if (snap.meaningClass) meaningEl.className = snap.meaningClass;
+
+      const counterEl = document.getElementById("feedback-pair-counterpart");
+      if (counterEl) {
+        if (typeof snap.counterpartText === "string" && snap.counterpartText) {
+          counterEl.textContent = snap.counterpartText;
+          if (snap.counterpartClass) counterEl.className = snap.counterpartClass;
+          counterEl.classList.toggle("hidden", Boolean(snap.counterpartHidden));
+        } else {
+          counterEl.classList.add("hidden");
+        }
+      }
+
       document.getElementById("feedback-en").innerHTML = snap.enHtml;
       document.getElementById("feedback-ja").textContent = snap.jaText;
       document.getElementById("feedback-ex-speak-btn").classList.toggle("hidden", snap.exSpeakHidden);
@@ -8021,6 +8118,10 @@
         const targetIdx = returnToIndexAfterPrevResult;
         returnToIndexAfterPrevResult = null;
         currentIndex = targetIdx;
+        const nextBtnEl = document.getElementById("next-question-btn");
+        if (nextBtnEl) {
+          nextBtnEl.textContent = (targetIdx >= sessionQuestions.length - 1) ? "結果を表示" : "次の問題へ";
+        }
         const targetSnap = questionStateByIndex[targetIdx];
         if (targetSnap && targetSnap.isAnswered) {
           renderQuestionAsResultScreen(targetSnap);
