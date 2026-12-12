@@ -1593,13 +1593,25 @@
       gap: 5px;
       flex-wrap: nowrap;
       white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
       margin-bottom: 6px;
+    }
+
+    .feedback-word-row #feedback-word {
+      font-weight: 800;
+      font-size: clamp(0.84rem, 3.4vw, 1.04rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 0 1 auto;
     }
 
     .feedback-word-row .pos-tag,
     .feedback-word-row .speak-btn {
       flex-shrink: 0;
-      font-size: clamp(0.66rem, 2.4vw, 0.74rem);
+      font-size: clamp(0.64rem, 2.3vw, 0.72rem);
       padding: 2px 6px;
     }
 
@@ -2431,7 +2443,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge" title="タップで最新版へ更新" style="cursor: pointer;" onclick="checkAndForceAppUpdate()">v2.0.1</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.0.3</span>
         </div>
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
       </div>
@@ -2861,7 +2873,7 @@
             </div>
           </div>
           <div class="feedback-word-row">
-            <span style="font-weight: 800; font-size: 1.08rem;" id="feedback-word"></span>
+            <span id="feedback-word"></span>
             <span class="pos-tag hidden" id="feedback-pos"></span>
             <button type="button" class="speak-btn" onclick="speakFeedbackWord()">🔊 単語</button>
             <button type="button" class="speak-btn hidden" id="feedback-ex-speak-btn" onclick="speakFeedbackExample()">🔊 例文</button>
@@ -6430,8 +6442,11 @@
           btnEl.textContent = "▲ 例文を閉じる";
           const div = document.createElement("div");
           div.className = "study-list-ex";
+          const exSpeakBtnHtml = w.exampleEn
+            ? `<button type="button" class="speak-btn" style="padding: 2px 6px; font-size: 0.68rem; flex-shrink: 0;" onclick="speakEnglishText(${JSON.stringify(w.exampleEn).replace(/"/g, "&quot;")})">🔊 例文</button>`
+            : "";
           div.innerHTML =
-            (w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : "") +
+            (w.exampleEn ? `<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;"><span>${highlightTargetWord(w.exampleEn, w.word)}</span>${exSpeakBtnHtml}</div>` : "") +
             (w.exampleJa ? `<div>${escapeHtml(w.exampleJa)}</div>` : "");
           cardEl.appendChild(div);
           return;
@@ -8668,24 +8683,6 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
-    }
-
-    async function checkAndForceAppUpdate() {
-      try {
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          for (const r of regs) {
-            await r.update().catch(() => {});
-          }
-        }
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-      } catch (e) {}
-      const url = new URL(window.location.href);
-      url.searchParams.set("_v", String(Date.now()));
-      window.location.replace(url.toString());
     }
 
     function registerSW() {
