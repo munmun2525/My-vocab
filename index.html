@@ -274,16 +274,27 @@
     .list-quiz-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .list-quiz-bar button,
+    .list-quiz-bar select {
+      height: 28px;
+      line-height: 1.1;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .list-quiz-mode-sel {
-      height: 30px;
-      font-size: 0.74rem;
+      height: 28px;
+      font-size: clamp(0.64rem, 2.5vw, 0.72rem);
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 5px;
       width: auto;
+      max-width: 108px;
       border-radius: 8px;
       border: 1.5px solid var(--gold-border);
       background: var(--card-bg);
@@ -1557,9 +1568,50 @@
     .feedback-word-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
+      gap: 5px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      overflow-x: auto;
+      margin-bottom: 6px;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .feedback-word-row .pos-tag,
+    .feedback-word-row .speak-btn {
+      flex-shrink: 0;
+      font-size: clamp(0.66rem, 2.4vw, 0.74rem);
+      padding: 2px 6px;
+    }
+
+    .feedback-pair-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      margin-bottom: 6px;
+      min-width: 0;
+    }
+
+    .feedback-pair-primary {
+      font-weight: 800;
+      font-size: clamp(0.84rem, 3.2vw, 0.96rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .feedback-pair-secondary {
+      font-weight: 700;
+      font-size: clamp(0.68rem, 2.5vw, 0.78rem);
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 1;
+      min-width: 0;
     }
 
     .result-wrong-section {
@@ -2668,11 +2720,11 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap;">
           <span style="font-size: 0.78rem; color: var(--text-sub); font-weight: 700; white-space: nowrap;" id="list-count-label">0件</span>
           <div class="list-quiz-bar">
-            <button type="button" class="icon-btn hidden" style="font-size: 0.74rem; padding: 4px 8px;" id="list-flag-all-btn" onclick="flagAllInCurrentList()">
-              ✓ 一括チェック
+            <button type="button" class="icon-btn hidden" style="font-size: clamp(0.62rem, 2.4vw, 0.7rem); padding: 2px 6px;" id="list-flag-all-btn" onclick="flagAllInCurrentList()">
+              ✓ 全チェック
             </button>
-            <button type="button" class="btn-danger hidden" style="font-size: 0.74rem; padding: 4px 8px;" id="list-unflag-all-btn" onclick="unflagAllInCurrentList()">
-              一括解除
+            <button type="button" class="btn-danger hidden" style="font-size: clamp(0.62rem, 2.4vw, 0.7rem); padding: 2px 6px;" id="list-unflag-all-btn" onclick="unflagAllInCurrentList()">
+              全解除
             </button>
             <select id="list-quiz-mode-select" class="list-quiz-mode-sel" aria-label="出題形式">
               <option value="choice-en-ja">4択（英→日）</option>
@@ -2680,7 +2732,7 @@
               <option value="listening">Listening</option>
               <option value="spell">Writing</option>
             </select>
-            <button type="button" class="icon-btn" style="font-size: 0.76rem; padding: 5px 9px;" id="list-quiz-btn" onclick="startQuizFromList()">
+            <button type="button" class="icon-btn" style="font-size: clamp(0.64rem, 2.5vw, 0.72rem); padding: 2px 7px;" id="list-quiz-btn" onclick="startQuizFromList()">
               ▶ 出題
             </button>
           </div>
@@ -2735,9 +2787,12 @@
           <button type="button" class="flag-btn" id="quiz-flag-btn" onclick="toggleCurrentFlag()">
             <span class="chk-box">✓</span><span>チェックする</span>
           </button>
-          <button type="button" class="hint-btn" id="quiz-hint-btn" onclick="triggerHint()">
-            💡 ヒント
-          </button>
+          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <button type="button" class="speak-btn hidden" id="spell-prompt-speak-btn" style="padding: 5px 9px; font-size: 0.76rem;" onclick="speakPromptWord()">🔊 音声</button>
+            <button type="button" class="hint-btn" id="quiz-hint-btn" onclick="triggerHint()">
+              💡 ヒント
+            </button>
+          </div>
         </div>
 
         <div class="prompt-wrap">
@@ -2791,7 +2846,10 @@
             <button type="button" class="speak-btn" onclick="speakFeedbackWord()">🔊 単語</button>
             <button type="button" class="speak-btn hidden" id="feedback-ex-speak-btn" onclick="speakFeedbackExample()">🔊 例文</button>
           </div>
-          <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 6px;" id="feedback-meaning"></div>
+          <div class="feedback-pair-row" id="feedback-pair-row">
+            <span class="feedback-pair-primary" id="feedback-meaning"></span>
+            <span class="feedback-pair-secondary hidden" id="feedback-pair-counterpart"></span>
+          </div>
           <div style="font-size: 0.9rem; margin-bottom: 4px;" id="feedback-en"></div>
           <div style="font-size: 0.84rem; color: var(--text-sub); margin-bottom: 10px;" id="feedback-ja"></div>
           <div class="polysemy-group-box hidden" id="feedback-polysemy-box"></div>
@@ -6306,6 +6364,8 @@
       listRangeFilter = "all";
       listAlphaFilter = "all";
       listDisplayLimit = 50;
+      const listModeSel = document.getElementById("list-quiz-mode-select");
+      if (listModeSel) listModeSel.value = "choice-en-ja";
       document.getElementById("list-search").value = "";
       populateListDeckDropdown();
       document.getElementById("list-deck-filter").value = ALL_DECK_VALUE;
@@ -6637,7 +6697,7 @@
           ? (isExOpen
               ? `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}', this)">▲ 例文を閉じる</button>
                  <div class="study-list-ex">
-                   ${w.exampleEn ? `<div>${highlightTargetWord(w.exampleEn, w.word)}</div>` : ""}
+                   ${w.exampleEn ? `<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;"><span>${highlightTargetWord(w.exampleEn, w.word)}</span><button type="button" class="speak-btn" style="padding: 2px 6px; font-size: 0.68rem; flex-shrink: 0;" onclick="speakEnglishText(${JSON.stringify(w.exampleEn).replace(/"/g, "&quot;")})">🔊 例文</button></div>` : ""}
                    ${w.exampleJa ? `<div>${escapeHtml(w.exampleJa)}</div>` : ""}
                  </div>`
               : `<button type="button" class="study-list-ex-toggle" onclick="toggleStudyListExample('${w.id}', this)">▼ 例文を表示</button>`)
@@ -6949,7 +7009,12 @@
       if (modePill) {
         modePill.textContent = (MODE_META[qMode] && MODE_META[qMode].short) || qMode;
       }
-      document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(lv);
+      const qLvInitEl = document.getElementById("quiz-lv-badge");
+      if (qLvInitEl) {
+        const hideLvInit = isNonMasterySession();
+        qLvInitEl.classList.toggle("hidden", hideLvInit);
+        qLvInitEl.innerHTML = hideLvInit ? "" : renderLevelBadge(lv);
+      }
       document.getElementById("quiz-progress-text").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
       document.getElementById("quiz-progress-fill").style.width = `${((currentIndex + 1) / sessionQuestions.length) * 100}%`;
       document.getElementById("quiz-feedback").classList.add("hidden");
@@ -6972,6 +7037,8 @@
       if (qMode === "listening") {
         if (promptWrapEl) promptWrapEl.classList.add("hidden");
         if (listeningBox) listeningBox.classList.remove("hidden");
+        const spSpeakBtn = document.getElementById("spell-prompt-speak-btn");
+        if (spSpeakBtn) spSpeakBtn.classList.add("hidden");
         const skipBtn = document.getElementById("listening-skip-btn");
         if (skipBtn) {
           const isPastLogReview = Boolean(
@@ -6998,6 +7065,8 @@
       } else if (qMode === "choice-en-ja" || qMode === "choice-ja-en") {
         if (promptWrapEl) promptWrapEl.classList.remove("hidden");
         if (listeningBox) listeningBox.classList.add("hidden");
+        const spSpeakBtn = document.getElementById("spell-prompt-speak-btn");
+        if (spSpeakBtn) spSpeakBtn.classList.add("hidden");
         document.getElementById("area-choice").classList.remove("hidden");
         document.getElementById("area-spell").classList.add("hidden");
 
@@ -7042,6 +7111,8 @@
       } else {
         if (promptWrapEl) promptWrapEl.classList.remove("hidden");
         if (listeningBox) listeningBox.classList.add("hidden");
+        const spSpeakBtn = document.getElementById("spell-prompt-speak-btn");
+        if (spSpeakBtn) spSpeakBtn.classList.toggle("hidden", qMode !== "spell");
         document.getElementById("quiz-prompt").textContent = q.meaning;
         if (promptSpeakBtn) promptSpeakBtn.classList.add("hidden");
         if (promptPosEl) {
@@ -7297,6 +7368,14 @@
       }
     }
 
+    function isNonMasterySession() {
+      const q = sessionQuestions && sessionQuestions[currentIndex];
+      return Boolean(
+        (q && q.calReviewDateKey) ||
+        (lastQuizSource && (lastQuizSource.calReviewDateKey || lastQuizSource.type === "custom"))
+      );
+    }
+
     function recordResult(q, isCorrect, isTimeUp = false) {
       commitActiveQuestionTiming();
       if (isCorrect && !isTimeUp) {
@@ -7317,19 +7396,28 @@
       const qMode = getQuestionMode(q);
       const modeKey = MODE_META[qMode].key;
       const target = words.find(w => w.id === q.id);
+      const revDateKey = (q && q.calReviewDateKey) || (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
+      const revScopeKey = (q && q.calReviewScopeKey) || (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
+      const isCalDateReview = Boolean(revDateKey);
+      const skipMasteryUpdate = Boolean(isCalDateReview || (lastQuizSource && lastQuizSource.type === "custom"));
 
       if (target) {
         const norm = normalizeWordRecord(target, target.csvOrder || 0);
         const prevLv = norm.levels[modeKey] || 0;
-        updatedLevel = computeNextLevel(prevLv, isCorrect);
         const deckName = norm.deck || "600点レベル";
-        if (prevLv < 4 && updatedLevel === 4) {
-          if (!hasAlreadyMasteredInCurrentLap(deckName, modeKey, norm.id)) {
-            newlyMastered = true;
-            markMasteredInCurrentLap(deckName, modeKey, norm.id);
+
+        if (skipMasteryUpdate) {
+          updatedLevel = prevLv;
+        } else {
+          updatedLevel = computeNextLevel(prevLv, isCorrect);
+          if (prevLv < 4 && updatedLevel === 4) {
+            if (!hasAlreadyMasteredInCurrentLap(deckName, modeKey, norm.id)) {
+              newlyMastered = true;
+              markMasteredInCurrentLap(deckName, modeKey, norm.id);
+            }
           }
+          norm.levels[modeKey] = updatedLevel;
         }
-        norm.levels[modeKey] = updatedLevel;
 
         const curLap = getLapCount(deckName, modeKey);
         const lapKeyStr = String(curLap);
@@ -7345,15 +7433,12 @@
         saveWords();
       }
 
-      const revDateKey = (q && q.calReviewDateKey) || (lastQuizSource && lastQuizSource.calReviewDateKey) || null;
-      const revScopeKey = (q && q.calReviewScopeKey) || (lastQuizSource && lastQuizSource.calReviewScopeKey) || null;
-      const isCalDateReview = Boolean(revDateKey);
-
       if (isCalDateReview) {
         incrementCalReviewStats(Boolean(isCorrect && !isTimeUp));
         if (isCorrect && !isTimeUp && q && q.id) {
           markCalReviewQuestionCleared(revDateKey, revScopeKey, q.id, qMode);
         }
+        incrementDailyStats(false, isCorrect && !isTimeUp, updatedLevel, q);
       } else {
         incrementDailyStats(newlyMastered, isCorrect && !isTimeUp, updatedLevel, q);
       }
@@ -7366,8 +7451,17 @@
 
       saveCurrentSessionState();
       syncFlagButtons();
-      document.getElementById("quiz-lv-badge").innerHTML = renderLevelBadge(updatedLevel);
-      document.getElementById("feedback-lv-badge").innerHTML = renderLevelBadge(updatedLevel);
+      const hideLvBadge = isNonMasterySession();
+      const qLvEl = document.getElementById("quiz-lv-badge");
+      const fLvEl = document.getElementById("feedback-lv-badge");
+      if (qLvEl) {
+        qLvEl.classList.toggle("hidden", hideLvBadge);
+        qLvEl.innerHTML = hideLvBadge ? "" : renderLevelBadge(updatedLevel);
+      }
+      if (fLvEl) {
+        fLvEl.classList.toggle("hidden", hideLvBadge);
+        fLvEl.innerHTML = hideLvBadge ? "" : renderLevelBadge(updatedLevel);
+      }
 
       const statusEl = document.getElementById("feedback-status");
       if (isTimeUp) {
@@ -7387,7 +7481,34 @@
         posEl.classList.add("hidden");
       }
 
-      document.getElementById("feedback-meaning").textContent = q.meaning;
+      const meaningEl = document.getElementById("feedback-meaning");
+      const counterEl = document.getElementById("feedback-pair-counterpart");
+      if (qMode === "choice-en-ja" || qMode === "listening") {
+        // Originally shown in prompt: English word; newly revealed: Japanese meaning
+        meaningEl.textContent = q.meaning;
+        meaningEl.className = "feedback-pair-primary";
+        if (counterEl) {
+          counterEl.textContent = q.word;
+          counterEl.className = "feedback-pair-secondary";
+          counterEl.classList.remove("hidden");
+        }
+      } else if (qMode === "choice-ja-en") {
+        // Originally shown in prompt: Japanese meaning; newly revealed: English word
+        meaningEl.textContent = q.meaning;
+        meaningEl.className = "feedback-pair-secondary";
+        if (counterEl) {
+          counterEl.textContent = q.word;
+          counterEl.className = "feedback-pair-primary";
+          counterEl.classList.remove("hidden");
+        }
+      } else {
+        meaningEl.textContent = q.meaning;
+        meaningEl.className = "feedback-pair-primary";
+        if (counterEl) {
+          counterEl.textContent = "";
+          counterEl.className = "feedback-pair-secondary hidden";
+        }
+      }
       document.getElementById("feedback-en").innerHTML = q.exampleEn ? highlightTargetWord(q.exampleEn, q.word) : "";
       document.getElementById("feedback-ja").textContent = q.exampleJa || "";
       const exSpeakBtn = document.getElementById("feedback-ex-speak-btn");
@@ -7472,6 +7593,10 @@
         posText: document.getElementById("feedback-pos").textContent,
         posHidden: document.getElementById("feedback-pos").classList.contains("hidden"),
         meaning: document.getElementById("feedback-meaning").textContent,
+        meaningClass: document.getElementById("feedback-meaning").className,
+        counterpartText: document.getElementById("feedback-pair-counterpart") ? document.getElementById("feedback-pair-counterpart").textContent : "",
+        counterpartClass: document.getElementById("feedback-pair-counterpart") ? document.getElementById("feedback-pair-counterpart").className : "feedback-pair-secondary hidden",
+        counterpartHidden: document.getElementById("feedback-pair-counterpart") ? document.getElementById("feedback-pair-counterpart").classList.contains("hidden") : true,
         enHtml: document.getElementById("feedback-en").innerHTML,
         jaText: document.getElementById("feedback-ja").textContent,
         exSpeakHidden: document.getElementById("feedback-ex-speak-btn").classList.contains("hidden"),
@@ -7521,7 +7646,15 @@
       const posEl = document.getElementById("feedback-pos");
       posEl.textContent = snap.posText;
       posEl.classList.toggle("hidden", snap.posHidden);
-      document.getElementById("feedback-meaning").textContent = snap.meaning;
+      const mEl = document.getElementById("feedback-meaning");
+      const cEl = document.getElementById("feedback-pair-counterpart");
+      mEl.textContent = snap.meaning;
+      if (snap.meaningClass) mEl.className = snap.meaningClass;
+      if (cEl) {
+        cEl.textContent = snap.counterpartText || "";
+        if (snap.counterpartClass) cEl.className = snap.counterpartClass;
+        cEl.classList.toggle("hidden", Boolean(snap.counterpartHidden));
+      }
       document.getElementById("feedback-en").innerHTML = snap.enHtml;
       document.getElementById("feedback-ja").textContent = snap.jaText;
       document.getElementById("feedback-ex-speak-btn").classList.toggle("hidden", snap.exSpeakHidden);
