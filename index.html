@@ -202,7 +202,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: nowrap;
       width: 100%;
       min-width: 0;
@@ -211,8 +211,7 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      cursor: pointer;
+      gap: 12px;
       flex-wrap: nowrap;
       white-space: nowrap;
       flex: 1 1 auto;
@@ -227,6 +226,7 @@
       color: var(--gold-primary);
       white-space: nowrap;
       flex-shrink: 0;
+      cursor: pointer;
     }
 
     .app-ver-badge {
@@ -2429,9 +2429,9 @@
   <div class="app-container" id="app-root">
     <header>
       <div class="header-top">
-        <div class="brand" onclick="showView('home')">
-          <span class="brand-title">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.0</span>
+        <div class="brand">
+          <span class="brand-title" onclick="showView('home')">Penglish</span>
+          <span class="app-ver-badge" id="app-version-badge" title="タップで最新版へ更新" style="cursor: pointer;" onclick="checkAndForceAppUpdate()">v2.0.1</span>
         </div>
         <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
       </div>
@@ -8670,6 +8670,24 @@
         .replace(/"/g, "&quot;");
     }
 
+    async function checkAndForceAppUpdate() {
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) {
+            await r.update().catch(() => {});
+          }
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      const url = new URL(window.location.href);
+      url.searchParams.set("_v", String(Date.now()));
+      window.location.replace(url.toString());
+    }
+
     function registerSW() {
       if ("serviceWorker" in navigator) {
         let refreshing = false;
@@ -8678,7 +8696,7 @@
           refreshing = true;
           window.location.reload();
         });
-        navigator.serviceWorker.register("./sw.js").then(reg => {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
           reg.update().catch(() => {});
         }).catch(() => {});
       }

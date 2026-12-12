@@ -1,4 +1,4 @@
-const CACHE_NAME = "kin-vocab-cache-v2.0";
+const CACHE_NAME = "kin-vocab-cache-v2.0.1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,9 +24,21 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
+  const req = event.request;
+  const isHtml = req.mode === "navigate" || req.url.endsWith("/") || req.url.includes("index.html");
+  if (isHtml) {
+    event.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then(res => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
-    })
+    caches.match(req).then(cached => cached || fetch(req))
   );
 });
