@@ -1552,24 +1552,27 @@
     .choices-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
     .choice-btn {
       width: 100%;
+      min-height: 44px;
       text-align: left;
-      padding: 11px 14px;
-      border-radius: 11px;
+      padding: 8px 12px;
+      border-radius: 10px;
       border: 1.5px solid var(--border-subtle);
       background: var(--card-bg);
       color: var(--text-main);
-      font-size: 0.92rem;
+      font-size: clamp(0.84rem, 3.2vw, 0.9rem);
       font-weight: 600;
+      line-height: 1.28;
       cursor: pointer;
       display: flex;
-      align-items: baseline;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 4px 8px;
       min-width: 0;
     }
 
@@ -1589,12 +1592,12 @@
       display: inline-block;
       margin-top: 0;
       margin-left: auto;
-      font-size: 0.72rem;
+      font-size: clamp(0.66rem, 2.3vw, 0.71rem);
       font-weight: 700;
       color: var(--text-sub);
-      line-height: 1.25;
-      white-space: nowrap;
-      flex-shrink: 0;
+      line-height: 1.2;
+      flex: 0 1 auto;
+      min-width: 0;
     }
 
     .choice-btn.correct .choice-sub-note,
@@ -1604,8 +1607,8 @@
     }
 
     .feedback-box {
-      margin-top: 14px;
-      padding: 13px;
+      margin-top: 10px;
+      padding: 10px 11px;
       border-radius: 12px;
       border: 1.5px solid var(--gold-border);
       background: var(--bg-color);
@@ -1616,12 +1619,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .feedback-status {
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       white-space: nowrap;
     }
 
@@ -1631,20 +1634,17 @@
     .feedback-word-row {
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-wrap: nowrap;
-      white-space: nowrap;
-      overflow: hidden;
+      gap: 5px 6px;
+      flex-wrap: wrap;
+      min-height: 28px;
       min-width: 0;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .feedback-word-row #feedback-word {
       font-weight: 800;
-      font-size: clamp(0.84rem, 3.4vw, 1.04rem);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: clamp(0.86rem, 3.3vw, 1rem);
+      line-height: 1.25;
       min-width: 0;
       flex: 0 1 auto;
     }
@@ -1652,7 +1652,7 @@
     .feedback-word-row .pos-tag,
     .feedback-word-row .speak-btn {
       flex-shrink: 0;
-      font-size: clamp(0.64rem, 2.3vw, 0.72rem);
+      font-size: clamp(0.64rem, 2.2vw, 0.7rem);
       padding: 2px 6px;
     }
 
@@ -1660,29 +1660,27 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: nowrap;
-      margin-bottom: 6px;
+      gap: 4px 8px;
+      flex-wrap: wrap;
+      min-height: 34px;
+      margin-bottom: 5px;
       min-width: 0;
     }
 
     .feedback-pair-primary {
       font-weight: 800;
-      font-size: clamp(0.84rem, 3.2vw, 0.96rem);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: clamp(0.82rem, 3vw, 0.92rem);
+      line-height: 1.25;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .feedback-pair-secondary {
       font-weight: 700;
-      font-size: clamp(0.68rem, 2.5vw, 0.78rem);
+      font-size: clamp(0.68rem, 2.4vw, 0.76rem);
       color: var(--text-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex-shrink: 1;
+      line-height: 1.25;
+      flex: 0 1 auto;
       min-width: 0;
     }
 
@@ -2487,7 +2485,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.1</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.1.1</span>
         </div>
         <div class="header-actions">
           <button type="button" class="sfx-toggle-btn" id="sfx-toggle-btn" onclick="toggleSfxEnabled()">🔔 効果音: ON</button>
