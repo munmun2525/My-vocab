@@ -109,13 +109,13 @@
       border: 1.5px solid var(--gold-border);
       color: var(--gold-dark);
       border-radius: 999px;
-      padding: 4px 9px;
-      font-size: clamp(0.68rem, 2.6vw, 0.74rem);
+      padding: 4px 8px;
+      font-size: clamp(0.62rem, 2.3vw, 0.72rem);
       font-weight: 800;
       width: auto;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       white-space: nowrap;
       flex-shrink: 0;
       line-height: 1.2;
@@ -202,7 +202,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: nowrap;
       width: 100%;
       min-width: 0;
@@ -211,7 +211,7 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       flex-wrap: nowrap;
       white-space: nowrap;
       flex: 1 1 auto;
@@ -220,7 +220,7 @@
     }
 
     .brand-title {
-      font-size: clamp(1.06rem, 4.4vw, 1.24rem);
+      font-size: clamp(1rem, 4vw, 1.22rem);
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--gold-primary);
@@ -230,16 +230,48 @@
     }
 
     .app-ver-badge {
-      font-size: clamp(0.64rem, 2.4vw, 0.72rem);
+      font-size: clamp(0.6rem, 2.2vw, 0.7rem);
       font-weight: 800;
       color: var(--gold-dark);
       background: var(--gold-light);
       border: 1px solid var(--gold-border);
       border-radius: 999px;
-      padding: 1px 7px;
+      padding: 1px 6px;
       white-space: nowrap;
       flex-shrink: 0;
       line-height: 1.25;
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sfx-toggle-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold-dark);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: clamp(0.62rem, 2.3vw, 0.72rem);
+      font-weight: 800;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    .sfx-toggle-btn.off {
+      border-color: var(--border-subtle);
+      color: var(--text-sub);
+      opacity: 0.85;
     }
 
     .header-tabs {
@@ -2455,9 +2487,12 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.0.6</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.1</span>
         </div>
-        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
+        <div class="header-actions">
+          <button type="button" class="sfx-toggle-btn" id="sfx-toggle-btn" onclick="toggleSfxEnabled()">🔔 効果音: ON</button>
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 ダーク</button>
+        </div>
       </div>
       <div class="header-tabs" id="main-header-tabs">
         <button class="icon-btn nav-active" id="nav-tab-home" onclick="showView('home')">🏠 ホーム</button>
@@ -3169,6 +3204,104 @@
     const STREAK_KEY = "my_vocab_streak_v1";
     const LAP_DATA_KEY = "my_vocab_lap_data_v1";
     const LAST_BACKUP_KEY = "my_vocab_last_backup_ts_v1";
+    const SFX_ENABLED_KEY = "penglish_sfx_enabled_v1";
+    let sfxEnabled = true;
+    let sfxAudioCtx = null;
+    let activeSfxNodes = [];
+
+    function stopSfxNow() {
+      if (activeSfxNodes.length > 0) {
+        activeSfxNodes.forEach(node => {
+          try {
+            if (typeof node.stop === "function") node.stop(0);
+          } catch (e) {}
+          try {
+            if (typeof node.disconnect === "function") node.disconnect();
+          } catch (e) {}
+        });
+        activeSfxNodes = [];
+      }
+    }
+
+    function applySfxUI(enabled) {
+      const btn = document.getElementById("sfx-toggle-btn");
+      if (!btn) return;
+      btn.textContent = enabled ? "🔔 効果音: ON" : "🔕 効果音: OFF";
+      btn.classList.toggle("off", !enabled);
+    }
+
+    function toggleSfxEnabled() {
+      sfxEnabled = !sfxEnabled;
+      try {
+        localStorage.setItem(SFX_ENABLED_KEY, sfxEnabled ? "1" : "0");
+      } catch (e) {}
+      if (!sfxEnabled) stopSfxNow();
+      applySfxUI(sfxEnabled);
+    }
+
+    function initSfxSetting() {
+      try {
+        const saved = localStorage.getItem(SFX_ENABLED_KEY);
+        sfxEnabled = saved === null ? true : saved === "1";
+      } catch (e) {
+        sfxEnabled = true;
+      }
+      applySfxUI(sfxEnabled);
+    }
+
+    function playAnswerSfx(isCorrect) {
+      if (!sfxEnabled) return;
+      if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+        stopSfxNow();
+        return;
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        if (!sfxAudioCtx) {
+          sfxAudioCtx = new AudioCtx();
+        }
+        if (sfxAudioCtx.state === "suspended") {
+          sfxAudioCtx.resume().catch(() => {});
+        }
+        stopSfxNow();
+        const now = sfxAudioCtx.currentTime;
+        if (isCorrect) {
+          // Crisp two-note chime (C6 -> E6)
+          const notes = [1046.5, 1318.51];
+          notes.forEach((freq, idx) => {
+            const osc = sfxAudioCtx.createOscillator();
+            const gain = sfxAudioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.075 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.16);
+            osc.connect(gain);
+            gain.connect(sfxAudioCtx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.17);
+            activeSfxNodes.push(osc, gain);
+          });
+        } else {
+          // Short low buzz/tone for wrong or time-up
+          const osc = sfxAudioCtx.createOscillator();
+          const gain = sfxAudioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(196, now);
+          osc.frequency.linearRampToValueAtTime(155, now + 0.18);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(sfxAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.21);
+          activeSfxNodes.push(osc, gain);
+        }
+      } catch (e) {}
+    }
+
     const DARK_MODE_KEY = "penglish_dark_mode_v1";
     const BACKUP_REMINDER_DAYS = 7;
     const ALL_DECK_VALUE = "__ALL_DECKS__";
@@ -5580,6 +5713,7 @@
     let speechGeneration = 0;
 
     function stopSpeechNow() {
+      stopSfxNow();
       speechGeneration += 1;
       if ("speechSynthesis" in window) {
         try {
@@ -5589,6 +5723,7 @@
     }
 
     function speakEnglishText(text) {
+      stopSfxNow();
       const clean = String(text || "").trim();
       if (!clean) return;
       if (!("speechSynthesis" in window)) {
@@ -7430,6 +7565,7 @@
 
     function recordResult(q, isCorrect, isTimeUp = false) {
       commitActiveQuestionTiming();
+      playAnswerSfx(Boolean(isCorrect && !isTimeUp));
       if (isCorrect && !isTimeUp) {
         currentCorrectStreak += 1;
         if (currentCorrectStreak > bestCorrectStreak) {
@@ -8712,6 +8848,7 @@
     }
 
     initDarkMode();
+    initSfxSetting();
     init();
   </script>
 </body>
