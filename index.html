@@ -2172,14 +2172,16 @@
 
     .agg-diff-line {
       width: 100%;
-      font-size: 0.7rem;
+      font-size: clamp(0.6rem, 2.55vw, 0.7rem);
       font-weight: 700;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
       display: flex;
       justify-content: flex-end;
-      gap: 6px 10px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
 
     .num-detail-toggle {
@@ -2514,8 +2516,7 @@
               <span id="cal-detail-date" style="white-space: nowrap; flex-shrink: 0;">-</span>
               <span id="cal-detail-time" style="font-size: clamp(0.68rem, 2.8vw, 0.74rem); color: var(--gold-dark); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;">⏱ 学習時間: 0分0秒</span>
             </div>
-            <div id="cal-detail-acc" style="font-size: clamp(0.7rem, 2.8vw, 0.76rem); color: var(--gold-dark); font-variant-numeric: tabular-nums;">正答率: -</div>
-            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正解 0問）</div>
+            <div id="cal-detail-stats" style="color: var(--gold-dark); font-size: clamp(0.72rem, 3vw, 0.78rem); font-variant-numeric: tabular-nums; min-width: 0; max-width: 100%; overflow-wrap: anywhere;">解答 0問（正答率: -）</div>
             <div id="cal-detail-breakdown" style="font-size: clamp(0.68rem, 2.8vw, 0.72rem); color: var(--text-sub); font-weight: 700; min-width: 0; max-width: 100%; overflow-wrap: anywhere;"></div>
             <button type="button" class="cal-more-btn" id="cal-detail-more-btn" onclick="toggleCalendarDetailPanel()">🔍 詳しく見る</button>
             <div class="cal-detail-panel hidden" id="cal-detail-panel"></div>
@@ -4011,13 +4012,9 @@
       const accRate = ansCnt > 0 ? `${Math.round((corCnt / ansCnt) * 1000) / 10}%` : "-";
 
       document.getElementById("cal-detail-date").textContent = `📆 ${detailKey.replace(/-/g, "/")}${startSuffix}`;
-      const accEl = document.getElementById("cal-detail-acc");
-      if (accEl) {
-        accEl.textContent = `正答率: ${accRate}`;
-      }
       document.getElementById("cal-detail-time").textContent = `⏱ 学習時間: ${timeStr}`;
       document.getElementById("cal-detail-stats").innerHTML =
-        `解答 ${ansMainHtml}（正解 ${corMainHtml}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
+        `解答 ${ansMainHtml}（正答率: ${accRate}） <span class="daily-diff ${ansDiff.cls}">${ansDiff.html}</span>`;
 
       const bdEl = document.getElementById("cal-detail-breakdown");
       if (bdEl) {
@@ -4724,7 +4721,7 @@
           const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.ans, "問"), `${fmtNum(cur.ans)}問`);
           const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.mas, "語"), `${fmtNum(cur.mas)}語`);
           const diffHtml = prev
-            ? `${formatPeriodDiffSpan("前週比", cur.ans, prev.ans, "問")} ／ ${formatPeriodDiffSpan("定着", cur.mas, prev.mas, "語")} ／ ${formatPeriodTimeDiffSpan("時間", cur.sec, prev.sec)}`
+            ? `${formatPeriodDiffSpan("前週比", cur.ans, prev.ans, "問")}<span>/</span>${formatPeriodDiffSpan("定着", cur.mas, prev.mas, "語")}<span>/</span>${formatPeriodTimeDiffSpan("時間", cur.sec, prev.sec)}`
             : `<span>前週比: -</span>`;
           return `
             <div class="agg-row">
@@ -4764,7 +4761,7 @@
           const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(st.ans, "問"), `${fmtNum(st.ans)}問`);
           const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(st.mas, "語"), `${fmtNum(st.mas)}語`);
           const diffHtml = prevSt
-            ? `${formatPeriodDiffSpan("前月比", st.ans, prevSt.ans, "問")} ／ ${formatPeriodDiffSpan("定着", st.mas, prevSt.mas, "語")} ／ ${formatPeriodTimeDiffSpan("時間", st.sec, prevSt.sec)}`
+            ? `${formatPeriodDiffSpan("前月比", st.ans, prevSt.ans, "問")}<span>/</span>${formatPeriodDiffSpan("定着", st.mas, prevSt.mas, "語")}<span>/</span>${formatPeriodTimeDiffSpan("時間", st.sec, prevSt.sec)}`
             : `<span>前月比: -</span>`;
           return `
             <div class="agg-row">
