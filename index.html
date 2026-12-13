@@ -1989,6 +1989,19 @@
       color: #1f2328;
     }
 
+    .cal-day-num.is-today {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.32rem;
+      height: 1.32rem;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: #9c7214;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    }
+
     .cal-day-cnt {
       font-size: clamp(0.5rem, 1.45vw, 0.6rem);
       font-weight: 800;
@@ -2260,43 +2273,57 @@
       border: 1px solid var(--border-subtle);
       background: var(--bg-color);
       border-radius: 9px;
-      padding: 8px 11px;
+      padding: 7px 9px;
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.78rem;
+      gap: 4px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      font-size: clamp(0.56rem, 2.15vw, 0.74rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .agg-row::-webkit-scrollbar {
+      display: none;
     }
 
     .agg-period {
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .agg-stats {
       font-weight: 700;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
-      white-space: normal;
+      white-space: nowrap;
       text-align: right;
-      min-width: 0;
+      flex-shrink: 0;
     }
 
     .agg-diff-line {
-      width: 100%;
-      font-size: clamp(0.6rem, 2.55vw, 0.7rem);
+      width: auto;
+      font-size: clamp(0.54rem, 2.05vw, 0.68rem);
       font-weight: 700;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
-      display: flex;
+      display: inline-flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-wrap: nowrap;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .agg-diff-line > span {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .num-detail-toggle {
@@ -4083,9 +4110,19 @@
     }
 
     function switchRecordMainTab(tab) {
-      recordMainTab = tab;
-      const isCal = tab === "calendar";
-      if (!isCal) resetCalendarDetailState();
+      const targetTab = (tab === "stats") ? "stats" : "calendar";
+      recordMainTab = targetTab;
+      const isCal = targetTab === "calendar";
+      if (isCal) {
+        recordAggMode = "week";
+      } else {
+        resetCalendarDetailState();
+        statsSubTab = "total";
+        statsTotalLap = "current";
+        statsDeckMode = "choice-en-ja";
+        statsDeckLap = "current";
+        statsDeckSort = "default";
+      }
       document.getElementById("record-main-tab-cal").classList.toggle("active", isCal);
       document.getElementById("record-main-tab-stats").classList.toggle("active", !isCal);
       document.getElementById("record-panel-calendar").classList.toggle("hidden", !isCal);
@@ -4183,11 +4220,13 @@
         cells.push(`<div class="cal-cell empty"></div>`);
       }
 
+      const todayKey = getTodayKey();
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const rec = history[key];
         const ans = rec ? (Number(rec.answered) || 0) : 0;
         const isStart = key === startDateStr;
+        const isToday = key === todayKey;
 
         let heatCls = "";
         if (ans >= 50) heatCls = "heat-4";
@@ -4197,12 +4236,13 @@
 
         const startCls = isStart ? "is-start" : "";
         const selCls = key === calSelectedDate ? "selected" : "";
+        const todayNumCls = isToday ? "is-today" : "";
         const cntLabel = fmtCalCount(ans);
         const flagHtml = isStart ? `<span class="cal-flag">🚩</span>` : "";
 
         cells.push(`
           <div class="cal-cell ${heatCls} ${startCls} ${selCls}" onclick="selectCalendarDate('${key}')">
-            <div class="cal-day-top"><span class="cal-day-num">${d}</span>${flagHtml}</div>
+            <div class="cal-day-top"><span class="cal-day-num ${todayNumCls}">${d}</span>${flagHtml}</div>
             <span class="cal-day-cnt">${cntLabel}</span>
           </div>
         `);
@@ -4862,14 +4902,27 @@
       return copy;
     }
 
+    function formatExactDurationSeconds(totalSec) {
+      const sAll = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sAll / 3600);
+      const m = Math.floor((sAll % 3600) / 60);
+      const s = sAll % 60;
+      if (h > 0) return `${fmtNum(h)}時間${m}分${s}秒`;
+      if (m > 0) return `${m}分${s}秒`;
+      return `${s}秒`;
+    }
+
     function formatSignedDurationDiff(diffSec) {
-      const absSec = Math.abs(Math.round(diffSec));
-      if (absSec < 60) return "±0分";
-      const sign = diffSec > 0 ? "+" : "-";
+      const roundedDiff = Math.round(Number(diffSec) || 0);
+      if (roundedDiff === 0) return "±0秒";
+      const sign = roundedDiff > 0 ? "+" : "-";
+      const absSec = Math.abs(roundedDiff);
       const h = Math.floor(absSec / 3600);
       const m = Math.floor((absSec % 3600) / 60);
-      if (h > 0) return `${sign}${fmtNum(h)}時間${m}分`;
-      return `${sign}${m}分`;
+      const s = absSec % 60;
+      if (h > 0) return `${sign}${fmtNum(h)}時間${m}分${s}秒`;
+      if (m > 0) return `${sign}${m}分${s}秒`;
+      return `${sign}${s}秒`;
     }
 
     function formatPeriodDiffSpan(label, curVal, prevVal, unit = "") {
@@ -4893,15 +4946,15 @@
       if (prevSec === null || prevSec === undefined) {
         return `<span>${label}: -</span>`;
       }
-      const diffSec = (Number(curSec) || 0) - (Number(prevSec) || 0);
+      const diffSec = Math.round(Number(curSec) || 0) - Math.round(Number(prevSec) || 0);
       const diffText = formatSignedDurationDiff(diffSec);
-      if (diffText === "±0分") {
-        return `<span>${label}: ±0分</span>`;
-      }
       if (diffSec > 0) {
         return `<span class="agg-diff-plus">${label}: ${diffText}</span>`;
       }
-      return `<span class="agg-diff-minus">${label}: ${diffText}</span>`;
+      if (diffSec < 0) {
+        return `<span class="agg-diff-minus">${label}: ${diffText}</span>`;
+      }
+      return `<span>${label}: ${diffText}</span>`;
     }
 
     function renderRecordAggregations() {
@@ -4954,7 +5007,7 @@
           return `
             <div class="agg-row">
               <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(cur.days)}日）</span>
-              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatCompactStudyDuration(cur.sec)}</span>
+              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(cur.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
@@ -4994,7 +5047,7 @@
           return `
             <div class="agg-row">
               <span class="agg-period">${y}年${Number(m)}月（${fmtNum(st.days)}日）</span>
-              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatCompactStudyDuration(st.sec)}</span>
+              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(st.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
@@ -5683,7 +5736,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 1, patch: 8 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 0 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -6000,7 +6053,18 @@
         renderResumeBanner();
       }
       if (viewName === "records") {
-        switchRecordMainTab(recordMainTab);
+        resetCalendarDetailState();
+        const now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth();
+        calSelectedDate = getTodayKey();
+        recordAggMode = "week";
+        statsSubTab = "total";
+        statsTotalLap = "current";
+        statsDeckMode = "choice-en-ja";
+        statsDeckLap = "current";
+        statsDeckSort = "default";
+        switchRecordMainTab("calendar");
       }
       if (viewName === "list") renderStudyList();
       if (viewName === "settings") {
