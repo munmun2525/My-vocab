@@ -2949,7 +2949,7 @@
           <div class="form-group">
             <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
           </div>
-          <button class="btn-primary" id="spell-submit-btn" onclick="submitSpell()">解答する</button>
+          <button type="button" class="btn-primary" id="spell-submit-btn" onmousedown="if(window.getSelection){window.getSelection().removeAllRanges();}" ontouchstart="if(window.getSelection){window.getSelection().removeAllRanges();}" onclick="submitSpell()">解答する</button>
         </div>
 
         <div id="quiz-feedback" class="feedback-box hidden">
@@ -5847,7 +5847,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 20 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 21 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7760,6 +7760,16 @@
       const input = document.getElementById("spell-input");
       const userVal = input.value.trim().toLowerCase();
       if (!userVal) return;
+
+      try {
+        if (input && typeof input.setSelectionRange === "function") {
+          const endPos = input.value.length;
+          input.setSelectionRange(endPos, endPos);
+        }
+        if (window.getSelection) {
+          window.getSelection().removeAllRanges();
+        }
+      } catch (e) {}
 
       isAnswered = true;
       stopQuestionCountdown();
