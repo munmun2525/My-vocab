@@ -5815,7 +5815,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 16 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 17 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -8009,6 +8009,17 @@
         nextBtnEl.textContent = isLastQuestion ? "結果を表示" : "次の問題へ";
       }
 
+      if (qMode === "listening") {
+        const promptWrapEl = document.querySelector(".prompt-wrap");
+        const promptEl = document.getElementById("quiz-prompt");
+        const promptPosEl = document.getElementById("quiz-prompt-pos");
+        const promptSpeakBtn = document.getElementById("quiz-prompt-speak-btn");
+        if (promptWrapEl) promptWrapEl.classList.remove("hidden");
+        if (promptEl) promptEl.textContent = q.word || "";
+        if (promptPosEl) promptPosEl.classList.add("hidden");
+        if (promptSpeakBtn) promptSpeakBtn.classList.add("hidden");
+      }
+
       const prevBtn = document.getElementById("prev-q-result-btn");
       if (prevBtn) prevBtn.classList.add("hidden");
       updateStepBackButtonUI();
@@ -8238,7 +8249,7 @@
       }
       if (promptSpeakBtn) {
         const hideSpk = isListeningRes
-          ? false
+          ? true
           : (typeof snap.promptSpeakHidden === "boolean" ? snap.promptSpeakHidden : (qMode !== "choice-en-ja"));
         promptSpeakBtn.classList.toggle("hidden", hideSpk);
       }
