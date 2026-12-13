@@ -1979,7 +1979,7 @@
 
     .cal-cell.selected {
       outline: 2.5px solid var(--gold-dark);
-      outline-offset: 1px;
+      outline-offset: 0px;
     }
 
     .cal-day-num {
@@ -2641,9 +2641,9 @@
           </div>
 
           <div class="cal-header">
-            <button type="button" class="icon-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(-1)">◀</button>
+            <button type="button" class="icon-btn" id="cal-prev-month-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(-1)">◀</button>
             <span class="cal-month-title" id="cal-month-title">2026年12月</span>
-            <button type="button" class="icon-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(1)">▶</button>
+            <button type="button" class="icon-btn" id="cal-next-month-btn" style="padding: 4px 9px;" onclick="shiftCalendarMonth(1)">▶</button>
           </div>
           <div class="cal-weekdays">
             <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
@@ -4222,6 +4222,10 @@
     function renderCalendar() {
       const history = loadStudyHistory();
       const startDateStr = getStudyStartDate();
+      const minYm = getStartYearMonth();
+      const canGoPrevMonth = (calYear > minYm.year) || (calYear === minYm.year && calMonth > minYm.month);
+      const prevBtnEl = document.getElementById("cal-prev-month-btn");
+      if (prevBtnEl) prevBtnEl.classList.toggle("hidden", !canGoPrevMonth);
       document.getElementById("cal-month-title").textContent = `${calYear}年${calMonth + 1}月`;
 
       const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -5769,7 +5773,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 3 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 4 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
