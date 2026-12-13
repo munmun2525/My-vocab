@@ -126,6 +126,21 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    button,
+    .choice-btn,
+    .toggle-btn,
+    .icon-btn,
+    .flag-btn,
+    .speak-btn,
+    .hint-btn,
+    .listening-replay-btn,
+    .listening-skip-btn,
+    .deck-chip {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     body {
       margin: 0;
       padding: 0;
@@ -2932,7 +2947,7 @@
 
         <div id="area-spell" class="hidden">
           <div class="form-group">
-            <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+            <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
           </div>
           <button class="btn-primary" id="spell-submit-btn" onclick="submitSpell()">解答する</button>
         </div>
@@ -5832,7 +5847,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 19 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 20 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
