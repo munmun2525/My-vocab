@@ -4155,6 +4155,12 @@
       if (isCal) {
         renderCalendarPanel();
       } else {
+        const isTotalSub = statsSubTab !== "decks";
+        statsSubTab = isTotalSub ? "total" : "decks";
+        document.getElementById("stats-tab-total").classList.toggle("active", isTotalSub);
+        document.getElementById("stats-tab-decks").classList.toggle("active", !isTotalSub);
+        document.getElementById("stats-panel-total").classList.toggle("hidden", !isTotalSub);
+        document.getElementById("stats-panel-decks").classList.toggle("hidden", isTotalSub);
         renderStatsView();
       }
     }
@@ -5240,6 +5246,17 @@
     }
 
     function renderStatsView() {
+      const isTotalSub = statsSubTab !== "decks";
+      statsSubTab = isTotalSub ? "total" : "decks";
+      const tabTotalEl = document.getElementById("stats-tab-total");
+      const tabDecksEl = document.getElementById("stats-tab-decks");
+      const panelTotalEl = document.getElementById("stats-panel-total");
+      const panelDecksEl = document.getElementById("stats-panel-decks");
+      if (tabTotalEl) tabTotalEl.classList.toggle("active", isTotalSub);
+      if (tabDecksEl) tabDecksEl.classList.toggle("active", !isTotalSub);
+      if (panelTotalEl) panelTotalEl.classList.toggle("hidden", !isTotalSub);
+      if (panelDecksEl) panelDecksEl.classList.toggle("hidden", isTotalSub);
+
       loadStudyMeta();
       const individualDecksForOpt = [...new Set(words.map(w => w.deck || "600点レベル"))];
       const activeModeKeyForOpt = MODE_META[statsDeckMode] ? MODE_META[statsDeckMode].key : "enJa";
@@ -5815,7 +5832,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 18 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 19 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
