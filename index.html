@@ -5815,7 +5815,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 15 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 16 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7017,8 +7017,6 @@
           const wordStr = (w.word || "").toLowerCase();
           const posStr = (w.pos || "").toLowerCase();
           const meanStr = (w.meaning || "").toLowerCase();
-          const exEnStr = (w.exampleEn || "").toLowerCase();
-          const exJaStr = (w.exampleJa || "").toLowerCase();
 
           return (
             deckStr.includes(query) ||
@@ -7027,9 +7025,7 @@
             stripDiacritics(wordStr).includes(normQuery) ||
             posStr.includes(query) ||
             meanStr.includes(query) ||
-            exEnStr.includes(query) ||
-            stripDiacritics(exEnStr).includes(normQuery) ||
-            exJaStr.includes(query)
+            stripDiacritics(meanStr).includes(normQuery)
           );
         });
       }
