@@ -5315,7 +5315,7 @@
       document.getElementById("stats-streak-val").textContent = `${fmtNum(currentCorrectStreak)}問 / ${fmtNum(bestCorrectStreak)}問`;
       updateStreakBadges();
 
-      const lapHeadingSuffix = statsTotalLap === "current" ? "" : `（${statsTotalLap}周目）`;
+      const lapAccPrefix = statsTotalLap === "current" ? "" : `${statsTotalLap}周目 `;
       const breakdownEl = document.getElementById("stats-mode-breakdown");
       breakdownEl.innerHTML = ["enJa", "jaEn", "listening", "writing"].map(mk => {
         const m = modeTotals[mk];
@@ -5332,7 +5332,7 @@
         return `
           <div class="total-mode-card ${tierCls}">
             <div class="total-mode-top">
-              <span class="total-mode-label">${m.label}${lapHeadingSuffix}</span>
+              <span class="total-mode-label">${m.label}</span>
               <span class="total-mode-ach">達成率 ${pct}%（${fmtNum(mastered)}/${fmtNum(totalWordsCount)}語）</span>
             </div>
             <div class="deck-progress-track">
@@ -5342,7 +5342,7 @@
               <div class="dp-seg-1" style="width: ${p1}%;"></div>
             </div>
             <div class="rec-deck-acc-line">
-              <span>正答率: ${rate}</span>
+              <span>${lapAccPrefix}正答率: ${rate}</span>
               <span>${fmtNum(m.c)} / ${fmtNum(att)}問</span>
             </div>
           </div>
@@ -5815,7 +5815,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 17 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 18 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
