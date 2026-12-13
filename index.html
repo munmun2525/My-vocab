@@ -802,22 +802,78 @@
       line-height: 1;
     }
 
-    .inapp-flick-preview {
+    .inapp-flick-balloon {
       position: fixed;
       z-index: 9999;
-      min-width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: var(--gold-primary);
-      color: #ffffff;
-      font-size: 1.25rem;
-      font-weight: 900;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      width: 132px;
+      height: 132px;
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(3, 42px);
+      gap: 3px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .flick-petal {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 1.15rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: transform 0.06s ease, background-color 0.06s ease, color 0.06s ease;
+    }
+
+    .flick-petal.empty {
+      visibility: hidden;
+    }
+
+    .flick-petal.active {
+      background: var(--gold-primary);
+      border-color: var(--gold-dark);
+      color: #ffffff;
+      transform: scale(1.12);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    .inapp-key-balloon {
+      position: fixed;
+      z-index: 9999;
       pointer-events: none;
-      transform: translate(-50%, -130%);
+      min-width: 46px;
+      height: 52px;
+      padding: 0 10px 6px;
+      border-radius: 11px 11px 8px 8px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--gold-border);
+      color: var(--text-main);
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+      transform: translate(-50%, -115%);
+    }
+
+    .inapp-key-balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 7px 7px 0;
+      border-style: solid;
+      border-color: var(--card-bg) transparent transparent;
     }
 
 
@@ -6027,7 +6083,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 6 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 7 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7981,28 +8037,75 @@
 
     let inAppKbLayoutMode = "flick";
 
-    function resolveFlickChar(keySpec, dx, dy) {
-      const threshold = 12;
+    function resolveFlickDirection(keySpec, dx, dy) {
+      const threshold = 14;
       const dist = Math.hypot(dx, dy);
       if (dist < threshold) {
-        return keySpec.tap;
+        return { dir: "tap", ch: keySpec.tap };
       }
       if (Math.abs(dx) >= Math.abs(dy)) {
-        if (dx < 0 && keySpec.left) return keySpec.left;
-        if (dx > 0 && keySpec.right) return keySpec.right;
+        if (dx < 0 && keySpec.left) return { dir: "left", ch: keySpec.left };
+        if (dx > 0 && keySpec.right) return { dir: "right", ch: keySpec.right };
       } else {
-        if (dy < 0 && keySpec.up) return keySpec.up;
-        if (dy > 0 && keySpec.down) return keySpec.down;
+        if (dy < 0 && keySpec.up) return { dir: "up", ch: keySpec.up };
+        if (dy > 0 && keySpec.down) return { dir: "down", ch: keySpec.down };
       }
-      return keySpec.tap;
+      return { dir: "tap", ch: keySpec.tap };
     }
 
-    function ensureFlickPreviewEl() {
-      let el = document.getElementById("inapp-flick-preview");
+    function ensureFlickBalloonEl() {
+      let el = document.getElementById("inapp-flick-balloon");
       if (!el) {
         el = document.createElement("div");
-        el.id = "inapp-flick-preview";
-        el.className = "inapp-flick-preview hidden";
+        el.id = "inapp-flick-balloon";
+        el.className = "inapp-flick-balloon hidden";
+        el.innerHTML = `
+          <div class="flick-petal empty"></div>
+          <div class="flick-petal" data-dir="up"></div>
+          <div class="flick-petal empty"></div>
+          <div class="flick-petal" data-dir="left"></div>
+          <div class="flick-petal" data-dir="tap"></div>
+          <div class="flick-petal" data-dir="right"></div>
+          <div class="flick-petal empty"></div>
+          <div class="flick-petal" data-dir="down"></div>
+          <div class="flick-petal empty"></div>
+        `;
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+
+    function showFlickBalloon(balloonEl, keySpec, btnRect, activeDir) {
+      const cx = btnRect.left + btnRect.width / 2;
+      const cy = btnRect.top + btnRect.height / 2;
+      const clampedX = Math.max(70, Math.min(window.innerWidth - 70, cx));
+      const clampedY = Math.max(74, cy);
+      balloonEl.style.left = `${clampedX}px`;
+      balloonEl.style.top = `${clampedY}px`;
+
+      ["tap", "left", "up", "right", "down"].forEach(dir => {
+        const cell = balloonEl.querySelector(`[data-dir="${dir}"]`);
+        if (!cell) return;
+        const val = keySpec[dir] || "";
+        if (!val) {
+          cell.classList.add("empty");
+          cell.classList.remove("active");
+          cell.textContent = "";
+        } else {
+          cell.classList.remove("empty");
+          cell.textContent = val === " " ? "␣" : val;
+          cell.classList.toggle("active", dir === activeDir);
+        }
+      });
+      balloonEl.classList.remove("hidden");
+    }
+
+    function ensureKeyBalloonEl() {
+      let el = document.getElementById("inapp-key-balloon");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "inapp-key-balloon";
+        el.className = "inapp-key-balloon hidden";
         document.body.appendChild(el);
       }
       return el;
@@ -8081,13 +8184,14 @@
           </div>
         `;
 
-        const previewEl = ensureFlickPreviewEl();
+        const balloonEl = ensureFlickBalloonEl();
         gridCells.filter(c => c.type === "flick").forEach(k => {
           const btn = kbEl.querySelector(`[data-flick-id="${k.id}"]`);
           if (!btn) return;
           let activePointerId = null;
           let startX = 0;
           let startY = 0;
+          let btnRect = null;
 
           btn.addEventListener("pointerdown", e => {
             e.preventDefault();
@@ -8095,36 +8199,32 @@
             activePointerId = e.pointerId;
             startX = e.clientX;
             startY = e.clientY;
+            btnRect = btn.getBoundingClientRect();
             try { btn.setPointerCapture(e.pointerId); } catch (err) {}
             btn.classList.add("flicking");
-            const ch = resolveFlickChar(k, 0, 0);
-            previewEl.textContent = ch === " " ? "␣" : ch;
-            previewEl.style.left = `${e.clientX}px`;
-            previewEl.style.top = `${e.clientY}px`;
-            previewEl.classList.remove("hidden");
+            showFlickBalloon(balloonEl, k, btnRect, "tap");
           });
 
           btn.addEventListener("pointermove", e => {
             if (activePointerId !== e.pointerId) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            const ch = resolveFlickChar(k, dx, dy);
-            previewEl.textContent = ch === " " ? "␣" : ch;
-            previewEl.style.left = `${e.clientX}px`;
-            previewEl.style.top = `${e.clientY}px`;
+            const res = resolveFlickDirection(k, dx, dy);
+            if (!btnRect) btnRect = btn.getBoundingClientRect();
+            showFlickBalloon(balloonEl, k, btnRect, res.dir);
           });
 
           const finishFlick = e => {
             if (activePointerId !== e.pointerId) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            const ch = resolveFlickChar(k, dx, dy);
+            const res = resolveFlickDirection(k, dx, dy);
             activePointerId = null;
             btn.classList.remove("flicking");
-            previewEl.classList.add("hidden");
+            balloonEl.classList.add("hidden");
             try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
-            if (ch) {
-              insertInAppChar(ch);
+            if (res.ch) {
+              insertInAppChar(res.ch);
             }
           };
 
@@ -8132,7 +8232,7 @@
           btn.addEventListener("pointercancel", () => {
             activePointerId = null;
             btn.classList.remove("flicking");
-            previewEl.classList.add("hidden");
+            balloonEl.classList.add("hidden");
           });
         });
       } else {
@@ -8148,12 +8248,35 @@
           return `<div class="inapp-kb-row">${keysHtml}</div>`;
         }).join("") + utilRowHtml;
 
+        const keyBalloonEl = ensureKeyBalloonEl();
         kbEl.querySelectorAll(".inapp-key-btn[data-key]").forEach(btn => {
+          let activePid = null;
           btn.addEventListener("pointerdown", e => {
             e.preventDefault();
             clearAnySelectionNow();
+            activePid = e.pointerId;
+            try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+            const ch = btn.getAttribute("data-key");
+            if (ch) {
+              const rect = btn.getBoundingClientRect();
+              keyBalloonEl.textContent = ch;
+              keyBalloonEl.style.left = `${rect.left + rect.width / 2}px`;
+              keyBalloonEl.style.top = `${rect.top}px`;
+              keyBalloonEl.classList.remove("hidden");
+            }
+          });
+          const endKey = e => {
+            if (activePid !== e.pointerId) return;
+            activePid = null;
+            keyBalloonEl.classList.add("hidden");
+            try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
             const ch = btn.getAttribute("data-key");
             if (ch) insertInAppChar(ch);
+          };
+          btn.addEventListener("pointerup", endKey);
+          btn.addEventListener("pointercancel", () => {
+            activePid = null;
+            keyBalloonEl.classList.add("hidden");
           });
         });
       }
@@ -8190,8 +8313,10 @@
       renderInAppAzKeyboard();
       kbEl.classList.toggle("hidden", !visible);
       if (!visible) {
-        const previewEl = document.getElementById("inapp-flick-preview");
-        if (previewEl) previewEl.classList.add("hidden");
+        const b1 = document.getElementById("inapp-flick-balloon");
+        if (b1) b1.classList.add("hidden");
+        const b2 = document.getElementById("inapp-key-balloon");
+        if (b2) b2.classList.add("hidden");
       }
     }
 
