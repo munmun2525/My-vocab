@@ -664,13 +664,66 @@
       transform: scale(0.99);
     }
 
+    .spell-live-tracker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-color);
+      border: 1.5px solid var(--gold-border);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .spell-live-chars {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.08rem;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 24px;
+    }
+
+    .blink-caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      background-color: var(--gold-primary);
+      margin: 0 1px;
+      border-radius: 2px;
+      animation: caretBlink 0.9s steps(1, end) infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .spell-pos-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold-border);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
     .inapp-kb-wrap {
       margin-top: 8px;
       margin-bottom: 10px;
-      padding: 8px 6px;
-      border-radius: 12px;
+      padding: 9px 7px;
+      border-radius: 14px;
       background: var(--card-bg);
-      border: 1px solid var(--border-subtle);
+      border: 1.5px solid var(--border-subtle);
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
@@ -679,8 +732,8 @@
     .inapp-kb-row {
       display: flex;
       justify-content: center;
-      gap: 4px;
-      margin-bottom: 5px;
+      gap: 5px;
+      margin-bottom: 6px;
     }
 
     .inapp-kb-row:last-child {
@@ -690,14 +743,15 @@
     .inapp-key-btn {
       flex: 1 1 0;
       min-width: 0;
-      height: 38px;
+      height: 44px;
       padding: 0;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid var(--border-subtle);
+      border-bottom: 2px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-main);
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 1.08rem;
+      font-weight: 800;
       line-height: 1;
       cursor: pointer;
       display: inline-flex;
@@ -716,14 +770,14 @@
 
     .inapp-key-btn.fn-key {
       flex: 1.45 1 0;
-      font-size: 0.78rem;
+      font-size: 0.86rem;
       font-weight: 800;
       color: var(--text-sub);
     }
 
     .inapp-key-btn.space-key {
       flex: 3.6 1 0;
-      font-size: 0.78rem;
+      font-size: 0.86rem;
       color: var(--text-sub);
     }
     .inapp-kb-top {
@@ -731,21 +785,21 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .inapp-kb-mode-switch {
       display: inline-flex;
-      gap: 4px;
+      gap: 5px;
     }
 
     .inapp-kb-mode-btn {
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-sub);
-      font-size: 0.68rem;
+      font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -759,17 +813,17 @@
     .inapp-flick-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 7px;
       margin-bottom: 0;
       touch-action: none;
     }
 
     .inapp-flick-key {
       position: relative;
-      height: 46px;
-      border-radius: 8px;
+      height: 54px;
+      border-radius: 10px;
       border: 1px solid var(--border-subtle);
-      border-bottom: 2px solid var(--border-subtle);
+      border-bottom: 2.5px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-main);
       display: flex;
@@ -786,7 +840,7 @@
     .inapp-flick-key.fn-side {
       background: var(--card-bg);
       color: var(--text-sub);
-      font-size: 0.82rem;
+      font-size: 0.92rem;
       font-weight: 800;
     }
 
@@ -796,9 +850,9 @@
     }
 
     .inapp-flick-center {
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       line-height: 1;
     }
 
@@ -807,24 +861,24 @@
       z-index: 9999;
       pointer-events: none;
       transform: translate(-50%, -50%);
-      width: 132px;
-      height: 132px;
+      width: 156px;
+      height: 156px;
       display: grid;
-      grid-template-columns: repeat(3, 42px);
-      grid-template-rows: repeat(3, 42px);
+      grid-template-columns: repeat(3, 50px);
+      grid-template-rows: repeat(3, 50px);
       gap: 3px;
       align-items: center;
       justify-items: center;
     }
 
     .flick-petal {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
       background: var(--card-bg);
       border: 1.5px solid var(--border-subtle);
       color: var(--text-main);
-      font-size: 1.15rem;
+      font-size: 1.32rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -849,14 +903,14 @@
       position: fixed;
       z-index: 9999;
       pointer-events: none;
-      min-width: 46px;
-      height: 52px;
-      padding: 0 10px 6px;
-      border-radius: 11px 11px 8px 8px;
+      min-width: 54px;
+      height: 60px;
+      padding: 0 12px 6px;
+      border-radius: 12px 12px 8px 8px;
       background: var(--card-bg);
       border: 1.5px solid var(--gold-border);
       color: var(--text-main);
-      font-size: 1.45rem;
+      font-size: 1.65rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -3181,6 +3235,10 @@
         <div id="area-choice" class="choices-list"></div>
 
         <div id="area-spell" class="hidden">
+          <div class="spell-live-tracker" id="spell-live-tracker">
+            <div class="spell-live-chars" id="spell-live-chars"></div>
+            <span class="spell-pos-pill" id="spell-pos-pill">1文字目</span>
+          </div>
           <div class="form-group" style="margin-bottom: 6px;">
             <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
           </div>
@@ -6083,7 +6141,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 7 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 8 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7842,6 +7900,7 @@
         document.getElementById("area-spell").classList.remove("hidden");
         const input = document.getElementById("spell-input");
         input.value = "";
+        updateSpellLiveTracker();
         input.readOnly = false;
         input.disabled = false;
         document.getElementById("spell-submit-btn").classList.remove("hidden");
@@ -8007,6 +8066,7 @@
         input.setSelectionRange(nextPos, nextPos);
       } catch (e) {}
       input.dispatchEvent(new Event("input", { bubbles: true }));
+      updateSpellLiveTracker();
     }
 
     function backspaceInAppChar() {
@@ -8024,6 +8084,7 @@
         try { input.setSelectionRange(start - 1, start - 1); } catch (e) {}
       }
       input.dispatchEvent(new Event("input", { bubbles: true }));
+      updateSpellLiveTracker();
     }
 
     function clearInAppInput() {
@@ -8033,9 +8094,34 @@
       input.value = "";
       try { input.setSelectionRange(0, 0); } catch (e) {}
       input.dispatchEvent(new Event("input", { bubbles: true }));
+      updateSpellLiveTracker();
     }
 
     let inAppKbLayoutMode = "flick";
+
+    function updateSpellLiveTracker() {
+      const charsEl = document.getElementById("spell-live-chars");
+      const posEl = document.getElementById("spell-pos-pill");
+      const input = document.getElementById("spell-input");
+      if (!charsEl || !posEl || !input) return;
+
+      const val = input.value || "";
+      const pos = typeof input.selectionStart === "number" ? input.selectionStart : val.length;
+      const clampedPos = Math.max(0, Math.min(val.length, pos));
+
+      let html = "";
+      for (let i = 0; i <= val.length; i++) {
+        if (i === clampedPos && !isAnswered) {
+          html += `<span class="blink-caret" aria-hidden="true"></span>`;
+        }
+        if (i < val.length) {
+          const ch = val[i] === " " ? "␣" : val[i];
+          html += `<span>${escapeHtml(ch)}</span>`;
+        }
+      }
+      charsEl.innerHTML = html;
+      posEl.textContent = val.length === 0 ? "1文字目" : `${clampedPos + 1}文字目（全${val.length}字）`;
+    }
 
     function resolveFlickDirection(keySpec, dx, dy) {
       const threshold = 14;
@@ -8078,8 +8164,8 @@
     function showFlickBalloon(balloonEl, keySpec, btnRect, activeDir) {
       const cx = btnRect.left + btnRect.width / 2;
       const cy = btnRect.top + btnRect.height / 2;
-      const clampedX = Math.max(70, Math.min(window.innerWidth - 70, cx));
-      const clampedY = Math.max(74, cy);
+      const clampedX = Math.max(82, Math.min(window.innerWidth - 82, cx));
+      const clampedY = Math.max(86, cy);
       balloonEl.style.left = `${clampedX}px`;
       balloonEl.style.top = `${clampedY}px`;
 
@@ -8127,7 +8213,7 @@
 
       const modeSwitchHtml = `
         <div class="inapp-kb-top">
-          <span style="font-size:0.7rem;font-weight:800;color:var(--text-sub);">${inAppKbLayoutMode === "flick" ? "フリック" : "QWERTY"}</span>
+          <span style="font-size:0.74rem;font-weight:800;color:var(--text-sub);">${inAppKbLayoutMode === "flick" ? "フリック" : "QWERTY"}</span>
           <div class="inapp-kb-mode-switch">
             <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "flick" ? "active" : ""}" data-switch-mode="flick">フリック</button>
             <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "qwerty" ? "active" : ""}" data-switch-mode="qwerty">QWERTY</button>
@@ -8147,7 +8233,7 @@
       `;
 
       if (inAppKbLayoutMode === "flick") {
-        // iPhone 12-key English layout (4 cols x 4 rows: 3 main columns + right side function column)
+        // 4-col grid with 'abc' centered in column 2, iPhone-style side actions on column 4
         const gridCells = [
           { type: "flick", id: "sym1", tap: "@", left: "_", up: "/", right: "-", down: "", label: "@_/-" },
           { type: "flick", id: "abc", tap: "a", left: "b", up: "c", right: "", down: "", label: "abc" },
@@ -8348,6 +8434,9 @@
       recordResult(q, isCorrect, false);
     }
 
+    document.getElementById("spell-input").addEventListener("input", updateSpellLiveTracker);
+    document.getElementById("spell-input").addEventListener("click", updateSpellLiveTracker);
+    document.getElementById("spell-input").addEventListener("keyup", updateSpellLiveTracker);
     document.getElementById("spell-input").addEventListener("keydown", e => {
       if (e.key !== "Enter" || e.isComposing) return;
       e.preventDefault();
