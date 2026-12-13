@@ -3405,8 +3405,17 @@
       return s;
     }
 
+    function stripDiacritics(str) {
+      const s = String(str || "");
+      try {
+        return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+      } catch (e) {
+        return s;
+      }
+    }
+
     function getCleanAlphaKey(wordStr) {
-      return String(wordStr || "")
+      return stripDiacritics(String(wordStr || ""))
         .trim()
         .replace(/^[^a-zA-Z0-9]+/, "");
     }
@@ -5806,7 +5815,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 14 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 15 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7001,13 +7010,28 @@
       }
 
       if (query) {
-        list = list.filter(w =>
-          (w.deck || "").toLowerCase().includes(query) ||
-          String(w.number).toLowerCase().includes(query) ||
-          w.word.toLowerCase().includes(query) ||
-          (w.pos || "").toLowerCase().includes(query) ||
-          w.meaning.toLowerCase().includes(query)
-        );
+        const normQuery = stripDiacritics(query);
+        list = list.filter(w => {
+          const deckStr = (w.deck || "").toLowerCase();
+          const numStr = String(w.number || "").toLowerCase();
+          const wordStr = (w.word || "").toLowerCase();
+          const posStr = (w.pos || "").toLowerCase();
+          const meanStr = (w.meaning || "").toLowerCase();
+          const exEnStr = (w.exampleEn || "").toLowerCase();
+          const exJaStr = (w.exampleJa || "").toLowerCase();
+
+          return (
+            deckStr.includes(query) ||
+            numStr.includes(query) ||
+            wordStr.includes(query) ||
+            stripDiacritics(wordStr).includes(normQuery) ||
+            posStr.includes(query) ||
+            meanStr.includes(query) ||
+            exEnStr.includes(query) ||
+            stripDiacritics(exEnStr).includes(normQuery) ||
+            exJaStr.includes(query)
+          );
+        });
       }
 
       if (sortOrder === "alpha") {
