@@ -4209,6 +4209,10 @@
     }
 
     function selectCalendarDate(dateKey) {
+      const startDateStr = getStudyStartDate();
+      if (startDateStr && dateKey < startDateStr) {
+        return;
+      }
       if (calSelectedDate !== dateKey) {
         resetCalendarDetailState();
       }
@@ -4281,8 +4285,10 @@
         const cntLabel = fmtCalCount(ans);
         const flagHtml = isStart ? `<span class="cal-flag">🚩</span>` : "";
 
+        const clickAttr = isBeforeStart ? "" : `onclick="selectCalendarDate('${key}')"`;
+        const disabledStyle = isBeforeStart ? `style="cursor: default;"` : "";
         cells.push(`
-          <div class="cal-cell ${heatCls} ${startCls} ${beforeStartCls} ${selCls}" onclick="selectCalendarDate('${key}')">
+          <div class="cal-cell ${heatCls} ${startCls} ${beforeStartCls} ${selCls}" ${clickAttr} ${disabledStyle}>
             <div class="cal-day-top"><span class="cal-day-num ${todayNumCls}">${d}</span>${flagHtml}</div>
             <span class="cal-day-cnt">${cntLabel}</span>
           </div>
@@ -5042,10 +5048,16 @@
           allWeeksDesc.push({ w: wIdx++, start, end, ans, mas, sec, days });
         }
 
+        const curYearNum = today.getFullYear();
         container.innerHTML = allWeeksDesc.map((cur, idx) => {
           const prev = allWeeksDesc[idx + 1] || null;
-          const labelPrefix = cur.w === 0 ? "今週 " : (cur.w === 1 ? "先週 " : "");
-          const rangeText = `${cur.start.getMonth() + 1}/${cur.start.getDate()}〜${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
+          const sy = cur.start.getFullYear();
+          const ey = cur.end.getFullYear();
+          const sameYear = sy === ey;
+          const showYear = !sameYear || sy !== curYearNum;
+          const startPart = `${showYear ? sy + "/" : ""}${cur.start.getMonth() + 1}/${cur.start.getDate()}`;
+          const endPart = `${!sameYear ? ey + "/" : ""}${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
+          const rangeText = `${startPart}〜${endPart}`;
           const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.ans, "問"), `${fmtNum(cur.ans)}問`);
           const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.mas, "語"), `${fmtNum(cur.mas)}語`);
           const diffHtml = prev
@@ -5796,7 +5808,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 8 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 9 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;

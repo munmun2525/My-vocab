@@ -1,4 +1,4 @@
-const APP_VERSION = { major: 2, minor: 2, patch: 8 };
+const APP_VERSION = { major: 2, minor: 2, patch: 9 };
 const CACHE_NAME = `kin-vocab-cache-v${APP_VERSION.major}.${APP_VERSION.minor}.${APP_VERSION.patch}`;
 const ASSETS = [
   "./",
