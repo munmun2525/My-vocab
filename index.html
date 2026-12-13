@@ -726,6 +726,99 @@
       font-size: 0.78rem;
       color: var(--text-sub);
     }
+    .inapp-kb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .inapp-kb-mode-switch {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .inapp-kb-mode-btn {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-color);
+      color: var(--text-sub);
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inapp-kb-mode-btn.active {
+      background: var(--gold-light);
+      border-color: var(--gold-border);
+      color: var(--gold-dark);
+    }
+
+    .inapp-flick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      touch-action: none;
+    }
+
+    .inapp-flick-key {
+      position: relative;
+      height: 54px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .inapp-flick-key.flicking {
+      background: var(--gold-light);
+      border-color: var(--gold-primary);
+    }
+
+    .inapp-flick-center {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .inapp-flick-hints {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .inapp-flick-preview {
+      position: fixed;
+      z-index: 9999;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--gold-primary);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      transform: translate(-50%, -130%);
+    }
+
 
     .btn-secondary {
       width: 100%;
@@ -5933,7 +6026,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 3 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 4 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7885,20 +7978,60 @@
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
+    let inAppKbLayoutMode = "flick";
+
+    function resolveFlickChar(keySpec, dx, dy) {
+      const threshold = 16;
+      const dist = Math.hypot(dx, dy);
+      if (dist < threshold) {
+        return keySpec.tap;
+      }
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        if (dx < 0 && keySpec.left) return keySpec.left;
+        if (dx > 0 && keySpec.right) return keySpec.right;
+      } else {
+        if (dy < 0 && keySpec.up) return keySpec.up;
+        if (dy > 0 && keySpec.down) return keySpec.down;
+      }
+      return keySpec.tap;
+    }
+
+    function ensureFlickPreviewEl() {
+      let el = document.getElementById("inapp-flick-preview");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "inapp-flick-preview";
+        el.className = "inapp-flick-preview hidden";
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+
+    function setInAppKbLayoutMode(mode) {
+      inAppKbLayoutMode = mode === "qwerty" ? "qwerty" : "flick";
+      const kbEl = document.getElementById("inapp-az-keyboard");
+      if (kbEl) {
+        kbEl.dataset.rendered = "0";
+      }
+      renderInAppAzKeyboard();
+    }
+
     function renderInAppAzKeyboard() {
       const kbEl = document.getElementById("inapp-az-keyboard");
-      if (!kbEl || kbEl.dataset.rendered === "1") return;
-      const rows = [
-        ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
-        ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
-        ["z", "x", "c", "v", "b", "n", "m"]
-      ];
-      kbEl.innerHTML = rows.map(row => {
-        const keysHtml = row.map(ch =>
-          `<button type="button" class="inapp-key-btn" data-key="${ch}">${ch}</button>`
-        ).join("");
-        return `<div class="inapp-kb-row">${keysHtml}</div>`;
-      }).join("") + `
+      if (!kbEl) return;
+      if (kbEl.dataset.rendered === "1" && kbEl.dataset.layout === inAppKbLayoutMode) return;
+
+      const modeSwitchHtml = `
+        <div class="inapp-kb-top">
+          <span style="font-size:0.7rem;font-weight:800;color:var(--text-sub);">${inAppKbLayoutMode === "flick" ? "📱 フリック風（タップ/スライド）" : "⌨️ QWERTY"}</span>
+          <div class="inapp-kb-mode-switch">
+            <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "flick" ? "active" : ""}" data-switch-mode="flick">フリック</button>
+            <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "qwerty" ? "active" : ""}" data-switch-mode="qwerty">QWERTY</button>
+          </div>
+        </div>
+      `;
+
+      const utilRowHtml = `
         <div class="inapp-kb-row">
           <button type="button" class="inapp-key-btn fn-key" data-action="clear">クリア</button>
           <button type="button" class="inapp-key-btn" data-key="-">-</button>
@@ -7909,15 +8042,120 @@
         </div>
       `;
 
-      kbEl.querySelectorAll("button").forEach(btn => {
+      if (inAppKbLayoutMode === "flick") {
+        const flickKeys = [
+          { id: "abc", tap: "b", left: "a", up: "c", right: "", down: "", label: "abc", hints: "←a ↑c" },
+          { id: "def", tap: "e", left: "d", up: "f", right: "", down: "", label: "def", hints: "←d ↑f" },
+          { id: "ghi", tap: "h", left: "g", up: "i", right: "", down: "", label: "ghi", hints: "←g ↑i" },
+          { id: "jkl", tap: "k", left: "j", up: "l", right: "", down: "", label: "jkl", hints: "←j ↑l" },
+          { id: "mno", tap: "n", left: "m", up: "o", right: "", down: "", label: "mno", hints: "←m ↑o" },
+          { id: "pqrs", tap: "q", left: "p", up: "r", right: "s", down: "", label: "pqrs", hints: "←p ↑r →s" },
+          { id: "tuv", tap: "u", left: "t", up: "v", right: "", down: "", label: "tuv", hints: "←t ↑v" },
+          { id: "wxyz", tap: "x", left: "w", up: "y", right: "z", down: "", label: "wxyz", hints: "←w ↑y →z" },
+          { id: "sym", tap: "-", left: "'", up: "/", right: " ", down: "", label: "- ' /", hints: "←' ↑/ →␣" }
+        ];
+
+        kbEl.innerHTML = modeSwitchHtml + `
+          <div class="inapp-flick-grid">
+            ${flickKeys.map(k => `
+              <button type="button" class="inapp-flick-key" data-flick-id="${k.id}">
+                <span class="inapp-flick-center">${escapeHtml(k.label)}</span>
+                <span class="inapp-flick-hints">${escapeHtml(k.hints)}</span>
+              </button>
+            `).join("")}
+          </div>
+        ` + utilRowHtml;
+
+        const previewEl = ensureFlickPreviewEl();
+        flickKeys.forEach(k => {
+          const btn = kbEl.querySelector(`[data-flick-id="${k.id}"]`);
+          if (!btn) return;
+          let activePointerId = null;
+          let startX = 0;
+          let startY = 0;
+
+          btn.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            clearAnySelectionNow();
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+            btn.classList.add("flicking");
+            const ch = resolveFlickChar(k, 0, 0);
+            previewEl.textContent = ch === " " ? "␣" : ch;
+            previewEl.style.left = `${e.clientX}px`;
+            previewEl.style.top = `${e.clientY}px`;
+            previewEl.classList.remove("hidden");
+          });
+
+          btn.addEventListener("pointermove", e => {
+            if (activePointerId !== e.pointerId) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            const ch = resolveFlickChar(k, dx, dy);
+            previewEl.textContent = ch === " " ? "␣" : ch;
+            previewEl.style.left = `${e.clientX}px`;
+            previewEl.style.top = `${e.clientY}px`;
+          });
+
+          const finishFlick = e => {
+            if (activePointerId !== e.pointerId) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            const ch = resolveFlickChar(k, dx, dy);
+            activePointerId = null;
+            btn.classList.remove("flicking");
+            previewEl.classList.add("hidden");
+            try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
+            if (ch) {
+              insertInAppChar(ch);
+            }
+          };
+
+          btn.addEventListener("pointerup", finishFlick);
+          btn.addEventListener("pointercancel", () => {
+            activePointerId = null;
+            btn.classList.remove("flicking");
+            previewEl.classList.add("hidden");
+          });
+        });
+      } else {
+        const rows = [
+          ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+          ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+          ["z", "x", "c", "v", "b", "n", "m"]
+        ];
+        kbEl.innerHTML = modeSwitchHtml + rows.map(row => {
+          const keysHtml = row.map(ch =>
+            `<button type="button" class="inapp-key-btn" data-key="${ch}">${ch}</button>`
+          ).join("");
+          return `<div class="inapp-kb-row">${keysHtml}</div>`;
+        }).join("") + utilRowHtml;
+
+        kbEl.querySelectorAll(".inapp-key-btn[data-key]").forEach(btn => {
+          btn.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            clearAnySelectionNow();
+            const ch = btn.getAttribute("data-key");
+            if (ch) insertInAppChar(ch);
+          });
+        });
+      }
+
+      kbEl.querySelectorAll("[data-switch-mode]").forEach(mBtn => {
+        mBtn.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          setInAppKbLayoutMode(mBtn.getAttribute("data-switch-mode"));
+        });
+      });
+
+      kbEl.querySelectorAll("button[data-action]").forEach(btn => {
         btn.addEventListener("pointerdown", e => {
           e.preventDefault();
           clearAnySelectionNow();
-          const ch = btn.getAttribute("data-key");
           const action = btn.getAttribute("data-action");
-          if (ch) {
-            insertInAppChar(ch);
-          } else if (action === "backspace") {
+          if (action === "backspace") {
             backspaceInAppChar();
           } else if (action === "space") {
             insertInAppChar(" ");
@@ -7928,6 +8166,7 @@
       });
 
       kbEl.dataset.rendered = "1";
+      kbEl.dataset.layout = inAppKbLayoutMode;
     }
 
     function setInAppKeyboardVisible(visible) {
@@ -7935,6 +8174,10 @@
       if (!kbEl) return;
       renderInAppAzKeyboard();
       kbEl.classList.toggle("hidden", !visible);
+      if (!visible) {
+        const previewEl = document.getElementById("inapp-flick-preview");
+        if (previewEl) previewEl.classList.add("hidden");
+      }
     }
 
     function submitSpell() {
