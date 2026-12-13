@@ -4209,10 +4209,6 @@
     }
 
     function selectCalendarDate(dateKey) {
-      const startDateStr = getStudyStartDate();
-      if (startDateStr && dateKey < startDateStr) {
-        return;
-      }
       if (calSelectedDate !== dateKey) {
         resetCalendarDetailState();
       }
@@ -4285,10 +4281,8 @@
         const cntLabel = fmtCalCount(ans);
         const flagHtml = isStart ? `<span class="cal-flag">🚩</span>` : "";
 
-        const clickAttr = isBeforeStart ? "" : `onclick="selectCalendarDate('${key}')"`;
-        const disabledStyle = isBeforeStart ? `style="cursor: default;"` : "";
         cells.push(`
-          <div class="cal-cell ${heatCls} ${startCls} ${beforeStartCls} ${selCls}" ${clickAttr} ${disabledStyle}>
+          <div class="cal-cell ${heatCls} ${startCls} ${beforeStartCls} ${selCls}" onclick="selectCalendarDate('${key}')">
             <div class="cal-day-top"><span class="cal-day-num ${todayNumCls}">${d}</span>${flagHtml}</div>
             <span class="cal-day-cnt">${cntLabel}</span>
           </div>
@@ -5013,20 +5007,18 @@
         const today = new Date();
         const thisMonday = getMondayOfDate(today);
         const startParts = String(startDateStr || "").split("-").map(Number);
-        const hasValidStart = startParts.length === 3 && !startParts.some(Number.isNaN);
-        const startDateObj = hasValidStart
+        const startDateObj = (startParts.length === 3 && !startParts.some(Number.isNaN))
           ? new Date(startParts[0], startParts[1] - 1, startParts[2])
-          : thisMonday;
+          : today;
         const firstMonday = getMondayOfDate(startDateObj);
-        const firstMonTs = firstMonday.getTime();
 
         const allWeeksDesc = [];
         let wIdx = 0;
-        let curMon = new Date(thisMonday);
-        while (curMon.getTime() >= firstMonTs && wIdx < 260) {
-          const start = new Date(curMon);
-          const end = new Date(start);
-          end.setDate(start.getDate() + 6);
+        let curMon = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate());
+        const firstMonMidnight = new Date(firstMonday.getFullYear(), firstMonday.getMonth(), firstMonday.getDate()).getTime();
+        while (curMon.getTime() >= firstMonMidnight && wIdx < 260) {
+          const start = new Date(curMon.getFullYear(), curMon.getMonth(), curMon.getDate());
+          const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
 
           let ans = 0;
           let mas = 0;
@@ -5034,8 +5026,7 @@
           let days = 0;
 
           for (let i = 0; i < 7; i++) {
-            const cur = new Date(start);
-            cur.setDate(start.getDate() + i);
+            const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
             const k = formatDateKey(cur);
             if (history[k]) {
               const a = Number(history[k].answered) || 0;
@@ -5058,9 +5049,10 @@
           const sy = cur.start.getFullYear();
           const ey = cur.end.getFullYear();
           const sameYear = sy === ey;
-          const showYear = !sameYear || sy !== curYearNum;
-          const startPart = `${showYear ? sy + "/" : ""}${cur.start.getMonth() + 1}/${cur.start.getDate()}`;
-          const endPart = `${!sameYear ? ey + "/" : ""}${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
+          const showStartYear = !sameYear || sy !== curYearNum;
+          const showEndYear = !sameYear && ey !== curYearNum;
+          const startPart = `${showStartYear ? sy + "/" : ""}${cur.start.getMonth() + 1}/${cur.start.getDate()}`;
+          const endPart = `${showEndYear ? ey + "/" : ""}${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
           const rangeText = `${startPart}〜${endPart}`;
           const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.ans, "問"), `${fmtNum(cur.ans)}問`);
           const masMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.mas, "語"), `${fmtNum(cur.mas)}語`);
@@ -5812,7 +5804,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 10 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 9 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
