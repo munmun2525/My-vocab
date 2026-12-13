@@ -5065,7 +5065,7 @@
             : `<span>前週比: -</span>`;
           return `
             <div class="agg-row">
-              <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(cur.days)}日）</span>
+              <span class="agg-period">${rangeText}（${fmtNum(cur.days)}日）</span>
               <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(cur.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
@@ -5808,7 +5808,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 10 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 11 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
