@@ -1625,6 +1625,28 @@
       border-radius: 12px;
       border: 1.5px solid var(--gold-border);
       background: var(--bg-color);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .gold-card,
+    #view-quiz,
+    #view-result {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #spell-input,
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     .feedback-top {
@@ -5847,7 +5869,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 21 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 22 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7852,10 +7874,30 @@
       );
     }
 
+    function clearAnySelectionNow() {
+      try {
+        const spInp = document.getElementById("spell-input");
+        if (spInp && typeof spInp.setSelectionRange === "function") {
+          const len = spInp.value ? spInp.value.length : 0;
+          spInp.setSelectionRange(len, len);
+        }
+      } catch (e) {}
+      try {
+        if (window.getSelection) {
+          const sel = window.getSelection();
+          if (sel && typeof sel.removeAllRanges === "function") {
+            sel.removeAllRanges();
+          }
+        }
+      } catch (e) {}
+    }
+
     function scrollFeedbackIntoComfortableView() {
+      clearAnySelectionNow();
       const fb = document.getElementById("quiz-feedback");
       if (!fb || fb.classList.contains("hidden")) return;
       requestAnimationFrame(() => {
+        clearAnySelectionNow();
         try {
           fb.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (e) {
@@ -8068,9 +8110,11 @@
       const curSnapNow = snapshotCurrentQuestionState(currentIndex);
       if (curSnapNow) questionStateByIndex[currentIndex] = curSnapNow;
       document.getElementById("quiz-feedback").classList.remove("hidden");
+      clearAnySelectionNow();
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
       }
+      clearAnySelectionNow();
       scrollFeedbackIntoComfortableView();
     }
 
