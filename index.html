@@ -6026,7 +6026,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 4 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 5 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7981,7 +7981,7 @@
     let inAppKbLayoutMode = "flick";
 
     function resolveFlickChar(keySpec, dx, dy) {
-      const threshold = 16;
+      const threshold = 12;
       const dist = Math.hypot(dx, dy);
       if (dist < threshold) {
         return keySpec.tap;
@@ -8044,15 +8044,15 @@
 
       if (inAppKbLayoutMode === "flick") {
         const flickKeys = [
-          { id: "abc", tap: "b", left: "a", up: "c", right: "", down: "", label: "abc", hints: "←a ↑c" },
-          { id: "def", tap: "e", left: "d", up: "f", right: "", down: "", label: "def", hints: "←d ↑f" },
-          { id: "ghi", tap: "h", left: "g", up: "i", right: "", down: "", label: "ghi", hints: "←g ↑i" },
-          { id: "jkl", tap: "k", left: "j", up: "l", right: "", down: "", label: "jkl", hints: "←j ↑l" },
-          { id: "mno", tap: "n", left: "m", up: "o", right: "", down: "", label: "mno", hints: "←m ↑o" },
-          { id: "pqrs", tap: "q", left: "p", up: "r", right: "s", down: "", label: "pqrs", hints: "←p ↑r →s" },
-          { id: "tuv", tap: "u", left: "t", up: "v", right: "", down: "", label: "tuv", hints: "←t ↑v" },
-          { id: "wxyz", tap: "x", left: "w", up: "y", right: "z", down: "", label: "wxyz", hints: "←w ↑y →z" },
-          { id: "sym", tap: "-", left: "'", up: "/", right: " ", down: "", label: "- ' /", hints: "←' ↑/ →␣" }
+          { id: "abc", tap: "a", left: "", up: "b", right: "c", down: "", label: "a b c", hints: "●a ↑b →c" },
+          { id: "def", tap: "d", left: "", up: "e", right: "f", down: "", label: "d e f", hints: "●d ↑e →f" },
+          { id: "ghi", tap: "g", left: "", up: "h", right: "i", down: "", label: "g h i", hints: "●g ↑h →i" },
+          { id: "jkl", tap: "j", left: "", up: "k", right: "l", down: "", label: "j k l", hints: "●j ↑k →l" },
+          { id: "mno", tap: "m", left: "", up: "n", right: "o", down: "", label: "m n o", hints: "●m ↑n →o" },
+          { id: "pqrs", tap: "p", left: "q", up: "r", right: "s", down: "", label: "p q r s", hints: "●p ←q ↑r →s" },
+          { id: "tuv", tap: "t", left: "", up: "u", right: "v", down: "", label: "t u v", hints: "●t ↑u →v" },
+          { id: "wxyz", tap: "w", left: "x", up: "y", right: "z", down: "", label: "w x y z", hints: "●w ←x ↑y →z" },
+          { id: "sym", tap: "-", left: "'", up: "/", right: " ", down: "", label: "- ' /", hints: "●- ←' ↑/ →␣" }
         ];
 
         kbEl.innerHTML = modeSwitchHtml + `
