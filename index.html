@@ -5806,7 +5806,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 13 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 14 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -8191,15 +8191,20 @@
       const sentenceEl = document.getElementById("quiz-sentence");
       const listeningBox = document.getElementById("listening-box");
 
-      const hasSavedPrompt = typeof snap.promptText === "string" && snap.promptText.length > 0;
+      const isListeningRes = qMode === "listening";
+      const hasSavedPrompt = !isListeningRes && typeof snap.promptText === "string" && snap.promptText.length > 0;
       if (promptWrapEl) {
-        const shouldHidePrompt = typeof snap.promptWrapHidden === "boolean"
-          ? (snap.promptWrapHidden && !hasSavedPrompt)
-          : (qMode === "listening");
+        const shouldHidePrompt = isListeningRes
+          ? false
+          : (typeof snap.promptWrapHidden === "boolean"
+              ? (snap.promptWrapHidden && !hasSavedPrompt)
+              : false);
         promptWrapEl.classList.toggle("hidden", shouldHidePrompt);
       }
       if (promptEl) {
-        if (hasSavedPrompt) {
+        if (isListeningRes) {
+          promptEl.textContent = q.word || "";
+        } else if (hasSavedPrompt) {
           promptEl.textContent = snap.promptText;
         } else if (qMode === "choice-en-ja") {
           promptEl.textContent = q.word || "";
@@ -8212,7 +8217,9 @@
         promptPosEl.classList.toggle("hidden", Boolean(snap.promptPosHidden));
       }
       if (promptSpeakBtn) {
-        const hideSpk = typeof snap.promptSpeakHidden === "boolean" ? snap.promptSpeakHidden : (qMode !== "choice-en-ja");
+        const hideSpk = isListeningRes
+          ? false
+          : (typeof snap.promptSpeakHidden === "boolean" ? snap.promptSpeakHidden : (qMode !== "choice-en-ja"));
         promptSpeakBtn.classList.toggle("hidden", hideSpk);
       }
       if (sentenceEl) {
