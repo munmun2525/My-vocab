@@ -5869,7 +5869,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 22 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 0 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -7780,23 +7780,23 @@
     function submitSpell() {
       if (isAnswered) return;
       const input = document.getElementById("spell-input");
-      const userVal = input.value.trim().toLowerCase();
+      const rawVal = input.value;
+      const userVal = rawVal.trim().toLowerCase();
       if (!userVal) return;
 
-      try {
-        if (input && typeof input.setSelectionRange === "function") {
-          const endPos = input.value.length;
-          input.setSelectionRange(endPos, endPos);
-        }
-        if (window.getSelection) {
-          window.getSelection().removeAllRanges();
-        }
-      } catch (e) {}
+      // Reset iOS WebKit IME composition state by momentarily hiding and restoring the input
+      input.style.display = "none";
+      void input.offsetHeight;
+      input.value = rawVal;
+      input.style.display = "";
+
+      clearAnySelectionNow();
 
       isAnswered = true;
       stopQuestionCountdown();
       input.disabled = true;
       document.getElementById("spell-submit-btn").classList.add("hidden");
+      clearAnySelectionNow();
 
       const q = sessionQuestions[currentIndex];
       const isCorrect = userVal === q.word.trim().toLowerCase();
