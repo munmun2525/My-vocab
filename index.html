@@ -5013,14 +5013,17 @@
         const today = new Date();
         const thisMonday = getMondayOfDate(today);
         const startParts = String(startDateStr || "").split("-").map(Number);
-        const startDateObj = (startParts.length === 3 && !startParts.some(Number.isNaN))
+        const hasValidStart = startParts.length === 3 && !startParts.some(Number.isNaN);
+        const startDateObj = hasValidStart
           ? new Date(startParts[0], startParts[1] - 1, startParts[2])
-          : today;
+          : thisMonday;
         const firstMonday = getMondayOfDate(startDateObj);
+        const firstMonTs = firstMonday.getTime();
 
         const allWeeksDesc = [];
         let wIdx = 0;
-        for (let curMon = new Date(thisMonday); curMon >= firstMonday; curMon.setDate(curMon.getDate() - 7)) {
+        let curMon = new Date(thisMonday);
+        while (curMon.getTime() >= firstMonTs && wIdx < 260) {
           const start = new Date(curMon);
           const end = new Date(start);
           end.setDate(start.getDate() + 6);
@@ -5046,6 +5049,7 @@
           }
 
           allWeeksDesc.push({ w: wIdx++, start, end, ans, mas, sec, days });
+          curMon = new Date(curMon.getFullYear(), curMon.getMonth(), curMon.getDate() - 7);
         }
 
         const curYearNum = today.getFullYear();
@@ -5808,7 +5812,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 9 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 10 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
