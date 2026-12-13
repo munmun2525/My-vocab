@@ -664,6 +664,69 @@
       transform: scale(0.99);
     }
 
+    .inapp-kb-wrap {
+      margin-top: 8px;
+      margin-bottom: 10px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .inapp-kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .inapp-kb-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .inapp-key-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 38px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .inapp-key-btn:active {
+      background: var(--gold-light);
+      border-color: var(--gold-border);
+      transform: scale(0.96);
+    }
+
+    .inapp-key-btn.fn-key {
+      flex: 1.45 1 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .inapp-key-btn.space-key {
+      flex: 3.6 1 0;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
     .btn-secondary {
       width: 100%;
       max-width: 100%;
@@ -2968,9 +3031,10 @@
         <div id="area-choice" class="choices-list"></div>
 
         <div id="area-spell" class="hidden">
-          <div class="form-group">
+          <div class="form-group" style="margin-bottom: 6px;">
             <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
           </div>
+          <div id="inapp-az-keyboard" class="inapp-kb-wrap" aria-label="アプリ内英字キーボード"></div>
           <button type="button" class="btn-primary" id="spell-submit-btn" onmousedown="if(window.getSelection){window.getSelection().removeAllRanges();}" ontouchstart="if(window.getSelection){window.getSelection().removeAllRanges();}" onclick="submitSpell()">解答する</button>
         </div>
 
@@ -5869,7 +5933,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 1 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 3 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -6590,6 +6654,7 @@
       } else {
         const input = document.getElementById("spell-input");
         input.readOnly = true;
+        setInAppKeyboardVisible(false);
         document.getElementById("spell-submit-btn").classList.add("hidden");
       }
 
@@ -7630,7 +7695,7 @@
         input.readOnly = false;
         input.disabled = false;
         document.getElementById("spell-submit-btn").classList.remove("hidden");
-        setTimeout(() => input.focus(), 50);
+        setInAppKeyboardVisible(true);
       }
 
       saveCurrentSessionState();
@@ -7778,6 +7843,100 @@
       recordResult(q, isCorrect, false);
     }
 
+
+    function insertInAppChar(ch) {
+      if (isAnswered) return;
+      const input = document.getElementById("spell-input");
+      if (!input || input.readOnly || input.disabled) return;
+      const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+      const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
+      const curVal = input.value || "";
+      input.value = curVal.slice(0, start) + ch + curVal.slice(end);
+      const nextPos = start + ch.length;
+      try {
+        input.setSelectionRange(nextPos, nextPos);
+      } catch (e) {}
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function backspaceInAppChar() {
+      if (isAnswered) return;
+      const input = document.getElementById("spell-input");
+      if (!input || input.readOnly || input.disabled) return;
+      const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+      const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
+      const curVal = input.value || "";
+      if (start !== end) {
+        input.value = curVal.slice(0, start) + curVal.slice(end);
+        try { input.setSelectionRange(start, start); } catch (e) {}
+      } else if (start > 0) {
+        input.value = curVal.slice(0, start - 1) + curVal.slice(end);
+        try { input.setSelectionRange(start - 1, start - 1); } catch (e) {}
+      }
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function clearInAppInput() {
+      if (isAnswered) return;
+      const input = document.getElementById("spell-input");
+      if (!input || input.readOnly || input.disabled) return;
+      input.value = "";
+      try { input.setSelectionRange(0, 0); } catch (e) {}
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function renderInAppAzKeyboard() {
+      const kbEl = document.getElementById("inapp-az-keyboard");
+      if (!kbEl || kbEl.dataset.rendered === "1") return;
+      const rows = [
+        ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+        ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
+        ["z", "x", "c", "v", "b", "n", "m"]
+      ];
+      kbEl.innerHTML = rows.map(row => {
+        const keysHtml = row.map(ch =>
+          `<button type="button" class="inapp-key-btn" data-key="${ch}">${ch}</button>`
+        ).join("");
+        return `<div class="inapp-kb-row">${keysHtml}</div>`;
+      }).join("") + `
+        <div class="inapp-kb-row">
+          <button type="button" class="inapp-key-btn fn-key" data-action="clear">クリア</button>
+          <button type="button" class="inapp-key-btn" data-key="-">-</button>
+          <button type="button" class="inapp-key-btn" data-key="'">'</button>
+          <button type="button" class="inapp-key-btn space-key" data-action="space">空白</button>
+          <button type="button" class="inapp-key-btn" data-key="/">/</button>
+          <button type="button" class="inapp-key-btn fn-key" data-action="backspace">⌫ 削除</button>
+        </div>
+      `;
+
+      kbEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          clearAnySelectionNow();
+          const ch = btn.getAttribute("data-key");
+          const action = btn.getAttribute("data-action");
+          if (ch) {
+            insertInAppChar(ch);
+          } else if (action === "backspace") {
+            backspaceInAppChar();
+          } else if (action === "space") {
+            insertInAppChar(" ");
+          } else if (action === "clear") {
+            clearInAppInput();
+          }
+        });
+      });
+
+      kbEl.dataset.rendered = "1";
+    }
+
+    function setInAppKeyboardVisible(visible) {
+      const kbEl = document.getElementById("inapp-az-keyboard");
+      if (!kbEl) return;
+      renderInAppAzKeyboard();
+      kbEl.classList.toggle("hidden", !visible);
+    }
+
     function submitSpell() {
       if (isAnswered) return;
       const input = document.getElementById("spell-input");
@@ -7796,11 +7955,13 @@
       isAnswered = true;
       stopQuestionCountdown();
       input.readOnly = true;
+      setInAppKeyboardVisible(false);
       document.getElementById("spell-submit-btn").classList.add("hidden");
       clearAnySelectionNow();
 
       const q = sessionQuestions[currentIndex];
-      const isCorrect = userVal === q.word.trim().toLowerCase();
+      const targetWordLower = q.word.trim().toLowerCase();
+      const isCorrect = userVal === targetWordLower || stripDiacritics(userVal) === stripDiacritics(targetWordLower);
       recordResult(q, isCorrect, false);
     }
 
@@ -8358,8 +8519,10 @@
           inp.value = snap.spellVal || "";
           inp.readOnly = true;
         }
+        setInAppKeyboardVisible(false);
         document.getElementById("spell-submit-btn").classList.add("hidden");
       } else {
+        setInAppKeyboardVisible(false);
         areaSpell.classList.add("hidden");
         areaChoice.classList.remove("hidden");
         areaChoice.innerHTML = snap.choiceHtml || "";
@@ -8432,6 +8595,7 @@
           inp.readOnly = false;
           inp.disabled = false;
         }
+        setInAppKeyboardVisible(true);
         document.getElementById("spell-submit-btn").classList.remove("hidden");
       }
       updateStepBackButtonUI();
