@@ -1993,13 +1993,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 1.32rem;
-      height: 1.32rem;
+      min-width: 1.3rem;
+      height: 1.3rem;
       padding: 0 3px;
       border-radius: 999px;
-      background: #9c7214;
-      color: #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      border: 1.8px solid #d93829;
+      background: transparent;
+      color: #d93829;
+      box-shadow: none;
     }
 
     .cal-day-cnt {
@@ -2279,15 +2280,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 4px;
-      flex-wrap: nowrap;
-      white-space: nowrap;
+      flex-wrap: wrap;
       font-size: clamp(0.56rem, 2.15vw, 0.74rem);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .agg-row::-webkit-scrollbar {
-      display: none;
     }
 
     .agg-period {
@@ -2307,18 +2301,23 @@
     }
 
     .agg-diff-line {
-      width: auto;
+      width: 100%;
       font-size: clamp(0.54rem, 2.05vw, 0.68rem);
       font-weight: 700;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
-      display: inline-flex;
+      display: flex;
       justify-content: flex-end;
       align-items: center;
       gap: 3px;
       flex-wrap: nowrap;
       white-space: nowrap;
-      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .agg-diff-line::-webkit-scrollbar {
+      display: none;
     }
 
     .agg-diff-line > span {
@@ -5736,7 +5735,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 0 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 1 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
