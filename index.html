@@ -1922,13 +1922,24 @@
     }
 
     .cal-header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 2.4rem 1fr 2.4rem;
       align-items: center;
       margin-bottom: 8px;
     }
 
+    #cal-prev-month-btn {
+      justify-self: start;
+    }
+
+    #cal-next-month-btn {
+      justify-self: end;
+      grid-column: 3;
+    }
+
     .cal-month-title {
+      grid-column: 2;
+      text-align: center;
       font-size: 0.92rem;
       font-weight: 800;
       color: var(--gold-dark);
@@ -1978,7 +1989,7 @@
     .cal-cell.heat-4 { background: #ebd070; border-color: #b38b22; }
 
     .cal-cell.selected {
-      outline: 2.5px solid var(--gold-dark);
+      outline: 1.8px solid var(--gold-dark);
       outline-offset: 0px;
     }
 
@@ -2271,27 +2282,39 @@
       padding: 8px 11px;
       margin-bottom: 6px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: clamp(0.76rem, 2.85vw, 0.86rem);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+      font-size: clamp(0.76rem, 2.8vw, 0.85rem);
     }
 
     .agg-period {
+      width: 100%;
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
-      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .agg-period::-webkit-scrollbar {
+      display: none;
     }
 
     .agg-stats {
+      width: 100%;
       font-weight: 700;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       text-align: right;
-      flex-shrink: 0;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .agg-stats::-webkit-scrollbar {
+      display: none;
     }
 
     .agg-diff-line {
@@ -5773,7 +5796,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 4 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 7 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
