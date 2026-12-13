@@ -5869,7 +5869,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 0 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 1 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -6589,7 +6589,7 @@
         revealChoiceDetails(correctAnswer);
       } else {
         const input = document.getElementById("spell-input");
-        input.disabled = true;
+        input.readOnly = true;
         document.getElementById("spell-submit-btn").classList.add("hidden");
       }
 
@@ -7627,6 +7627,7 @@
         document.getElementById("area-spell").classList.remove("hidden");
         const input = document.getElementById("spell-input");
         input.value = "";
+        input.readOnly = false;
         input.disabled = false;
         document.getElementById("spell-submit-btn").classList.remove("hidden");
         setTimeout(() => input.focus(), 50);
@@ -7794,7 +7795,7 @@
 
       isAnswered = true;
       stopQuestionCountdown();
-      input.disabled = true;
+      input.readOnly = true;
       document.getElementById("spell-submit-btn").classList.add("hidden");
       clearAnySelectionNow();
 
@@ -8355,7 +8356,7 @@
         const inp = document.getElementById("spell-input");
         if (inp) {
           inp.value = snap.spellVal || "";
-          inp.disabled = true;
+          inp.readOnly = true;
         }
         document.getElementById("spell-submit-btn").classList.add("hidden");
       } else {
@@ -8428,6 +8429,7 @@
         const inp = document.getElementById("spell-input");
         if (inp) {
           inp.value = snap.spellVal || "";
+          inp.readOnly = false;
           inp.disabled = false;
         }
         document.getElementById("spell-submit-btn").classList.remove("hidden");
