@@ -758,21 +758,21 @@
 
     .inapp-flick-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 0;
       touch-action: none;
     }
 
     .inapp-flick-key {
       position: relative;
-      height: 54px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-subtle);
+      height: 46px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      border-bottom: 2px solid var(--border-subtle);
       background: var(--bg-color);
       color: var(--text-main);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: pointer;
@@ -780,6 +780,14 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
+      padding: 0 2px;
+    }
+
+    .inapp-flick-key.fn-side {
+      background: var(--card-bg);
+      color: var(--text-sub);
+      font-size: 0.82rem;
+      font-weight: 800;
     }
 
     .inapp-flick-key.flicking {
@@ -788,17 +796,10 @@
     }
 
     .inapp-flick-center {
-      font-size: 1rem;
-      font-weight: 800;
-      line-height: 1.1;
-    }
-
-    .inapp-flick-hints {
-      font-size: 0.62rem;
+      font-size: 1.02rem;
       font-weight: 700;
-      color: var(--text-sub);
-      line-height: 1.1;
-      margin-top: 2px;
+      letter-spacing: 0.03em;
+      line-height: 1;
     }
 
     .inapp-flick-preview {
@@ -6026,7 +6027,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 5 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 6 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -8023,7 +8024,7 @@
 
       const modeSwitchHtml = `
         <div class="inapp-kb-top">
-          <span style="font-size:0.7rem;font-weight:800;color:var(--text-sub);">${inAppKbLayoutMode === "flick" ? "📱 フリック風（タップ/スライド）" : "⌨️ QWERTY"}</span>
+          <span style="font-size:0.7rem;font-weight:800;color:var(--text-sub);">${inAppKbLayoutMode === "flick" ? "フリック" : "QWERTY"}</span>
           <div class="inapp-kb-mode-switch">
             <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "flick" ? "active" : ""}" data-switch-mode="flick">フリック</button>
             <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "qwerty" ? "active" : ""}" data-switch-mode="qwerty">QWERTY</button>
@@ -8043,31 +8044,45 @@
       `;
 
       if (inAppKbLayoutMode === "flick") {
-        const flickKeys = [
-          { id: "abc", tap: "a", left: "", up: "b", right: "c", down: "", label: "a b c", hints: "●a ↑b →c" },
-          { id: "def", tap: "d", left: "", up: "e", right: "f", down: "", label: "d e f", hints: "●d ↑e →f" },
-          { id: "ghi", tap: "g", left: "", up: "h", right: "i", down: "", label: "g h i", hints: "●g ↑h →i" },
-          { id: "jkl", tap: "j", left: "", up: "k", right: "l", down: "", label: "j k l", hints: "●j ↑k →l" },
-          { id: "mno", tap: "m", left: "", up: "n", right: "o", down: "", label: "m n o", hints: "●m ↑n →o" },
-          { id: "pqrs", tap: "p", left: "q", up: "r", right: "s", down: "", label: "p q r s", hints: "●p ←q ↑r →s" },
-          { id: "tuv", tap: "t", left: "", up: "u", right: "v", down: "", label: "t u v", hints: "●t ↑u →v" },
-          { id: "wxyz", tap: "w", left: "x", up: "y", right: "z", down: "", label: "w x y z", hints: "●w ←x ↑y →z" },
-          { id: "sym", tap: "-", left: "'", up: "/", right: " ", down: "", label: "- ' /", hints: "●- ←' ↑/ →␣" }
+        // iPhone 12-key English layout (4 cols x 4 rows: 3 main columns + right side function column)
+        const gridCells = [
+          { type: "flick", id: "sym1", tap: "@", left: "_", up: "/", right: "-", down: "", label: "@_/-" },
+          { type: "flick", id: "abc", tap: "a", left: "b", up: "c", right: "", down: "", label: "abc" },
+          { type: "flick", id: "def", tap: "d", left: "e", up: "f", right: "", down: "", label: "def" },
+          { type: "action", action: "backspace", label: "⌫" },
+
+          { type: "flick", id: "ghi", tap: "g", left: "h", up: "i", right: "", down: "", label: "ghi" },
+          { type: "flick", id: "jkl", tap: "j", left: "k", up: "l", right: "", down: "", label: "jkl" },
+          { type: "flick", id: "mno", tap: "m", left: "n", up: "o", right: "", down: "", label: "mno" },
+          { type: "action", action: "clear", label: "クリア" },
+
+          { type: "flick", id: "pqrs", tap: "p", left: "q", up: "r", right: "s", down: "", label: "pqrs" },
+          { type: "flick", id: "tuv", tap: "t", left: "u", up: "v", right: "", down: "", label: "tuv" },
+          { type: "flick", id: "wxyz", tap: "w", left: "x", up: "y", right: "z", down: "", label: "wxyz" },
+          { type: "action", action: "space", label: "空白" },
+
+          { type: "noop", label: "" },
+          { type: "flick", id: "quote", tap: "'", left: "\"", up: "(", right: ")", down: "", label: "'\"()" },
+          { type: "flick", id: "punct", tap: ".", left: ",", up: "?", right: "!", down: "", label: ".,?!" },
+          { type: "noop", label: "" }
         ];
 
         kbEl.innerHTML = modeSwitchHtml + `
           <div class="inapp-flick-grid">
-            ${flickKeys.map(k => `
-              <button type="button" class="inapp-flick-key" data-flick-id="${k.id}">
-                <span class="inapp-flick-center">${escapeHtml(k.label)}</span>
-                <span class="inapp-flick-hints">${escapeHtml(k.hints)}</span>
-              </button>
-            `).join("")}
+            ${gridCells.map(c => {
+              if (c.type === "flick") {
+                return `<button type="button" class="inapp-flick-key" data-flick-id="${c.id}"><span class="inapp-flick-center">${escapeHtml(c.label)}</span></button>`;
+              }
+              if (c.type === "action") {
+                return `<button type="button" class="inapp-flick-key fn-side" data-action="${c.action}">${escapeHtml(c.label)}</button>`;
+              }
+              return `<div class="inapp-flick-key fn-side" style="opacity:0.35;pointer-events:none;"></div>`;
+            }).join("")}
           </div>
-        ` + utilRowHtml;
+        `;
 
         const previewEl = ensureFlickPreviewEl();
-        flickKeys.forEach(k => {
+        gridCells.filter(c => c.type === "flick").forEach(k => {
           const btn = kbEl.querySelector(`[data-flick-id="${k.id}"]`);
           if (!btn) return;
           let activePointerId = null;
@@ -8150,7 +8165,7 @@
         });
       });
 
-      kbEl.querySelectorAll("button[data-action]").forEach(btn => {
+      kbEl.querySelectorAll("[data-action]").forEach(btn => {
         btn.addEventListener("pointerdown", e => {
           e.preventDefault();
           clearAnySelectionNow();
