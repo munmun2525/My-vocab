@@ -5048,14 +5048,12 @@
           allWeeksDesc.push({ w: wIdx++, start, end, ans, mas, sec, days });
         }
 
-        const curYearNum = today.getFullYear();
         container.innerHTML = allWeeksDesc.map((cur, idx) => {
           const prev = allWeeksDesc[idx + 1] || null;
           const sy = cur.start.getFullYear();
           const ey = cur.end.getFullYear();
           const sameYear = sy === ey;
-          const showYear = !sameYear || sy !== curYearNum;
-          const startPart = `${showYear ? sy + "/" : ""}${cur.start.getMonth() + 1}/${cur.start.getDate()}`;
+          const startPart = `${sy}/${cur.start.getMonth() + 1}/${cur.start.getDate()}`;
           const endPart = `${!sameYear ? ey + "/" : ""}${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
           const rangeText = `${startPart}〜${endPart}`;
           const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.ans, "問"), `${fmtNum(cur.ans)}問`);
@@ -5808,7 +5806,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 11 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 12 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
