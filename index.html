@@ -5796,7 +5796,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 7 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 8 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -5945,9 +5945,13 @@
             try { window.speechSynthesis.cancel(); } catch (e) {}
           }
         };
-        if (gen === speechGeneration) {
-          window.speechSynthesis.speak(utter);
-        }
+        setTimeout(() => {
+          if (gen === speechGeneration && "speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.speak(utter);
+            } catch (e2) {}
+          }
+        }, 35);
       } catch (e) {}
     }
 
