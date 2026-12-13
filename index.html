@@ -1982,22 +1982,19 @@
       outline-offset: 1px;
     }
 
-    .cal-cell.is-today {
-      outline: 2px solid #d93829;
-      outline-offset: -1px;
-    }
-
-    .cal-cell.is-today.selected {
-      outline: 2.5px solid var(--gold-dark);
-      outline-offset: 1px;
-      box-shadow: inset 0 0 0 2px #d93829;
-    }
-
     .cal-day-num {
       font-size: 0.76rem;
       font-weight: 800;
       line-height: 1.1;
       color: #1f2328;
+    }
+
+    .cal-day-num.is-today {
+      color: #d93829;
+    }
+
+    .cal-cell.before-start {
+      opacity: 0.35;
     }
 
     .cal-day-cnt {
@@ -2271,47 +2268,35 @@
       border: 1px solid var(--border-subtle);
       background: var(--bg-color);
       border-radius: 9px;
-      padding: 8px 10px;
+      padding: 8px 11px;
       margin-bottom: 6px;
       display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 3px;
-      font-size: clamp(0.64rem, 2.5vw, 0.76rem);
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: clamp(0.76rem, 2.85vw, 0.86rem);
     }
 
     .agg-period {
-      width: 100%;
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .agg-period::-webkit-scrollbar {
-      display: none;
+      flex-shrink: 0;
     }
 
     .agg-stats {
-      width: 100%;
       font-weight: 700;
       color: var(--gold-dark);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       text-align: right;
-      min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .agg-stats::-webkit-scrollbar {
-      display: none;
+      flex-shrink: 0;
     }
 
     .agg-diff-line {
       width: 100%;
-      font-size: clamp(0.58rem, 2.25vw, 0.7rem);
+      font-size: clamp(0.7rem, 2.65vw, 0.8rem);
       font-weight: 700;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
@@ -3483,7 +3468,6 @@
     let calDetailDisplayLimit = 50;
     let recordMainTab = "calendar";
     let recordAggMode = "week";
-    let recAggDisplayLimit = 10;
     let statsSubTab = "total";
     let statsTotalLap = "current";
     let statsDeckMode = "choice-en-ja";
@@ -4170,15 +4154,34 @@
       return streak;
     }
 
-    function shiftCalendarMonth(delta) {
-      calMonth += delta;
-      if (calMonth < 0) {
-        calMonth = 11;
-        calYear--;
-      } else if (calMonth > 11) {
-        calMonth = 0;
-        calYear++;
+    function getStartYearMonth() {
+      const startStr = getStudyStartDate();
+      const parts = String(startStr || "").split("-");
+      const sy = Number(parts[0]);
+      const sm = Number(parts[1]) - 1;
+      if (Number.isInteger(sy) && Number.isInteger(sm) && sm >= 0 && sm <= 11) {
+        return { year: sy, month: sm };
       }
+      const now = new Date();
+      return { year: now.getFullYear(), month: now.getMonth() };
+    }
+
+    function shiftCalendarMonth(delta) {
+      let nextYear = calYear;
+      let nextMonth = calMonth + delta;
+      if (nextMonth < 0) {
+        nextMonth = 11;
+        nextYear--;
+      } else if (nextMonth > 11) {
+        nextMonth = 0;
+        nextYear++;
+      }
+      const minYm = getStartYearMonth();
+      if (delta < 0 && (nextYear < minYm.year || (nextYear === minYm.year && nextMonth < minYm.month))) {
+        return;
+      }
+      calYear = nextYear;
+      calMonth = nextMonth;
       renderCalendar();
     }
 
@@ -4192,14 +4195,8 @@
 
     function switchRecordAggTab(mode) {
       recordAggMode = mode;
-      recAggDisplayLimit = 10;
       document.getElementById("agg-tab-week").classList.toggle("active", mode === "week");
       document.getElementById("agg-tab-month").classList.toggle("active", mode === "month");
-      renderRecordAggregations();
-    }
-
-    function showMoreRecordAggregations() {
-      recAggDisplayLimit += 10;
       renderRecordAggregations();
     }
 
@@ -4242,6 +4239,7 @@
         const ans = rec ? (Number(rec.answered) || 0) : 0;
         const isStart = key === startDateStr;
         const isToday = key === todayKey;
+        const isBeforeStart = Boolean(startDateStr && key < startDateStr);
 
         let heatCls = "";
         if (ans >= 50) heatCls = "heat-4";
@@ -4250,14 +4248,15 @@
         else if (ans >= 1) heatCls = "heat-1";
 
         const startCls = isStart ? "is-start" : "";
-        const todayCls = isToday ? "is-today" : "";
+        const beforeStartCls = isBeforeStart ? "before-start" : "";
         const selCls = key === calSelectedDate ? "selected" : "";
+        const todayNumCls = isToday ? "is-today" : "";
         const cntLabel = fmtCalCount(ans);
         const flagHtml = isStart ? `<span class="cal-flag">🚩</span>` : "";
 
         cells.push(`
-          <div class="cal-cell ${heatCls} ${startCls} ${todayCls} ${selCls}" onclick="selectCalendarDate('${key}')">
-            <div class="cal-day-top"><span class="cal-day-num">${d}</span>${flagHtml}</div>
+          <div class="cal-cell ${heatCls} ${startCls} ${beforeStartCls} ${selCls}" onclick="selectCalendarDate('${key}')">
+            <div class="cal-day-top"><span class="cal-day-num ${todayNumCls}">${d}</span>${flagHtml}</div>
             <span class="cal-day-cnt">${cntLabel}</span>
           </div>
         `);
@@ -4975,17 +4974,21 @@
     function renderRecordAggregations() {
       const history = loadStudyHistory();
       const container = document.getElementById("rec-agg-list");
-      const stepSize = 10;
+      const startDateStr = getStudyStartDate();
 
       if (recordAggMode === "week") {
         const today = new Date();
         const thisMonday = getMondayOfDate(today);
-        const totalWeeks = Math.max(stepSize, recAggDisplayLimit);
-        const weekEntries = [];
+        const startParts = String(startDateStr || "").split("-").map(Number);
+        const startDateObj = (startParts.length === 3 && !startParts.some(Number.isNaN))
+          ? new Date(startParts[0], startParts[1] - 1, startParts[2])
+          : today;
+        const firstMonday = getMondayOfDate(startDateObj);
 
-        for (let w = 0; w < totalWeeks + 1; w++) {
-          const start = new Date(thisMonday);
-          start.setDate(thisMonday.getDate() - w * 7);
+        const allWeeksDesc = [];
+        let wIdx = 0;
+        for (let curMon = new Date(thisMonday); curMon >= firstMonday; curMon.setDate(curMon.getDate() - 7)) {
+          const start = new Date(curMon);
           const end = new Date(start);
           end.setDate(start.getDate() + 6);
 
@@ -5009,12 +5012,11 @@
             }
           }
 
-          weekEntries.push({ w, start, end, ans, mas, sec, days });
+          allWeeksDesc.push({ w: wIdx++, start, end, ans, mas, sec, days });
         }
 
-        const visibleWeeks = weekEntries.slice(0, totalWeeks);
-        const rowsHtml = visibleWeeks.map((cur, idx) => {
-          const prev = weekEntries[idx + 1] || null;
+        container.innerHTML = allWeeksDesc.map((cur, idx) => {
+          const prev = allWeeksDesc[idx + 1] || null;
           const labelPrefix = cur.w === 0 ? "今週 " : (cur.w === 1 ? "先週 " : "");
           const rangeText = `${cur.start.getMonth() + 1}/${cur.start.getDate()}〜${cur.end.getMonth() + 1}/${cur.end.getDate()}`;
           const ansMainHtml = renderTogglableMetricHtml(formatCompactMetric(cur.ans, "問"), `${fmtNum(cur.ans)}問`);
@@ -5024,33 +5026,36 @@
             : `<span>前週比: -</span>`;
           return `
             <div class="agg-row">
-              <div class="agg-period">${labelPrefix}${rangeText}（${fmtNum(cur.days)}日）</div>
-              <div class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(cur.sec)}</div>
+              <span class="agg-period">${labelPrefix}${rangeText}（${fmtNum(cur.days)}日）</span>
+              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(cur.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
         }).join("");
-
-        const moreHtml = `
-          <div class="list-more-wrap" style="margin-top: 8px;">
-            <div class="list-more-caption">${fmtNum(visibleWeeks.length)}週分を表示中</div>
-            <button type="button" class="btn-secondary" style="width: auto; padding: 5px 14px; font-size: 0.73rem;" onclick="showMoreRecordAggregations()">さらに表示（+${stepSize}週）</button>
-          </div>
-        `;
-
-        container.innerHTML = rowsHtml + moreHtml;
       } else {
-        const monthMap = {};
         const now = new Date();
-        const baseMonths = Math.max(6, recAggDisplayLimit + 1);
-        for (let m = 0; m < baseMonths; m++) {
-          const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
-          const mk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const startYm = getStartYearMonth();
+        const startMk = `${startYm.year}-${String(startYm.month + 1).padStart(2, "0")}`;
+        const curMk = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+        const monthMap = {};
+        for (let y = startYm.year, m = startYm.month; y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth()); ) {
+          const mk = `${y}-${String(m + 1).padStart(2, "0")}`;
           monthMap[mk] = { ans: 0, mas: 0, sec: 0, days: 0 };
+          m++;
+          if (m > 11) {
+            m = 0;
+            y++;
+          }
+        }
+        if (!monthMap[curMk]) {
+          monthMap[curMk] = { ans: 0, mas: 0, sec: 0, days: 0 };
         }
 
         Object.entries(history).forEach(([dateKey, rec]) => {
+          if (dateKey < startDateStr) return;
           const mk = dateKey.slice(0, 7);
+          if (mk < startMk) return;
           if (!monthMap[mk]) monthMap[mk] = { ans: 0, mas: 0, sec: 0, days: 0 };
           const a = Number(rec.answered) || 0;
           const m = Number(rec.mastered) || 0;
@@ -5062,11 +5067,7 @@
         });
 
         const sortedMonths = Object.keys(monthMap).sort().reverse();
-        const visibleCount = Math.min(sortedMonths.length, Math.max(stepSize, recAggDisplayLimit));
-        const visibleMonths = sortedMonths.slice(0, visibleCount);
-        const hasMoreMonths = visibleCount < sortedMonths.length;
-
-        const rowsHtml = visibleMonths.map((mk, idx) => {
+        container.innerHTML = sortedMonths.map((mk, idx) => {
           const [y, m] = mk.split("-");
           const st = monthMap[mk];
           const prevMk = sortedMonths[idx + 1] || null;
@@ -5078,23 +5079,12 @@
             : `<span>前月比: -</span>`;
           return `
             <div class="agg-row">
-              <div class="agg-period">${y}年${Number(m)}月（${fmtNum(st.days)}日）</div>
-              <div class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(st.sec)}</div>
+              <span class="agg-period">${y}年${Number(m)}月（${fmtNum(st.days)}日）</span>
+              <span class="agg-stats">${ansMainHtml} ／ 定着+${masMainHtml} ／ ⏱ ${formatExactDurationSeconds(st.sec)}</span>
               <div class="agg-diff-line">${diffHtml}</div>
             </div>
           `;
         }).join("");
-
-        const moreHtml = hasMoreMonths
-          ? `
-            <div class="list-more-wrap" style="margin-top: 8px;">
-              <div class="list-more-caption">${fmtNum(visibleMonths.length)} / ${fmtNum(sortedMonths.length)} ヶ月を表示中</div>
-              <button type="button" class="btn-secondary" style="width: auto; padding: 5px 14px; font-size: 0.73rem;" onclick="showMoreRecordAggregations()">さらに表示（+${stepSize}ヶ月）</button>
-            </div>
-          `
-          : `<div class="list-more-caption" style="text-align: center; margin-top: 6px;">全 ${fmtNum(sortedMonths.length)} ヶ月を表示中</div>`;
-
-        container.innerHTML = rowsHtml + moreHtml;
       }
     }
 
@@ -5779,7 +5769,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 2, patch: 0 };
+    const APP_VERSION = { major: 2, minor: 2, patch: 3 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -6102,7 +6092,6 @@
         calMonth = now.getMonth();
         calSelectedDate = getTodayKey();
         recordAggMode = "week";
-        recAggDisplayLimit = 10;
         statsSubTab = "total";
         statsTotalLap = "current";
         statsDeckMode = "choice-en-ja";
