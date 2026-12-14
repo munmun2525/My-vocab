@@ -664,273 +664,6 @@
       transform: scale(0.99);
     }
 
-    .spell-live-tracker {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: var(--bg-color);
-      border: 1.5px solid var(--gold-border);
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .spell-live-chars {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.08rem;
-      letter-spacing: 0.04em;
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      min-height: 24px;
-    }
-
-    .blink-caret {
-      display: inline-block;
-      width: 2.5px;
-      height: 1.15em;
-      background-color: var(--gold-primary);
-      margin: 0 1px;
-      border-radius: 2px;
-      animation: caretBlink 0.9s steps(1, end) infinite;
-      vertical-align: middle;
-    }
-
-    @keyframes caretBlink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    .spell-pos-pill {
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--gold-light);
-      color: var(--gold-dark);
-      border: 1px solid var(--gold-border);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .inapp-kb-wrap {
-      margin-top: 8px;
-      margin-bottom: 10px;
-      padding: 9px 7px;
-      border-radius: 14px;
-      background: var(--card-bg);
-      border: 1.5px solid var(--border-subtle);
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    .inapp-kb-row {
-      display: flex;
-      justify-content: center;
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
-    .inapp-kb-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .inapp-key-btn {
-      flex: 1 1 0;
-      min-width: 0;
-      height: 44px;
-      padding: 0;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      border-bottom: 2px solid var(--border-subtle);
-      background: var(--bg-color);
-      color: var(--text-main);
-      font-size: 1.08rem;
-      font-weight: 800;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    .inapp-key-btn:active {
-      background: var(--gold-light);
-      border-color: var(--gold-border);
-      transform: scale(0.96);
-    }
-
-    .inapp-key-btn.fn-key {
-      flex: 1.45 1 0;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--text-sub);
-    }
-
-    .inapp-key-btn.space-key {
-      flex: 3.6 1 0;
-      font-size: 0.86rem;
-      color: var(--text-sub);
-    }
-    .inapp-kb-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 7px;
-    }
-
-    .inapp-kb-mode-switch {
-      display: inline-flex;
-      gap: 5px;
-    }
-
-    .inapp-kb-mode-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-color);
-      color: var(--text-sub);
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .inapp-kb-mode-btn.active {
-      background: var(--gold-light);
-      border-color: var(--gold-border);
-      color: var(--gold-dark);
-    }
-
-    .inapp-flick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-bottom: 0;
-      touch-action: none;
-    }
-
-    .inapp-flick-key {
-      position: relative;
-      height: 54px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      border-bottom: 2.5px solid var(--border-subtle);
-      background: var(--bg-color);
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: none;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-      padding: 0 2px;
-    }
-
-    .inapp-flick-key.fn-side {
-      background: var(--card-bg);
-      color: var(--text-sub);
-      font-size: 0.92rem;
-      font-weight: 800;
-    }
-
-    .inapp-flick-key.flicking {
-      background: var(--gold-light);
-      border-color: var(--gold-primary);
-    }
-
-    .inapp-flick-center {
-      font-size: 1.18rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      line-height: 1;
-    }
-
-    .inapp-flick-balloon {
-      position: fixed;
-      z-index: 9999;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      width: 156px;
-      height: 156px;
-      display: grid;
-      grid-template-columns: repeat(3, 50px);
-      grid-template-rows: repeat(3, 50px);
-      gap: 3px;
-      align-items: center;
-      justify-items: center;
-    }
-
-    .flick-petal {
-      width: 50px;
-      height: 50px;
-      border-radius: 12px;
-      background: var(--card-bg);
-      border: 1.5px solid var(--border-subtle);
-      color: var(--text-main);
-      font-size: 1.32rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-      transition: transform 0.06s ease, background-color 0.06s ease, color 0.06s ease;
-    }
-
-    .flick-petal.empty {
-      visibility: hidden;
-    }
-
-    .flick-petal.active {
-      background: var(--gold-primary);
-      border-color: var(--gold-dark);
-      color: #ffffff;
-      transform: scale(1.12);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
-    }
-
-    .inapp-key-balloon {
-      position: fixed;
-      z-index: 9999;
-      pointer-events: none;
-      min-width: 54px;
-      height: 60px;
-      padding: 0 12px 6px;
-      border-radius: 12px 12px 8px 8px;
-      background: var(--card-bg);
-      border: 1.5px solid var(--gold-border);
-      color: var(--text-main);
-      font-size: 1.65rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
-      transform: translate(-50%, -115%);
-    }
-
-    .inapp-key-balloon::after {
-      content: "";
-      position: absolute;
-      bottom: -7px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 7px 7px 0;
-      border-style: solid;
-      border-color: var(--card-bg) transparent transparent;
-    }
-
-
     .btn-secondary {
       width: 100%;
       max-width: 100%;
@@ -2822,7 +2555,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-title" onclick="showView('home')">Penglish</span>
-          <span class="app-ver-badge" id="app-version-badge">v2.1.7</span>
+          <span class="app-ver-badge" id="app-version-badge">v2.3.2</span>
         </div>
         <div class="header-actions">
           <button type="button" class="sfx-toggle-btn" id="sfx-toggle-btn" onclick="toggleSfxEnabled()">🔔 効果音: ON</button>
@@ -3235,14 +2968,9 @@
         <div id="area-choice" class="choices-list"></div>
 
         <div id="area-spell" class="hidden">
-          <div class="spell-live-tracker" id="spell-live-tracker">
-            <div class="spell-live-chars" id="spell-live-chars"></div>
-            <span class="spell-pos-pill" id="spell-pos-pill">1文字目</span>
-          </div>
-          <div class="form-group" style="margin-bottom: 6px;">
+          <div class="form-group">
             <input type="text" id="spell-input" placeholder="英単語を入力..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
           </div>
-          <div id="inapp-az-keyboard" class="inapp-kb-wrap" aria-label="アプリ内英字キーボード"></div>
           <button type="button" class="btn-primary" id="spell-submit-btn" onmousedown="if(window.getSelection){window.getSelection().removeAllRanges();}" ontouchstart="if(window.getSelection){window.getSelection().removeAllRanges();}" onclick="submitSpell()">解答する</button>
         </div>
 
@@ -3589,14 +3317,9 @@
       applySfxUI(sfxEnabled);
     }
 
-    function playAnswerSfx(isCorrect) {
-      if (!sfxEnabled) return;
-      if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-        stopSfxNow();
-        return;
-      }
+    function ensureSfxAudioContext() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
+      if (!AudioCtx) return null;
       try {
         if (!sfxAudioCtx) {
           sfxAudioCtx = new AudioCtx();
@@ -3604,42 +3327,64 @@
         if (sfxAudioCtx.state === "suspended") {
           sfxAudioCtx.resume().catch(() => {});
         }
-        stopSfxNow();
-        const now = sfxAudioCtx.currentTime;
-        if (isCorrect) {
-          // Crisp two-note chime (C6 -> E6)
-          const notes = [1046.5, 1318.51];
-          notes.forEach((freq, idx) => {
-            const osc = sfxAudioCtx.createOscillator();
-            const gain = sfxAudioCtx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
-            gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
-            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.075 + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.16);
+        return sfxAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    ["pointerdown", "touchstart", "keydown"].forEach(evtName => {
+      document.addEventListener(evtName, () => {
+        if (sfxEnabled) ensureSfxAudioContext();
+      }, { passive: true });
+    });
+
+    function playAnswerSfx(isCorrect) {
+      if (!sfxEnabled) return;
+      const ctx = ensureSfxAudioContext();
+      if (!ctx) return;
+      const runTone = () => {
+        try {
+          stopSfxNow();
+          const now = ctx.currentTime;
+          if (isCorrect) {
+            const notes = [1046.5, 1318.51];
+            notes.forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+              gain.gain.setValueAtTime(0.0001, now + idx * 0.075);
+              gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.075 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.075 + 0.17);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + idx * 0.075);
+              osc.stop(now + idx * 0.075 + 0.18);
+              activeSfxNodes.push(osc, gain);
+            });
+          } else {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(196, now);
+            osc.frequency.linearRampToValueAtTime(155, now + 0.19);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.13, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
             osc.connect(gain);
-            gain.connect(sfxAudioCtx.destination);
-            osc.start(now + idx * 0.075);
-            osc.stop(now + idx * 0.075 + 0.17);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
             activeSfxNodes.push(osc, gain);
-          });
-        } else {
-          // Short low buzz/tone for wrong or time-up
-          const osc = sfxAudioCtx.createOscillator();
-          const gain = sfxAudioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(196, now);
-          osc.frequency.linearRampToValueAtTime(155, now + 0.18);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
-          osc.connect(gain);
-          gain.connect(sfxAudioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.21);
-          activeSfxNodes.push(osc, gain);
-        }
-      } catch (e) {}
+          }
+        } catch (e) {}
+      };
+      if (ctx.state === "suspended") {
+        ctx.resume().then(runTone).catch(runTone);
+      } else {
+        runTone();
+      }
     }
 
     const DARK_MODE_KEY = "penglish_dark_mode_v1";
@@ -6141,7 +5886,7 @@
       }
     }
 
-    const APP_VERSION = { major: 2, minor: 3, patch: 8 };
+    const APP_VERSION = { major: 2, minor: 3, patch: 2 };
 
     function formatAppVersion(ver = APP_VERSION) {
       const maj = Number.isFinite(ver.major) ? ver.major : 2;
@@ -6252,13 +5997,16 @@
     }
 
     let speechGeneration = 0;
+    let activeUtterance = null;
 
     function stopSpeechNow() {
       stopSfxNow();
       speechGeneration += 1;
       if ("speechSynthesis" in window) {
         try {
-          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
         } catch (e) {}
       }
     }
@@ -6273,48 +6021,63 @@
       }
       const gen = ++speechGeneration;
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          try { window.speechSynthesis.resume(); } catch (e) {}
+        }
+        const wasBusy = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+        if (wasBusy) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
         const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = "en-US";
         utter.rate = 1.0;
         const voices = window.speechSynthesis.getVoices();
         const enVoice = voices.find(v => /en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
         if (enVoice) utter.voice = enVoice;
+        activeUtterance = utter;
         utter.onend = () => {
+          if (activeUtterance === utter) activeUtterance = null;
           if (gen !== speechGeneration) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
           }
         };
         utter.onerror = () => {
+          if (activeUtterance === utter) activeUtterance = null;
           if (gen !== speechGeneration) {
             try { window.speechSynthesis.cancel(); } catch (e) {}
           }
         };
+        const delayMs = wasBusy ? 80 : 15;
         setTimeout(() => {
           if (gen === speechGeneration && "speechSynthesis" in window) {
             try {
+              if (window.speechSynthesis.paused) window.speechSynthesis.resume();
               window.speechSynthesis.speak(utter);
             } catch (e2) {}
           }
-        }, 35);
+        }, delayMs);
       } catch (e) {}
     }
 
     function replayListeningWord() {
       const q = sessionQuestions[currentIndex];
-      if (q && q.word) {
-        speakEnglishText(q.word);
+      if (q) {
+        const txt = unwrapBracketsKeepText(getPickedEnWordForQuestion(q) || q.word);
+        if (txt) speakEnglishText(txt);
       }
     }
 
     function speakPromptWord() {
       const q = sessionQuestions[currentIndex];
-      if (q && q.word) speakEnglishText(q.word);
+      if (q) {
+        const txt = unwrapBracketsKeepText(getPickedEnWordForQuestion(q) || q.word);
+        if (txt) speakEnglishText(txt);
+      }
     }
 
     function speakFeedbackWord() {
       const q = sessionQuestions[currentIndex];
-      if (q && q.word) speakEnglishText(q.word);
+      if (q && q.word) speakEnglishText(unwrapBracketsKeepText(q.word));
     }
 
     function speakFeedbackExample() {
@@ -6857,12 +6620,13 @@
       const qMode = getQuestionMode(q);
 
       if (qMode === "choice-en-ja" || qMode === "choice-ja-en" || qMode === "listening") {
-        const correctAnswer = (qMode === "choice-en-ja" || qMode === "listening") ? q.meaning : q.word;
+        const correctAnswer = (qMode === "choice-en-ja" || qMode === "listening")
+          ? q.meaning
+          : (getPickedEnWordForQuestion(q) || q.word);
         revealChoiceDetails(correctAnswer);
       } else {
         const input = document.getElementById("spell-input");
         input.readOnly = true;
-        setInAppKeyboardVisible(false);
         document.getElementById("spell-submit-btn").classList.add("hidden");
       }
 
@@ -7441,6 +7205,9 @@
       }
 
       const container = document.getElementById("study-list-container");
+      if (container && listDisplayLimit === 50) {
+        container.scrollTop = 0;
+      }
       if (list.length === 0) {
         container.innerHTML = `<p style="color: var(--text-sub); font-size: 0.85rem; text-align: center; padding: 20px 0;">該当する単語がありません。</p>`;
         return;
@@ -7722,12 +7489,13 @@
       const hintBtn = document.getElementById("quiz-hint-btn");
 
       if (qMode === "spell" || qMode === "listening" || qMode === "choice-ja-en") {
-        const totalChars = countAlphaChars(q.word);
+        const hintTarget = getWritingHintWord(q);
+        const totalChars = countAlphaChars(hintTarget);
         if (spellHintCount < totalChars) {
           spellHintCount++;
         }
         const spellHintBox = document.getElementById("spell-hint-box");
-        spellHintBox.innerHTML = buildMaskedWordHtml(q.word, spellHintCount);
+        spellHintBox.innerHTML = buildMaskedWordHtml(hintTarget, spellHintCount);
         spellHintBox.classList.remove("hidden");
 
         if (spellHintCount >= totalChars) {
@@ -7750,6 +7518,108 @@
         hintBtn.disabled = true;
         hintBtn.textContent = "💡 表示中";
       }
+    }
+
+    function splitSlashOutsideBrackets(rawStr) {
+      const s = String(rawStr || "").trim();
+      if (!s) return [];
+      const parts = [];
+      let cur = "";
+      let depth = 0;
+      const bracketPairs = { "(": ")", "（": "）", "[": "]", "［": "］" };
+      const closeBrackets = new Set([")", "）", "]", "］"]);
+
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (bracketPairs[ch]) {
+          depth++;
+          cur += ch;
+        } else if (closeBrackets.has(ch)) {
+          if (depth > 0) depth--;
+          cur += ch;
+        } else if ((ch === "/" || ch === "／") && depth === 0) {
+          const trimmed = cur.trim();
+          if (trimmed) parts.push(trimmed);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      const tail = cur.trim();
+      if (tail) parts.push(tail);
+      return parts.length > 0 ? parts : [s];
+    }
+
+    function expandSlashEnglishCandidates(rawWord) {
+      const s = String(rawWord || "").trim();
+      if (!s) return [];
+      // Handle compact inline slash like "has/have yet to do" -> ["has yet to do", "have yet to do"]
+      const tokens = s.split(/\s+/);
+      if (tokens.length > 1 && tokens.some(t => t.includes("/") && !t.startsWith("(") && !t.endsWith(")"))) {
+        let combos = [""];
+        tokens.forEach(tok => {
+          const alts = tok.includes("/") ? tok.split("/").map(x => x.trim()).filter(Boolean) : [tok];
+          const next = [];
+          combos.forEach(prefix => {
+            alts.forEach(alt => {
+              next.push(prefix ? `${prefix} ${alt}` : alt);
+            });
+          });
+          combos = next;
+        });
+        return [...new Set(combos)];
+      }
+      return splitSlashOutsideBrackets(s);
+    }
+
+    function pickEnglishVariant(rawWord) {
+      const cands = expandSlashEnglishCandidates(rawWord);
+      if (cands.length === 0) return String(rawWord || "").trim();
+      return cands[Math.floor(Math.random() * cands.length)];
+    }
+
+    function unwrapBracketsKeepText(rawStr) {
+      return String(rawStr || "").replace(/[()（）\[\]［］]/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function generateBracketVariants(rawStr) {
+      const s = String(rawStr || "").trim();
+      if (!s) return [];
+      const set = new Set();
+      const addNorm = v => {
+        const t = String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+        if (t) set.add(t);
+      };
+      // Full version including bracketed words (without bracket punctuation)
+      addNorm(unwrapBracketsKeepText(s));
+      // Omitted version without bracketed words
+      addNorm(s.replace(/\([^)]*\)|（[^）]*）|\[[^\]]*\]|［[^］]*］/g, " "));
+      return Array.from(set);
+    }
+
+    function isValidWritingAnswer(userInputRaw, targetWordRaw) {
+      const userNorm = String(userInputRaw || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (!userNorm) return false;
+      const candidates = expandSlashEnglishCandidates(targetWordRaw);
+      const list = candidates.length > 0 ? candidates : [String(targetWordRaw || "")];
+      for (const branch of list) {
+        const variants = generateBracketVariants(branch);
+        if (variants.includes(userNorm)) return true;
+      }
+      return false;
+    }
+
+    function getPickedEnWordForQuestion(q) {
+      if (!q) return "";
+      if (!q._pickedEnWord) {
+        q._pickedEnWord = pickEnglishVariant(q.word);
+      }
+      return q._pickedEnWord;
+    }
+
+    function getWritingHintWord(q) {
+      const picked = getPickedEnWordForQuestion(q) || (q && q.word) || "";
+      return unwrapBracketsKeepText(picked);
     }
 
     function renderQuestion() {
@@ -7820,7 +7690,7 @@
         setTimeout(() => {
           const curQ = sessionQuestions[currentIndex];
           if (!isAnswered && currentIndex === expectedIdx && speechGeneration === expectedGen && curQ && getQuestionMode(curQ) === "listening") {
-            replayListeningWord();
+            speakEnglishText(unwrapBracketsKeepText(getPickedEnWordForQuestion(curQ) || curQ.word));
           }
         }, 120);
       } else if (qMode === "choice-en-ja" || qMode === "choice-ja-en") {
@@ -7832,7 +7702,8 @@
         document.getElementById("area-spell").classList.add("hidden");
 
         if (qMode === "choice-en-ja") {
-          document.getElementById("quiz-prompt").textContent = q.word;
+          const enPrompt = getPickedEnWordForQuestion(q) || q.word;
+          document.getElementById("quiz-prompt").textContent = enPrompt;
           if (promptPosEl) promptPosEl.classList.add("hidden");
           if (promptSpeakBtn) promptSpeakBtn.classList.remove("hidden");
 
@@ -7900,11 +7771,10 @@
         document.getElementById("area-spell").classList.remove("hidden");
         const input = document.getElementById("spell-input");
         input.value = "";
-        updateSpellLiveTracker();
         input.readOnly = false;
         input.disabled = false;
         document.getElementById("spell-submit-btn").classList.remove("hidden");
-        setInAppKeyboardVisible(true);
+        setTimeout(() => input.focus(), 50);
       }
 
       saveCurrentSessionState();
@@ -7943,7 +7813,14 @@
       const selectedDeck = targetWordObj.deck || "600点レベル";
       const isPolysemyDeck = selectedDeck.includes("多義語");
       const targetWordLower = (targetWordObj.word || "").trim().toLowerCase();
-      const getLabel = item => (direction === "en-ja" ? item.meaning : item.word);
+      const getLabel = item => {
+        if (!item) return "";
+        if (direction === "en-ja") return item.meaning || "";
+        if (item === targetWordObj) {
+          return getPickedEnWordForQuestion(item) || item.word;
+        }
+        return pickEnglishVariant(item.word) || item.word;
+      };
       const correctAnswer = getLabel(targetWordObj);
 
       const labelToSubMap = new Map();
@@ -8052,360 +7929,6 @@
       recordResult(q, isCorrect, false);
     }
 
-
-    function insertInAppChar(ch) {
-      if (isAnswered) return;
-      const input = document.getElementById("spell-input");
-      if (!input || input.readOnly || input.disabled) return;
-      const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
-      const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
-      const curVal = input.value || "";
-      input.value = curVal.slice(0, start) + ch + curVal.slice(end);
-      const nextPos = start + ch.length;
-      try {
-        input.setSelectionRange(nextPos, nextPos);
-      } catch (e) {}
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      updateSpellLiveTracker();
-    }
-
-    function backspaceInAppChar() {
-      if (isAnswered) return;
-      const input = document.getElementById("spell-input");
-      if (!input || input.readOnly || input.disabled) return;
-      const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
-      const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
-      const curVal = input.value || "";
-      if (start !== end) {
-        input.value = curVal.slice(0, start) + curVal.slice(end);
-        try { input.setSelectionRange(start, start); } catch (e) {}
-      } else if (start > 0) {
-        input.value = curVal.slice(0, start - 1) + curVal.slice(end);
-        try { input.setSelectionRange(start - 1, start - 1); } catch (e) {}
-      }
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      updateSpellLiveTracker();
-    }
-
-    function clearInAppInput() {
-      if (isAnswered) return;
-      const input = document.getElementById("spell-input");
-      if (!input || input.readOnly || input.disabled) return;
-      input.value = "";
-      try { input.setSelectionRange(0, 0); } catch (e) {}
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      updateSpellLiveTracker();
-    }
-
-    let inAppKbLayoutMode = "flick";
-
-    function updateSpellLiveTracker() {
-      const charsEl = document.getElementById("spell-live-chars");
-      const posEl = document.getElementById("spell-pos-pill");
-      const input = document.getElementById("spell-input");
-      if (!charsEl || !posEl || !input) return;
-
-      const val = input.value || "";
-      const pos = typeof input.selectionStart === "number" ? input.selectionStart : val.length;
-      const clampedPos = Math.max(0, Math.min(val.length, pos));
-
-      let html = "";
-      for (let i = 0; i <= val.length; i++) {
-        if (i === clampedPos && !isAnswered) {
-          html += `<span class="blink-caret" aria-hidden="true"></span>`;
-        }
-        if (i < val.length) {
-          const ch = val[i] === " " ? "␣" : val[i];
-          html += `<span>${escapeHtml(ch)}</span>`;
-        }
-      }
-      charsEl.innerHTML = html;
-      posEl.textContent = val.length === 0 ? "1文字目" : `${clampedPos + 1}文字目（全${val.length}字）`;
-    }
-
-    function resolveFlickDirection(keySpec, dx, dy) {
-      const threshold = 14;
-      const dist = Math.hypot(dx, dy);
-      if (dist < threshold) {
-        return { dir: "tap", ch: keySpec.tap };
-      }
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        if (dx < 0 && keySpec.left) return { dir: "left", ch: keySpec.left };
-        if (dx > 0 && keySpec.right) return { dir: "right", ch: keySpec.right };
-      } else {
-        if (dy < 0 && keySpec.up) return { dir: "up", ch: keySpec.up };
-        if (dy > 0 && keySpec.down) return { dir: "down", ch: keySpec.down };
-      }
-      return { dir: "tap", ch: keySpec.tap };
-    }
-
-    function ensureFlickBalloonEl() {
-      let el = document.getElementById("inapp-flick-balloon");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "inapp-flick-balloon";
-        el.className = "inapp-flick-balloon hidden";
-        el.innerHTML = `
-          <div class="flick-petal empty"></div>
-          <div class="flick-petal" data-dir="up"></div>
-          <div class="flick-petal empty"></div>
-          <div class="flick-petal" data-dir="left"></div>
-          <div class="flick-petal" data-dir="tap"></div>
-          <div class="flick-petal" data-dir="right"></div>
-          <div class="flick-petal empty"></div>
-          <div class="flick-petal" data-dir="down"></div>
-          <div class="flick-petal empty"></div>
-        `;
-        document.body.appendChild(el);
-      }
-      return el;
-    }
-
-    function showFlickBalloon(balloonEl, keySpec, btnRect, activeDir) {
-      const cx = btnRect.left + btnRect.width / 2;
-      const cy = btnRect.top + btnRect.height / 2;
-      const clampedX = Math.max(82, Math.min(window.innerWidth - 82, cx));
-      const clampedY = Math.max(86, cy);
-      balloonEl.style.left = `${clampedX}px`;
-      balloonEl.style.top = `${clampedY}px`;
-
-      ["tap", "left", "up", "right", "down"].forEach(dir => {
-        const cell = balloonEl.querySelector(`[data-dir="${dir}"]`);
-        if (!cell) return;
-        const val = keySpec[dir] || "";
-        if (!val) {
-          cell.classList.add("empty");
-          cell.classList.remove("active");
-          cell.textContent = "";
-        } else {
-          cell.classList.remove("empty");
-          cell.textContent = val === " " ? "␣" : val;
-          cell.classList.toggle("active", dir === activeDir);
-        }
-      });
-      balloonEl.classList.remove("hidden");
-    }
-
-    function ensureKeyBalloonEl() {
-      let el = document.getElementById("inapp-key-balloon");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "inapp-key-balloon";
-        el.className = "inapp-key-balloon hidden";
-        document.body.appendChild(el);
-      }
-      return el;
-    }
-
-    function setInAppKbLayoutMode(mode) {
-      inAppKbLayoutMode = mode === "qwerty" ? "qwerty" : "flick";
-      const kbEl = document.getElementById("inapp-az-keyboard");
-      if (kbEl) {
-        kbEl.dataset.rendered = "0";
-      }
-      renderInAppAzKeyboard();
-    }
-
-    function renderInAppAzKeyboard() {
-      const kbEl = document.getElementById("inapp-az-keyboard");
-      if (!kbEl) return;
-      if (kbEl.dataset.rendered === "1" && kbEl.dataset.layout === inAppKbLayoutMode) return;
-
-      const modeSwitchHtml = `
-        <div class="inapp-kb-top">
-          <span style="font-size:0.74rem;font-weight:800;color:var(--text-sub);">${inAppKbLayoutMode === "flick" ? "フリック" : "QWERTY"}</span>
-          <div class="inapp-kb-mode-switch">
-            <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "flick" ? "active" : ""}" data-switch-mode="flick">フリック</button>
-            <button type="button" class="inapp-kb-mode-btn ${inAppKbLayoutMode === "qwerty" ? "active" : ""}" data-switch-mode="qwerty">QWERTY</button>
-          </div>
-        </div>
-      `;
-
-      const utilRowHtml = `
-        <div class="inapp-kb-row">
-          <button type="button" class="inapp-key-btn fn-key" data-action="clear">クリア</button>
-          <button type="button" class="inapp-key-btn" data-key="-">-</button>
-          <button type="button" class="inapp-key-btn" data-key="'">'</button>
-          <button type="button" class="inapp-key-btn space-key" data-action="space">空白</button>
-          <button type="button" class="inapp-key-btn" data-key="/">/</button>
-          <button type="button" class="inapp-key-btn fn-key" data-action="backspace">⌫ 削除</button>
-        </div>
-      `;
-
-      if (inAppKbLayoutMode === "flick") {
-        // 4-col grid with 'abc' centered in column 2, iPhone-style side actions on column 4
-        const gridCells = [
-          { type: "flick", id: "sym1", tap: "@", left: "_", up: "/", right: "-", down: "", label: "@_/-" },
-          { type: "flick", id: "abc", tap: "a", left: "b", up: "c", right: "", down: "", label: "abc" },
-          { type: "flick", id: "def", tap: "d", left: "e", up: "f", right: "", down: "", label: "def" },
-          { type: "action", action: "backspace", label: "⌫" },
-
-          { type: "flick", id: "ghi", tap: "g", left: "h", up: "i", right: "", down: "", label: "ghi" },
-          { type: "flick", id: "jkl", tap: "j", left: "k", up: "l", right: "", down: "", label: "jkl" },
-          { type: "flick", id: "mno", tap: "m", left: "n", up: "o", right: "", down: "", label: "mno" },
-          { type: "action", action: "clear", label: "クリア" },
-
-          { type: "flick", id: "pqrs", tap: "p", left: "q", up: "r", right: "s", down: "", label: "pqrs" },
-          { type: "flick", id: "tuv", tap: "t", left: "u", up: "v", right: "", down: "", label: "tuv" },
-          { type: "flick", id: "wxyz", tap: "w", left: "x", up: "y", right: "z", down: "", label: "wxyz" },
-          { type: "action", action: "space", label: "空白" },
-
-          { type: "noop", label: "" },
-          { type: "flick", id: "quote", tap: "'", left: "\"", up: "(", right: ")", down: "", label: "'\"()" },
-          { type: "flick", id: "punct", tap: ".", left: ",", up: "?", right: "!", down: "", label: ".,?!" },
-          { type: "noop", label: "" }
-        ];
-
-        kbEl.innerHTML = modeSwitchHtml + `
-          <div class="inapp-flick-grid">
-            ${gridCells.map(c => {
-              if (c.type === "flick") {
-                return `<button type="button" class="inapp-flick-key" data-flick-id="${c.id}"><span class="inapp-flick-center">${escapeHtml(c.label)}</span></button>`;
-              }
-              if (c.type === "action") {
-                return `<button type="button" class="inapp-flick-key fn-side" data-action="${c.action}">${escapeHtml(c.label)}</button>`;
-              }
-              return `<div class="inapp-flick-key fn-side" style="opacity:0.35;pointer-events:none;"></div>`;
-            }).join("")}
-          </div>
-        `;
-
-        const balloonEl = ensureFlickBalloonEl();
-        gridCells.filter(c => c.type === "flick").forEach(k => {
-          const btn = kbEl.querySelector(`[data-flick-id="${k.id}"]`);
-          if (!btn) return;
-          let activePointerId = null;
-          let startX = 0;
-          let startY = 0;
-          let btnRect = null;
-
-          btn.addEventListener("pointerdown", e => {
-            e.preventDefault();
-            clearAnySelectionNow();
-            activePointerId = e.pointerId;
-            startX = e.clientX;
-            startY = e.clientY;
-            btnRect = btn.getBoundingClientRect();
-            try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-            btn.classList.add("flicking");
-            showFlickBalloon(balloonEl, k, btnRect, "tap");
-          });
-
-          btn.addEventListener("pointermove", e => {
-            if (activePointerId !== e.pointerId) return;
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            const res = resolveFlickDirection(k, dx, dy);
-            if (!btnRect) btnRect = btn.getBoundingClientRect();
-            showFlickBalloon(balloonEl, k, btnRect, res.dir);
-          });
-
-          const finishFlick = e => {
-            if (activePointerId !== e.pointerId) return;
-            const dx = e.clientX - startX;
-            const dy = e.clientY - startY;
-            const res = resolveFlickDirection(k, dx, dy);
-            activePointerId = null;
-            btn.classList.remove("flicking");
-            balloonEl.classList.add("hidden");
-            try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
-            if (res.ch) {
-              insertInAppChar(res.ch);
-            }
-          };
-
-          btn.addEventListener("pointerup", finishFlick);
-          btn.addEventListener("pointercancel", () => {
-            activePointerId = null;
-            btn.classList.remove("flicking");
-            balloonEl.classList.add("hidden");
-          });
-        });
-      } else {
-        const rows = [
-          ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
-          ["a", "s", "d", "f", "g", "h", "j", "k", "l"],
-          ["z", "x", "c", "v", "b", "n", "m"]
-        ];
-        kbEl.innerHTML = modeSwitchHtml + rows.map(row => {
-          const keysHtml = row.map(ch =>
-            `<button type="button" class="inapp-key-btn" data-key="${ch}">${ch}</button>`
-          ).join("");
-          return `<div class="inapp-kb-row">${keysHtml}</div>`;
-        }).join("") + utilRowHtml;
-
-        const keyBalloonEl = ensureKeyBalloonEl();
-        kbEl.querySelectorAll(".inapp-key-btn[data-key]").forEach(btn => {
-          let activePid = null;
-          btn.addEventListener("pointerdown", e => {
-            e.preventDefault();
-            clearAnySelectionNow();
-            activePid = e.pointerId;
-            try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-            const ch = btn.getAttribute("data-key");
-            if (ch) {
-              const rect = btn.getBoundingClientRect();
-              keyBalloonEl.textContent = ch;
-              keyBalloonEl.style.left = `${rect.left + rect.width / 2}px`;
-              keyBalloonEl.style.top = `${rect.top}px`;
-              keyBalloonEl.classList.remove("hidden");
-            }
-          });
-          const endKey = e => {
-            if (activePid !== e.pointerId) return;
-            activePid = null;
-            keyBalloonEl.classList.add("hidden");
-            try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
-            const ch = btn.getAttribute("data-key");
-            if (ch) insertInAppChar(ch);
-          };
-          btn.addEventListener("pointerup", endKey);
-          btn.addEventListener("pointercancel", () => {
-            activePid = null;
-            keyBalloonEl.classList.add("hidden");
-          });
-        });
-      }
-
-      kbEl.querySelectorAll("[data-switch-mode]").forEach(mBtn => {
-        mBtn.addEventListener("pointerdown", e => {
-          e.preventDefault();
-          setInAppKbLayoutMode(mBtn.getAttribute("data-switch-mode"));
-        });
-      });
-
-      kbEl.querySelectorAll("[data-action]").forEach(btn => {
-        btn.addEventListener("pointerdown", e => {
-          e.preventDefault();
-          clearAnySelectionNow();
-          const action = btn.getAttribute("data-action");
-          if (action === "backspace") {
-            backspaceInAppChar();
-          } else if (action === "space") {
-            insertInAppChar(" ");
-          } else if (action === "clear") {
-            clearInAppInput();
-          }
-        });
-      });
-
-      kbEl.dataset.rendered = "1";
-      kbEl.dataset.layout = inAppKbLayoutMode;
-    }
-
-    function setInAppKeyboardVisible(visible) {
-      const kbEl = document.getElementById("inapp-az-keyboard");
-      if (!kbEl) return;
-      renderInAppAzKeyboard();
-      kbEl.classList.toggle("hidden", !visible);
-      if (!visible) {
-        const b1 = document.getElementById("inapp-flick-balloon");
-        if (b1) b1.classList.add("hidden");
-        const b2 = document.getElementById("inapp-key-balloon");
-        if (b2) b2.classList.add("hidden");
-      }
-    }
-
     function submitSpell() {
       if (isAnswered) return;
       const input = document.getElementById("spell-input");
@@ -8424,19 +7947,14 @@
       isAnswered = true;
       stopQuestionCountdown();
       input.readOnly = true;
-      setInAppKeyboardVisible(false);
       document.getElementById("spell-submit-btn").classList.add("hidden");
       clearAnySelectionNow();
 
       const q = sessionQuestions[currentIndex];
-      const targetWordLower = q.word.trim().toLowerCase();
-      const isCorrect = userVal === targetWordLower || stripDiacritics(userVal) === stripDiacritics(targetWordLower);
+      const isCorrect = isValidWritingAnswer(rawVal, q.word);
       recordResult(q, isCorrect, false);
     }
 
-    document.getElementById("spell-input").addEventListener("input", updateSpellLiveTracker);
-    document.getElementById("spell-input").addEventListener("click", updateSpellLiveTracker);
-    document.getElementById("spell-input").addEventListener("keyup", updateSpellLiveTracker);
     document.getElementById("spell-input").addEventListener("keydown", e => {
       if (e.key !== "Enter" || e.isComposing) return;
       e.preventDefault();
@@ -8991,10 +8509,8 @@
           inp.value = snap.spellVal || "";
           inp.readOnly = true;
         }
-        setInAppKeyboardVisible(false);
         document.getElementById("spell-submit-btn").classList.add("hidden");
       } else {
-        setInAppKeyboardVisible(false);
         areaSpell.classList.add("hidden");
         areaChoice.classList.remove("hidden");
         areaChoice.innerHTML = snap.choiceHtml || "";
@@ -9067,7 +8583,6 @@
           inp.readOnly = false;
           inp.disabled = false;
         }
-        setInAppKeyboardVisible(true);
         document.getElementById("spell-submit-btn").classList.remove("hidden");
       }
       updateStepBackButtonUI();
